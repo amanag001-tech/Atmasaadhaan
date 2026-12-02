@@ -110,33 +110,32 @@ export const InquiryWeb3Form: React.FC<InquiryWeb3FormProps> = ({
       return;
     }
 
-    const [web3Result, notificationResult] = await Promise.all([
-      submitToWeb3Forms(validatedFields.data),
-      submitNotificationEvent(
-        {
-          category: 'enquiry',
-          fullName: validatedFields.data.fullName,
-          email: validatedFields.data.email,
-          phone: validatedFields.data.phone,
-          countryCity: validatedFields.data.countryTimeZone,
-          subjectTopic: validatedFields.data.courseOfInterest,
-          itemTitle: validatedFields.data.courseOfInterest,
-          notes: `Country / Time Zone: ${validatedFields.data.countryTimeZone}\nCourse of Interest: ${validatedFields.data.courseOfInterest}\n\nMessage:\n${validatedFields.data.message}`,
-        },
-        getGmailAuthState().accessToken
-      ),
-    ]);
+    const web3Result = await submitToWeb3Forms(validatedFields.data);
 
-    setSubmitting(false);
-
-    if (!web3Result.ok && !notificationResult.ok) {
+    if (!web3Result.ok) {
+      setSubmitting(false);
       setError(
         web3Result.error ||
-          notificationResult.error ||
           'Could not submit your inquiry right now. Please try WhatsApp or email directly.'
       );
       return;
     }
+
+    const notificationResult = await submitNotificationEvent(
+      {
+        category: 'enquiry',
+        fullName: validatedFields.data.fullName,
+        email: validatedFields.data.email,
+        phone: validatedFields.data.phone,
+        countryCity: validatedFields.data.countryTimeZone,
+        subjectTopic: validatedFields.data.courseOfInterest,
+        itemTitle: validatedFields.data.courseOfInterest,
+        notes: `Country / Time Zone: ${validatedFields.data.countryTimeZone}\nCourse of Interest: ${validatedFields.data.courseOfInterest}\n\nMessage:\n${validatedFields.data.message}`,
+      },
+      getGmailAuthState().accessToken
+    ).catch(() => ({ ok: false, event: undefined }));
+
+    setSubmitting(false);
 
     setConfirmation({
       web3: web3Result,
@@ -257,7 +256,7 @@ export const InquiryWeb3Form: React.FC<InquiryWeb3FormProps> = ({
       onSubmit={handleSubmit}
       className="flex flex-col gap-5"
     >
-      {/* Replace YOUR_WEB3FORMS_ACCESS_KEY in src/utils/web3forms.ts or VITE_WEB3FORMS_ACCESS_KEY */}
+      {/* Replace YOUR_ACCESS_KEY in src/utils/web3forms.ts or VITE_WEB3FORMS_ACCESS_KEY */}
       <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
       <input type="hidden" name="source" value={sourceLabel} />
 
