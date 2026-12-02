@@ -8,6 +8,7 @@ import {
   formatGeminiApiError,
   isTransientGeminiError,
   normalizeAiRoutePath,
+  normalizeGeminiChatHistory,
   parseGeminiJsonResponse,
   PRIMARY_GEMINI_TEXT_MODEL,
   resolveRouteChips,
@@ -197,4 +198,38 @@ test('buildGeminiModelChain prioritizes env override and deduplicates models', (
   );
 });
 
+test('normalizeGeminiChatHistory enforces alternating user/model turns and strips trailing unanswered user turns', () => {
+  const normalized = normalizeGeminiChatHistory([
+    { role: 'model', text: 'Welcome greeting' },
+    { role: 'user', text: 'First question' },
+    { role: 'model', text: 'First answer' },
+    { role: 'user', text: 'Failed attempt 1' },
+    { role: 'user', text: 'Failed attempt 2' },
+  ]);
+  assert.deepEqual(normalized, [
+    { role: 'user', text: 'First question', parts: [{ text: 'First question' }] }.parts
+      ? { role: 'user', parts: [{ text: 'First question' }] }
+      : { role: 'user', parts: [] },
+    { role: 'model', parts: [{ text: 'First answer' }] },
+  ]);
+});
+
+test('runWithGeminiModelFallback advances immediately to next model when primary times out', async () => {
+  const calls: string[] = [];
+  const result = await runWithGeminiModelFallback(
+    [PRIMARY_GEMINI_TEXT_MODEL, SECONDARY_GEMINI_TEXT_MODEL],
+    async (model) => {
+      calls.push(model);
+      if (model === PRIMARY_GEMINI_TEXT_MODEL) {
+        await new Promise((r) => setTimeout(r, 80));
+        return 'too-late';
+      }
+      return 'fast-fallback-reply';
+    },
+    { attemptsPerModel: 2, baseDelayMs: 0, attemptTimeoutMs: 20 }
+  );
+
+  assert.equal(result, 'fast-fallback-reply');
+  assert.deepEqual(calls, [PRIMARY_GEMINI_TEXT_MODEL, SECONDARY_GEMINI_TEXT_MODEL]);
+});
 

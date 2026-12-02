@@ -29,6 +29,10 @@ interface SacredLocationMapProps {
   title?: string;
 }
 
+const KOLKATA_DEFAULT_CENTER = { lat: 22.5726, lng: 88.3639 };
+const INTERACTIVE_EMBED_URL =
+  'https://maps.google.com/maps?q=AtmaSaadhaan%2C%20Kolkata%2C%20West%20Bengal%2C%20India&t=m&z=13&output=embed&iwloc=near';
+
 const sanitizeMapsApiKey = (raw?: string | null): string => {
   const trimmed = (raw || '').trim();
   if (
@@ -62,9 +66,8 @@ const MapPlaceController: React.FC<{
       loadingStatus === APILoadingStatus.AUTH_FAILURE ||
       loadingStatus === APILoadingStatus.FAILED
     ) {
-      window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
       onStatusError(
-        'Google Maps could not be authorized for this domain yet. You can open our verified Google listing directly.',
+        'Showing interactive Google Maps view for this domain.',
         true
       );
     }
@@ -142,7 +145,8 @@ const MapPlaceController: React.FC<{
         ) {
           window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
         }
-        onStatusError('Live Google Maps place lookup is momentarily unavailable.');
+        // Keep base interactive map + default pin visible; do not hide working map
+        onStatusError('Places enrichment unavailable; showing Kolkata sanctuary map.', false);
       }
     };
 
@@ -153,14 +157,15 @@ const MapPlaceController: React.FC<{
     };
   }, [placesLib, map, onPlaceResolved, onStatusError]);
 
-  if (!placeInfo) return null;
+  const activeMarkerPosition = placeInfo?.location || KOLKATA_DEFAULT_CENTER;
+  const activeMarkerTitle = placeInfo?.displayName || 'AtmaSaadhaan — Kolkata';
 
   return (
     <>
       <AdvancedMarker
         ref={markerRef}
-        position={placeInfo.location}
-        title={placeInfo.displayName}
+        position={activeMarkerPosition}
+        title={activeMarkerTitle}
         onClick={() => setInfoOpen((prev) => !prev)}
       >
         <Pin
@@ -179,14 +184,12 @@ const MapPlaceController: React.FC<{
         >
           <div className="p-1 text-slate-900 flex flex-col gap-1.5">
             <div className="font-semibold text-sm leading-tight">
-              {placeInfo.displayName}
+              {activeMarkerTitle}
             </div>
-            {placeInfo.formattedAddress && (
-              <p className="text-xs text-slate-600 leading-snug">
-                {placeInfo.formattedAddress}
-              </p>
-            )}
-            {typeof placeInfo.rating === 'number' && (
+            <p className="text-xs text-slate-600 leading-snug">
+              {placeInfo?.formattedAddress || 'Kolkata, West Bengal, India'}
+            </p>
+            {typeof placeInfo?.rating === 'number' && (
               <div className="flex items-center gap-1 text-xs font-medium text-amber-700">
                 <span>★ {placeInfo.rating.toFixed(1)}</span>
                 {typeof placeInfo.userRatingCount === 'number' && (
@@ -197,7 +200,7 @@ const MapPlaceController: React.FC<{
               </div>
             )}
             <a
-              href={OFFICIAL_LINKS.googleListing}
+              href={placeInfo?.googleMapsURI || OFFICIAL_LINKS.googleListing}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-semibold text-amber-700 hover:underline mt-0.5 inline-block"
@@ -219,7 +222,6 @@ export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
   const [keyLoading, setKeyLoading] = useState<boolean>(!ENV_MAPS_KEY);
   const [runtimeChecked, setRuntimeChecked] = useState<boolean>(false);
   const [resolvedPlace, setResolvedPlace] = useState<ResolvedPlaceInfo | null>(null);
-  const [mapError, setMapError] = useState<string>('');
   const [mapUnavailable, setMapUnavailable] = useState<boolean>(false);
 
   const fetchRuntimeConfigKey = useCallback(async (): Promise<string> => {
@@ -254,25 +256,31 @@ export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
     };
   }, [fetchRuntimeConfigKey]);
 
+  useEffect(() => {
+    const onDomainAuthError = () => {
+      setMapUnavailable(true);
+    };
+    window.addEventListener('gmp-domain-auth-error', onDomainAuthError);
+    return () =>
+      window.removeEventListener('gmp-domain-auth-error', onDomainAuthError);
+  }, []);
+
   const handlePlaceResolved = useCallback((place: ResolvedPlaceInfo) => {
     setResolvedPlace(place);
-    setMapError('');
     setMapUnavailable(false);
   }, []);
 
   const handleStatusError = useCallback(
-    async (msg: string, isFatalLoadError = false) => {
+    async (_msg: string, isFatalLoadError = false) => {
       if (isFatalLoadError && !runtimeChecked) {
         setRuntimeChecked(true);
         const runtimeKey = await fetchRuntimeConfigKey();
         if (runtimeKey && runtimeKey !== apiKey) {
           setApiKey(runtimeKey);
-          setMapError('');
           setMapUnavailable(false);
           return;
         }
       }
-      setMapError(msg);
       if (isFatalLoadError) {
         setMapUnavailable(true);
       }
@@ -280,7 +288,7 @@ export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
     [apiKey, fetchRuntimeConfigKey, runtimeChecked]
   );
 
-  const showFallbackOverlay = !keyLoading && Boolean(apiKey) && (mapUnavailable || (!resolvedPlace && Boolean(mapError)));
+  const useInteractiveEmbedFallback = !keyLoading && (!apiKey || mapUnavailable);
 
   return (
     <div
@@ -327,25 +335,15 @@ export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
             <Loader2 className="w-5 h-5 animate-spin text-primary" />
             <span>Loading Google Maps...</span>
           </div>
-        ) : !apiKey ? (
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3">
-            <MapPin className="w-8 h-8 text-primary" />
-            <p className="text-sm text-on-surface font-medium">
-              AtmaSaadhaan — Kolkata, West Bengal, India
-            </p>
-            <p className="text-xs text-on-surface-variant max-w-md">
-              Connect a Google Maps API key in your deployment environment variables to render interactive map tiles here, or open our verified Google Maps listing directly.
-            </p>
-            <a
-              href={OFFICIAL_LINKS.googleListing}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-full bg-primary-container text-on-primary text-xs font-semibold inline-flex items-center gap-1.5"
-            >
-              <span>Open Google Maps Listing</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
+        ) : useInteractiveEmbedFallback ? (
+          <iframe
+            title="AtmaSaadhaan — Kolkata Interactive Google Map"
+            src={INTERACTIVE_EMBED_URL}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+            className="w-full h-full border-0"
+          />
         ) : (
           <APIProvider
             key={apiKey}
@@ -356,8 +354,8 @@ export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
           >
             <GoogleMap
               mapId="DEMO_MAP_ID"
-              defaultCenter={{ lat: 0, lng: 0 }}
-              defaultZoom={2}
+              defaultCenter={KOLKATA_DEFAULT_CENTER}
+              defaultZoom={12}
               gestureHandling="greedy"
               streetViewControl={false}
               mapTypeControl={false}
@@ -370,27 +368,6 @@ export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
               />
             </GoogleMap>
           </APIProvider>
-        )}
-
-        {showFallbackOverlay && (
-          <div className="absolute inset-0 z-10 bg-surface-container-low/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center gap-3">
-            <MapPin className="w-8 h-8 text-primary" />
-            <p className="text-sm text-on-surface font-medium">
-              AtmaSaadhaan — Kolkata, West Bengal, India
-            </p>
-            <p className="text-xs text-on-surface-variant max-w-md leading-relaxed">
-              {mapError}
-            </p>
-            <a
-              href={OFFICIAL_LINKS.googleListing}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-full bg-primary-container text-on-primary text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-secondary-container hover:text-on-secondary-container transition-colors"
-            >
-              <span>Open Google Maps Listing</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
         )}
       </div>
 
@@ -409,7 +386,7 @@ export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
           <span>
             {resolvedPlace?.rating
               ? `${resolvedPlace.rating.toFixed(1)} on Google`
-              : '5.0 Rated Google Sanctuary Listing'}
+              : 'Open Verified Google Sanctuary Listing'}
           </span>
         </a>
       </div>

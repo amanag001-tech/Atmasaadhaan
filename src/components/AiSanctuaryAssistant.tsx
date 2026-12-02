@@ -88,28 +88,42 @@ export const AiSanctuaryAssistant: React.FC<AiSanctuaryAssistantProps> = ({
     setRecLoading(true);
     setRecError('');
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 45000);
+
     try {
       const resp = await fetch('/api/ai/recommend', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({ intention, experience, dailyMinutes }),
       });
-      const data = await resp.json().catch(() => ({}));
+      const rawText = await resp.text();
+      let data: { error?: unknown; recommendation?: unknown } = {};
+      try {
+        data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+      } catch {
+        data = {};
+      }
       if (!resp.ok) {
         throw new Error(
-          typeof data?.error === 'string'
-            ? data.error
-            : 'Unable to generate pathway recommendation.'
+          typeof data?.error === 'string' && data.error.trim()
+            ? data.error.trim()
+            : `Unable to generate pathway recommendation (HTTP ${resp.status}).`
         );
       }
       setRecommendation(data.recommendation as SanctuaryRecommendation);
     } catch (err) {
+      const isAbort = err instanceof DOMException && err.name === 'AbortError';
       setRecError(
-        err instanceof Error
+        isAbort
+          ? 'The AI recommender timed out. Please tap Try Again.'
+          : err instanceof Error
           ? err.message
           : 'Unable to generate pathway recommendation.'
       );
     } finally {
+      window.clearTimeout(timeoutId);
       setRecLoading(false);
     }
   };
@@ -126,10 +140,14 @@ export const AiSanctuaryAssistant: React.FC<AiSanctuaryAssistantProps> = ({
     setAudioLoading(true);
     setAudioError('');
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 45000);
+
     try {
       const resp = await fetch('/api/ai/meditation-audio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           practiceType: targetPractice,
           focus: targetFocus,
@@ -137,12 +155,25 @@ export const AiSanctuaryAssistant: React.FC<AiSanctuaryAssistantProps> = ({
           durationLabel,
         }),
       });
-      const data = await resp.json().catch(() => ({}));
+      const rawText = await resp.text();
+      let data: {
+        error?: unknown;
+        audioBase64?: unknown;
+        mimeType?: string;
+        title?: unknown;
+        script?: unknown;
+        voiceName?: unknown;
+      } = {};
+      try {
+        data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+      } catch {
+        data = {};
+      }
       if (!resp.ok) {
         throw new Error(
-          typeof data?.error === 'string'
-            ? data.error
-            : 'Unable to synthesize guided meditation audio.'
+          typeof data?.error === 'string' && data.error.trim()
+            ? data.error.trim()
+            : `Unable to synthesize guided meditation audio (HTTP ${resp.status}).`
         );
       }
 
@@ -164,12 +195,16 @@ export const AiSanctuaryAssistant: React.FC<AiSanctuaryAssistantProps> = ({
         };
       });
     } catch (err) {
+      const isAbort = err instanceof DOMException && err.name === 'AbortError';
       setAudioError(
-        err instanceof Error
+        isAbort
+          ? 'Guided meditation audio generation timed out. Please tap Try Again.'
+          : err instanceof Error
           ? err.message
           : 'Unable to synthesize guided meditation audio.'
       );
     } finally {
+      window.clearTimeout(timeoutId);
       setAudioLoading(false);
     }
   };

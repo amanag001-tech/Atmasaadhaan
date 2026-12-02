@@ -68,6 +68,19 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
     const clean = textToSend.trim();
     if (!clean || loading) return;
 
+    const priorConversation = messages.filter((m) => m.id !== 'welcome-msg');
+    const historyForApi: Array<{ role: 'user' | 'model'; text: string }> = [];
+    for (const m of priorConversation) {
+      if (historyForApi.length === 0 && m.role !== 'user') continue;
+      historyForApi.push({ role: m.role, text: m.text });
+    }
+    while (
+      historyForApi.length > 0 &&
+      historyForApi[historyForApi.length - 1].role === 'user'
+    ) {
+      historyForApi.pop();
+    }
+
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
@@ -83,26 +96,38 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
     setLastFailedPrompt('');
     setLoading(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 45000);
+
     try {
       const resp = await fetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           message: clean,
           currentPath,
-          history: messages
-            .filter((m) => m.id !== 'welcome-msg')
-            .map((m) => ({ role: m.role, text: m.text })),
+          history: historyForApi,
         }),
       });
 
-      const data = await resp.json().catch(() => ({}));
+      const rawText = await resp.text();
+      let data: { error?: unknown; reply?: unknown; suggestedRoutes?: unknown } =
+        {};
+      try {
+        data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+      } catch {
+        data = {};
+      }
+
       if (!resp.ok) {
-        throw new Error(
-          typeof data?.error === 'string'
-            ? data.error
-            : 'Unable to reach AtmaSaadhaan AI right now.'
-        );
+        const errMsg =
+          typeof data?.error === 'string' && data.error.trim()
+            ? data.error.trim()
+            : resp.status === 504
+            ? 'AI response timed out on the server. Please tap Retry.'
+            : `Unable to reach AtmaSaadhaan AI right now (HTTP ${resp.status}).`;
+        throw new Error(errMsg);
       }
 
       const modelMsg: ChatMessage = {
@@ -110,18 +135,23 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
         role: 'model',
         text: String(data.reply || ''),
         suggestedRoutes: Array.isArray(data.suggestedRoutes)
-          ? data.suggestedRoutes
+          ? (data.suggestedRoutes as SuggestedPortalRoute[])
           : [],
       };
       setMessages((prev) => [...prev, modelMsg]);
     } catch (err) {
       setLastFailedPrompt(clean);
+      const isAbort =
+        err instanceof DOMException && err.name === 'AbortError';
       setError(
-        err instanceof Error
+        isAbort
+          ? 'The AI response took too long. Please tap Retry.'
+          : err instanceof Error
           ? err.message
           : 'Unable to reach AtmaSaadhaan AI right now.'
       );
     } finally {
+      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };
@@ -141,7 +171,7 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
         throw new Error(
           typeof data?.error === 'string'
             ? data.error
-            : 'Unable to play AI voice audio right now.'
+            : `Unable to play AI voice audio right now (HTTP ${resp.status}).`
         );
       }
       const raw = atob(String(data.audioBase64 || ''));

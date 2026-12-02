@@ -211,9 +211,55 @@ export function sanitizeRecommendationPayload(
 export const PRIMARY_GEMINI_TEXT_MODEL = 'gemini-4-hydrogen';
 export const FALLBACK_GEMINI_TEXT_MODEL = 'gemini-3.1-flash-lite';
 export const SECONDARY_GEMINI_TEXT_MODEL = 'gemini-2.5-flash';
+export const TERTIARY_GEMINI_TEXT_MODEL = 'gemini-2.5-flash-lite';
 export const PRIMARY_GEMINI_TTS_MODEL = 'gemini-3.8-flash-lite-tts';
 export const FALLBACK_GEMINI_TTS_MODEL = 'gemini-3.8-flash-tts';
 export const SECONDARY_GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+
+export interface NormalizedChatHistoryTurn {
+  role: 'user' | 'model';
+  parts: Array<{ text: string }>;
+}
+
+export function normalizeGeminiChatHistory(
+  rawHistory: unknown,
+  maxTurns = 10
+): NormalizedChatHistoryTurn[] {
+  if (!Array.isArray(rawHistory)) return [];
+
+  const filtered = rawHistory
+    .slice(-maxTurns)
+    .filter(
+      (m): m is { role: 'user' | 'model'; text: string } =>
+        Boolean(m) &&
+        typeof m === 'object' &&
+        ((m as { role?: unknown }).role === 'user' ||
+          (m as { role?: unknown }).role === 'model') &&
+        typeof (m as { text?: unknown }).text === 'string' &&
+        (m as { text: string }).text.trim().length > 0
+    );
+
+  // Ensure strictly alternating user -> model turns ending on 'model' before sendMessage()
+  const normalized: NormalizedChatHistoryTurn[] = [];
+  for (const item of filtered) {
+    const text = item.text.trim();
+    if (normalized.length === 0 && item.role !== 'user') {
+      continue;
+    }
+    const last = normalized[normalized.length - 1];
+    if (last && last.role === item.role) {
+      last.parts = [{ text: `${last.parts[0].text}\n${text}` }];
+    } else {
+      normalized.push({ role: item.role, parts: [{ text }] });
+    }
+  }
+
+  while (normalized.length > 0 && normalized[normalized.length - 1].role === 'user') {
+    normalized.pop();
+  }
+
+  return normalized;
+}
 
 export function buildGeminiModelChain(
   defaults: readonly string[],
@@ -342,6 +388,18 @@ export function extractGeminiErrorDetails(error: unknown): {
   return { rawText, cleanMessage, code, statusText };
 }
 
+export function isGeminiTimeoutError(error: unknown): boolean {
+  const { rawText, cleanMessage, statusText } = extractGeminiErrorDetails(error);
+  const combined = `${rawText} ${cleanMessage} ${statusText ?? ''}`.toUpperCase();
+  return (
+    combined.includes('GEMINI_REQUEST_TIMEOUT') ||
+    combined.includes('DEADLINE_EXCEEDED') ||
+    combined.includes('ETIMEDOUT') ||
+    combined.includes('TIMEOUTERROR') ||
+    combined.includes('TIMED OUT')
+  );
+}
+
 export function isTransientGeminiError(error: unknown): boolean {
   const { rawText, cleanMessage, code, statusText } =
     extractGeminiErrorDetails(error);
@@ -378,6 +436,7 @@ export function isTransientGeminiError(error: unknown): boolean {
     combined.includes('INTERNAL') ||
     combined.includes('502') ||
     combined.includes('504') ||
+    combined.includes('GEMINI_REQUEST_TIMEOUT') ||
     combined.includes('DEADLINE_EXCEEDED') ||
     combined.includes('ECONNRESET') ||
     combined.includes('ETIMEDOUT') ||
@@ -418,26 +477,65 @@ export function shouldFallbackGeminiModel(error: unknown): boolean {
   );
 }
 
+async function runWithAttemptTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number | undefined,
+  modelName: string
+): Promise<T> {
+  if (!timeoutMs || timeoutMs <= 0) {
+    return promise;
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_resolve, reject) => {
+        timer = setTimeout(() => {
+          reject(
+            new Error(
+              `GEMINI_REQUEST_TIMEOUT: ${modelName} exceeded ${timeoutMs}ms`
+            )
+          );
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) {
+      clearTimeout(timer);
+    }
+  }
+}
+
 export async function runWithGeminiModelFallback<T>(
   models: readonly string[],
   fn: (modelName: string) => Promise<T>,
   options?: {
     attemptsPerModel?: number;
     baseDelayMs?: number;
+    attemptTimeoutMs?: number;
     onFallback?: (failedModel: string, nextModel: string, error: unknown) => void;
   }
 ): Promise<T> {
   const attemptsPerModel = Math.max(1, options?.attemptsPerModel ?? 2);
   const baseDelayMs = Math.max(0, options?.baseDelayMs ?? 350);
+  const attemptTimeoutMs = options?.attemptTimeoutMs;
   let lastError: unknown;
 
   for (let mIndex = 0; mIndex < models.length; mIndex++) {
     const modelName = models[mIndex];
     for (let attempt = 1; attempt <= attemptsPerModel; attempt++) {
       try {
-        return await fn(modelName);
+        return await runWithAttemptTimeout(
+          fn(modelName),
+          attemptTimeoutMs,
+          modelName
+        );
       } catch (err) {
         lastError = err;
+        // If a model timed out, skip retrying the same stalled model and advance immediately
+        if (isGeminiTimeoutError(err)) {
+          break;
+        }
         const transient = isTransientGeminiError(err);
         if (!transient) {
           if (!shouldFallbackGeminiModel(err)) {
@@ -521,6 +619,7 @@ export function formatGeminiApiError(error: unknown): {
     code === 500 ||
     code === 502 ||
     code === 504 ||
+    upper.includes('GEMINI_REQUEST_TIMEOUT') ||
     upper.includes('DEADLINE_EXCEEDED') ||
     upper.includes('ETIMEDOUT') ||
     upper.includes('ECONNRESET') ||

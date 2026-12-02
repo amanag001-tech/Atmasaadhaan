@@ -31,6 +31,7 @@ import {
   FALLBACK_GEMINI_TEXT_MODEL,
   FALLBACK_GEMINI_TTS_MODEL,
   formatGeminiApiError,
+  normalizeGeminiChatHistory,
   parseGeminiJsonResponse,
   PRIMARY_GEMINI_TEXT_MODEL,
   PRIMARY_GEMINI_TTS_MODEL,
@@ -39,6 +40,7 @@ import {
   sanitizeRecommendationPayload,
   SECONDARY_GEMINI_TEXT_MODEL,
   SECONDARY_GEMINI_TTS_MODEL,
+  TERTIARY_GEMINI_TEXT_MODEL,
 } from '../src/utils/aiHelpers';
 import {
   buildRawGmailMimeMessage,
@@ -429,6 +431,7 @@ export function createApiApp(): express.Express {
       process.env.GEMINI_API_KEY,
       process.env.GOOGLE_API_KEY,
       process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+      process.env.GOOGLE_GENAI_API_KEY,
       process.env.API_KEY,
     ];
     for (const candidate of candidates) {
@@ -733,6 +736,15 @@ export function createApiApp(): express.Express {
     res.json({ apiKey: resolveGoogleMapsApiKey() });
   });
 
+  app.get('/api/health', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      geminiConfigured: Boolean(resolveGeminiApiKey()),
+      mapsConfigured: Boolean(resolveGoogleMapsApiKey()),
+    });
+  });
+
   // LIVE AUTO EXCHANGE RATES (USD -> ALL WORLD CURRENCIES)
   let exchangeCache: {
     rate: number;
@@ -853,6 +865,7 @@ export function createApiApp(): express.Express {
       PRIMARY_GEMINI_TEXT_MODEL,
       FALLBACK_GEMINI_TEXT_MODEL,
       SECONDARY_GEMINI_TEXT_MODEL,
+      TERTIARY_GEMINI_TEXT_MODEL,
     ],
     process.env.GEMINI_TEXT_MODEL
   );
@@ -871,7 +884,8 @@ export function createApiApp(): express.Express {
   ): Promise<T> =>
     runWithGeminiModelFallback(TEXT_MODEL_CHAIN, fn, {
       attemptsPerModel: 2,
-      baseDelayMs: 350,
+      baseDelayMs: 300,
+      attemptTimeoutMs: 12000,
       onFallback: (failedModel, nextModel, error) => {
         console.warn(
           `[Gemini] ${failedModel} unavailable (${formatGeminiApiError(error).status}); falling back to ${nextModel}.`
@@ -884,7 +898,8 @@ export function createApiApp(): express.Express {
   ): Promise<T> =>
     runWithGeminiModelFallback(TTS_MODEL_CHAIN, fn, {
       attemptsPerModel: 2,
-      baseDelayMs: 350,
+      baseDelayMs: 300,
+      attemptTimeoutMs: 18000,
       onFallback: (failedModel, nextModel, error) => {
         console.warn(
           `[Gemini TTS] ${failedModel} unavailable (${formatGeminiApiError(error).status}); falling back to ${nextModel}.`
@@ -911,20 +926,7 @@ export function createApiApp(): express.Express {
       }
 
       const ai = getGeminiClient();
-      const validHistory = Array.isArray(history)
-        ? history
-            .slice(-10)
-            .filter(
-              (m: { role?: unknown; text?: unknown }) =>
-                (m.role === 'user' || m.role === 'model') &&
-                typeof m.text === 'string' &&
-                m.text.trim().length > 0
-            )
-            .map((m: { role: 'user' | 'model'; text: string }) => ({
-              role: m.role,
-              parts: [{ text: m.text.trim() }],
-            }))
-        : [];
+      const validHistory = normalizeGeminiChatHistory(history, 10);
 
       const response = await withTextModelFallback((modelName) => {
         const chat = ai.chats.create({
@@ -2703,6 +2705,26 @@ export function createApiApp(): express.Express {
       .type('application/xml')
       .send(buildSitemapXml(resolveRequestBaseUrl(req)));
   });
+
+  app.use(
+    (
+      err: unknown,
+      req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction
+    ) => {
+      if (req.path.startsWith('/api/')) {
+        res.status(500).json({
+          error:
+            err instanceof Error
+              ? err.message
+              : 'Unexpected API server error.',
+        });
+        return;
+      }
+      res.status(500).send('Internal server error');
+    }
+  );
 
   return app;
 }

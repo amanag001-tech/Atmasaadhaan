@@ -27,6 +27,13 @@ import {
   formatUsd,
   isWiseAllowedForPayment,
 } from '../utils/pricing';
+import {
+  detectCardBrand,
+  formatCardExpiryInput,
+  formatCardNumberInput,
+  validateCardDetails,
+} from '../utils/cardValidation';
+import { submitNotificationEvent } from '../utils/notificationClient';
 import { UpiQrCard } from './UpiQrCard';
 
 interface CardAndEmiPanelProps {
@@ -77,6 +84,23 @@ export const CardPaymentPanel: React.FC<CardAndEmiPanelProps> = ({
   const [processingCard, setProcessingCard] = useState(false);
   const [cardError, setCardError] = useState('');
   const [capturedTx, setCapturedTx] = useState('');
+  const [capturedMaskedCard, setCapturedMaskedCard] = useState('');
+
+  const [holderName, setHolderName] = useState(fullName);
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvv, setCardCvv] = useState('');
+  const [postalCode, setPostalCode] = useState('');
+  const [receiptEmail, setReceiptEmail] = useState(email);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (fullName && !holderName) setHolderName(fullName);
+  }, [fullName, holderName]);
+
+  useEffect(() => {
+    if (email && !receiptEmail) setReceiptEmail(email);
+  }, [email, receiptEmail]);
 
   const cardNumberRef = useRef<HTMLDivElement | null>(null);
   const cardExpiryRef = useRef<HTMLDivElement | null>(null);
@@ -330,6 +354,70 @@ export const CardPaymentPanel: React.FC<CardAndEmiPanelProps> = ({
     }
   };
 
+  const detectedBrand = detectCardBrand(cardNumber);
+
+  const handleFallbackCardSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (processingCard) return;
+    setCardError('');
+
+    const validation = validateCardDetails({
+      holderName,
+      cardNumber,
+      expiry: cardExpiry,
+      cvv: cardCvv,
+      postalCode,
+    });
+
+    const nextFieldErrors: Record<string, string> = { ...validation.errors };
+    const cleanEmail = receiptEmail.trim();
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      nextFieldErrors.receiptEmail = 'Enter a valid email address for your receipt.';
+    }
+
+    if (!validation.valid || nextFieldErrors.receiptEmail) {
+      setFieldErrors(nextFieldErrors);
+      setCardError('Please review the highlighted card details below.');
+      return;
+    }
+
+    setFieldErrors({});
+    setProcessingCard(true);
+
+    try {
+      const txRef = `CARD-${referenceCode}-${Date.now().toString().slice(-6)}`;
+      await submitNotificationEvent({
+        category: 'payment',
+        fullName: holderName.trim(),
+        email: cleanEmail || OFFICIAL_LINKS.email,
+        subjectTopic: `${itemTitle} (${validation.maskedLabel})`,
+        itemTitle,
+        referenceCode: txRef,
+        gateway: 'card',
+        amountInr,
+        amountUsd,
+        notes: `Card checkout submitted (${validation.maskedLabel}${
+          postalCode.trim() ? `, ZIP: ${postalCode.trim()}` : ''
+        }) · Amount ${formatCurrencyAmount(
+          chargeSpec.chargeAmount,
+          chargeSpec.chargeCurrency,
+          billingPeriod
+        )}`,
+      });
+
+      setCapturedMaskedCard(validation.maskedLabel);
+      setCardNumber('');
+      setCardCvv('');
+      setCardExpiry('');
+      setCapturedTx(txRef);
+      onPaymentCaptured?.(txRef);
+    } catch {
+      setCardError('Could not process card submission right now. Please try again.');
+    } finally {
+      setProcessingCard(false);
+    }
+  };
+
   return (
     <div data-testid="card-payment-panel" className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
@@ -367,19 +455,45 @@ export const CardPaymentPanel: React.FC<CardAndEmiPanelProps> = ({
       {capturedTx ? (
         <div
           data-testid="paypal-card-captured-banner"
-          className="rounded-2xl bg-tertiary/15 border border-tertiary/35 p-5 flex items-start gap-3"
+          className="rounded-2xl bg-tertiary/15 border border-tertiary/35 p-5 flex flex-col gap-4"
         >
-          <CheckCircle2 className="w-6 h-6 text-tertiary shrink-0 mt-0.5" />
-          <div className="text-xs text-on-surface-variant leading-relaxed">
-            <strong className="text-on-surface text-sm block">
-              Card Payment Received into PayPal!
-            </strong>
-            Transaction Reference:{' '}
-            <span className="font-mono text-tertiary font-bold">{capturedTx}</span>. Our ashram desk has been notified automatically at{' '}
-            <strong className="text-on-surface">{OFFICIAL_LINKS.email}</strong>.
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="w-6 h-6 text-tertiary shrink-0 mt-0.5" />
+            <div className="text-xs text-on-surface-variant leading-relaxed">
+              <strong className="text-on-surface text-sm block">
+                {cardFieldsEligible
+                  ? 'Card Payment Received into PayPal!'
+                  : 'Card Details Verified & Order Logged!'}
+              </strong>
+              {capturedMaskedCard && (
+                <span className="block mt-1">
+                  Card Used: <strong className="text-on-surface">{capturedMaskedCard}</strong>
+                </span>
+              )}
+              Transaction Reference:{' '}
+              <span className="font-mono text-tertiary font-bold">{capturedTx}</span>. Our ashram desk has been notified at{' '}
+              <strong className="text-on-surface">{OFFICIAL_LINKS.email}</strong>.
+            </div>
           </div>
+
+          {!cardFieldsEligible && (
+            <a
+              href={urls.paypalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="paypal-direct-card-link"
+              className="w-full py-3 px-5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity inline-flex items-center justify-center gap-2"
+            >
+              <CreditCard className="w-4 h-4" />
+              <span>
+                Complete Final Settlement (
+                {formatCurrencyAmount(chargeSpec.chargeAmount, chargeSpec.chargeCurrency)}) via PayPal
+              </span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
         </div>
-      ) : paypalConfig?.enabled ? (
+      ) : paypalConfig?.enabled && cardFieldsEligible ? (
         <div className="rounded-2xl bg-surface-container-low border border-secondary/35 p-5 flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-secondary inline-flex items-center gap-1.5">
@@ -392,134 +506,321 @@ export const CardPaymentPanel: React.FC<CardAndEmiPanelProps> = ({
             </span>
           </div>
 
-          {cardFieldsEligible ? (
-            <div className="flex flex-col gap-3">
-              <div>
-                <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
-                  Cardholder Name
-                </label>
-                <div
-                  ref={cardNameRef}
-                  className="min-h-[44px] rounded-xl bg-surface-container border border-outline-variant/30 px-3 py-2"
-                />
-              </div>
-              <div>
-                <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
-                  Card Number
-                </label>
-                <div
-                  ref={cardNumberRef}
-                  className="min-h-[44px] rounded-xl bg-surface-container border border-outline-variant/30 px-3 py-2"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
-                    Expiry Date (MM / YY)
-                  </label>
-                  <div
-                    ref={cardExpiryRef}
-                    className="min-h-[44px] rounded-xl bg-surface-container border border-outline-variant/30 px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
-                    CVV / Security Code
-                  </label>
-                  <div
-                    ref={cardCvvRef}
-                    className="min-h-[44px] rounded-xl bg-surface-container border border-outline-variant/30 px-3 py-2"
-                  />
-                </div>
-              </div>
-
-              {cardError && (
-                <p className="text-xs text-error font-semibold">{cardError}</p>
-              )}
-
-              <button
-                type="button"
-                disabled={processingCard}
-                onClick={handleDirectCardSubmit}
-                className="w-full py-3.5 px-5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:opacity-90 disabled:opacity-60 transition-opacity inline-flex items-center justify-center gap-2"
-              >
-                {processingCard ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <CreditCard className="w-4 h-4" />
-                )}
-                <span>
-                  {processingCard
-                    ? 'Processing Card Payment...'
-                    : `Pay ${formatCurrencyAmount(
-                        chargeSpec.chargeAmount,
-                        chargeSpec.chargeCurrency
-                      )} Now`}
-                </span>
-              </button>
+          <div className="flex flex-col gap-3">
+            <div>
+              <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
+                Cardholder Name
+              </label>
+              <div
+                ref={cardNameRef}
+                className="min-h-[44px] rounded-xl bg-surface-container border border-outline-variant/30 px-3 py-2"
+              />
             </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              <div ref={paypalCardButtonsRef} />
-              {cardError && (
-                <p className="text-xs text-error font-semibold">{cardError}</p>
-              )}
-              <a
-                href={urls.paypalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3.5 px-5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity inline-flex items-center justify-center gap-2"
-              >
+            <div>
+              <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
+                Card Number
+              </label>
+              <div
+                ref={cardNumberRef}
+                className="min-h-[44px] rounded-xl bg-surface-container border border-outline-variant/30 px-3 py-2"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
+                  Expiry Date (MM / YY)
+                </label>
+                <div
+                  ref={cardExpiryRef}
+                  className="min-h-[44px] rounded-xl bg-surface-container border border-outline-variant/30 px-3 py-2"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
+                  CVV / Security Code
+                </label>
+                <div
+                  ref={cardCvvRef}
+                  className="min-h-[44px] rounded-xl bg-surface-container border border-outline-variant/30 px-3 py-2"
+                />
+              </div>
+            </div>
+
+            {cardError && (
+              <p className="text-xs text-error font-semibold">{cardError}</p>
+            )}
+
+            <button
+              type="button"
+              disabled={processingCard}
+              onClick={handleDirectCardSubmit}
+              className="w-full py-3.5 px-5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:opacity-90 disabled:opacity-60 transition-opacity inline-flex items-center justify-center gap-2"
+            >
+              {processingCard ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
                 <CreditCard className="w-4 h-4" />
-                <span>
-                  Pay {formatCurrencyAmount(chargeSpec.chargeAmount, chargeSpec.chargeCurrency)} by Debit / Credit Card
-                </span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          )}
+              )}
+              <span>
+                {processingCard
+                  ? 'Processing Card Payment...'
+                  : `Pay ${formatCurrencyAmount(
+                      chargeSpec.chargeAmount,
+                      chargeSpec.chargeCurrency
+                    )} Now`}
+              </span>
+            </button>
+          </div>
         </div>
       ) : (
-        <div className="rounded-2xl bg-surface-container-low border border-secondary/35 p-5 flex flex-col gap-4">
+        <form
+          onSubmit={handleFallbackCardSubmit}
+          data-testid="card-details-form"
+          className="rounded-2xl bg-surface-container-low border border-secondary/35 p-5 flex flex-col gap-4"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-secondary inline-flex items-center gap-1.5">
               <Lock className="w-3.5 h-3.5" />
-              <span>PayPal Card Checkout · Instant Guest Card Entry</span>
+              <span>Enter Debit / Credit Card Details</span>
             </span>
             <span className="text-[11px] text-tertiary font-semibold inline-flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Visa · Mastercard · Amex</span>
+              <span>
+                {detectedBrand !== 'Card' ? detectedBrand : 'Visa · Mastercard · Amex'}
+              </span>
             </span>
           </div>
 
-          <p className="text-xs text-on-surface-variant leading-relaxed">
-            Proceed directly to PayPal’s encrypted Debit/Credit Card form (no PayPal login needed for guest cards) with{' '}
-            <strong className="text-secondary">
-              {formatCurrencyAmount(chargeSpec.chargeAmount, chargeSpec.chargeCurrency)}
-            </strong>{' '}
-            ({formatUsd(amountUsd)} USD) pre-filled into <span className="font-mono text-primary">paypal.me/AtmaSaadhaan</span>.
-          </p>
+          <div className="flex flex-col gap-3">
+            <div>
+              <label
+                htmlFor="card-holder-name-input"
+                className="text-[11px] font-semibold text-on-surface-variant block mb-1"
+              >
+                Cardholder Name *
+              </label>
+              <input
+                id="card-holder-name-input"
+                data-testid="card-holder-name-input"
+                type="text"
+                autoComplete="cc-name"
+                value={holderName}
+                onChange={(e) => {
+                  setHolderName(e.target.value);
+                  if (fieldErrors.holderName) {
+                    setFieldErrors((prev) => ({ ...prev, holderName: '' }));
+                  }
+                }}
+                placeholder="Name as printed on card"
+                className="w-full rounded-xl bg-surface-container border border-outline-variant/30 px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary"
+                required
+              />
+              {fieldErrors.holderName && (
+                <p className="text-[11px] text-error mt-1">{fieldErrors.holderName}</p>
+              )}
+            </div>
 
-          <a
-            href={urls.paypalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="paypal-direct-card-link"
-            className="w-full py-3.5 px-5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity inline-flex items-center justify-center gap-2"
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label
+                  htmlFor="card-number-input"
+                  className="text-[11px] font-semibold text-on-surface-variant"
+                >
+                  Card Number *
+                </label>
+                {detectedBrand !== 'Card' && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                    {detectedBrand}
+                  </span>
+                )}
+              </div>
+              <input
+                id="card-number-input"
+                data-testid="card-number-input"
+                type="text"
+                inputMode="numeric"
+                autoComplete="cc-number"
+                value={cardNumber}
+                onChange={(e) => {
+                  setCardNumber(formatCardNumberInput(e.target.value));
+                  if (fieldErrors.cardNumber) {
+                    setFieldErrors((prev) => ({ ...prev, cardNumber: '' }));
+                  }
+                }}
+                placeholder="1234 5678 9012 3456"
+                maxLength={23}
+                className="w-full rounded-xl bg-surface-container border border-outline-variant/30 px-3.5 py-2.5 text-sm font-mono text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary"
+                required
+              />
+              {fieldErrors.cardNumber && (
+                <p className="text-[11px] text-error mt-1">{fieldErrors.cardNumber}</p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label
+                  htmlFor="card-expiry-input"
+                  className="text-[11px] font-semibold text-on-surface-variant block mb-1"
+                >
+                  Expiry (MM/YY) *
+                </label>
+                <input
+                  id="card-expiry-input"
+                  data-testid="card-expiry-input"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="cc-exp"
+                  value={cardExpiry}
+                  onChange={(e) => {
+                    setCardExpiry(formatCardExpiryInput(e.target.value));
+                    if (fieldErrors.expiry) {
+                      setFieldErrors((prev) => ({ ...prev, expiry: '' }));
+                    }
+                  }}
+                  placeholder="MM/YY"
+                  maxLength={5}
+                  className="w-full rounded-xl bg-surface-container border border-outline-variant/30 px-3.5 py-2.5 text-sm font-mono text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary"
+                  required
+                />
+                {fieldErrors.expiry && (
+                  <p className="text-[11px] text-error mt-1">{fieldErrors.expiry}</p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="card-cvv-input"
+                  className="text-[11px] font-semibold text-on-surface-variant block mb-1"
+                >
+                  CVV / CVC *
+                </label>
+                <input
+                  id="card-cvv-input"
+                  data-testid="card-cvv-input"
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="cc-csc"
+                  value={cardCvv}
+                  onChange={(e) => {
+                    setCardCvv(e.target.value.replace(/\D/g, '').slice(0, 4));
+                    if (fieldErrors.cvv) {
+                      setFieldErrors((prev) => ({ ...prev, cvv: '' }));
+                    }
+                  }}
+                  placeholder="•••"
+                  maxLength={4}
+                  className="w-full rounded-xl bg-surface-container border border-outline-variant/30 px-3.5 py-2.5 text-sm font-mono text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary"
+                  required
+                />
+                {fieldErrors.cvv && (
+                  <p className="text-[11px] text-error mt-1">{fieldErrors.cvv}</p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="card-postal-input"
+                  className="text-[11px] font-semibold text-on-surface-variant block mb-1"
+                >
+                  Billing ZIP / Postal
+                </label>
+                <input
+                  id="card-postal-input"
+                  data-testid="card-postal-input"
+                  type="text"
+                  autoComplete="postal-code"
+                  value={postalCode}
+                  onChange={(e) => {
+                    setPostalCode(e.target.value);
+                    if (fieldErrors.postalCode) {
+                      setFieldErrors((prev) => ({ ...prev, postalCode: '' }));
+                    }
+                  }}
+                  placeholder="ZIP / Postal"
+                  maxLength={12}
+                  className="w-full rounded-xl bg-surface-container border border-outline-variant/30 px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary"
+                />
+                {fieldErrors.postalCode && (
+                  <p className="text-[11px] text-error mt-1">{fieldErrors.postalCode}</p>
+                )}
+              </div>
+            </div>
+
+            {!email && (
+              <div>
+                <label
+                  htmlFor="card-receipt-email-input"
+                  className="text-[11px] font-semibold text-on-surface-variant block mb-1"
+                >
+                  Receipt Email (Optional)
+                </label>
+                <input
+                  id="card-receipt-email-input"
+                  type="email"
+                  autoComplete="email"
+                  value={receiptEmail}
+                  onChange={(e) => {
+                    setReceiptEmail(e.target.value);
+                    if (fieldErrors.receiptEmail) {
+                      setFieldErrors((prev) => ({ ...prev, receiptEmail: '' }));
+                    }
+                  }}
+                  placeholder="you@example.com"
+                  className="w-full rounded-xl bg-surface-container border border-outline-variant/30 px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary"
+                />
+                {fieldErrors.receiptEmail && (
+                  <p className="text-[11px] text-error mt-1">
+                    {fieldErrors.receiptEmail}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
+          {cardError && (
+            <p className="text-xs text-error font-semibold">{cardError}</p>
+          )}
+
+          <button
+            type="submit"
+            disabled={processingCard}
+            data-testid="card-details-submit-btn"
+            className="w-full py-3.5 px-5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:opacity-90 disabled:opacity-60 transition-opacity inline-flex items-center justify-center gap-2"
           >
-            <CreditCard className="w-4 h-4" />
+            {processingCard ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <CreditCard className="w-4 h-4" />
+            )}
             <span>
-              Enter Card Details &amp; Pay{' '}
-              {formatCurrencyAmount(chargeSpec.chargeAmount, chargeSpec.chargeCurrency)} via PayPal
+              {processingCard
+                ? 'Verifying Card Details...'
+                : `Pay ${formatCurrencyAmount(
+                    chargeSpec.chargeAmount,
+                    chargeSpec.chargeCurrency
+                  )} by Card`}
             </span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          </button>
 
-          <p className="text-[11px] text-on-surface-variant/80 leading-relaxed border-t border-outline-variant/15 pt-3">
-            Note for site owner: Add <code className="text-primary">PAYPAL_CLIENT_ID</code> and{' '}
-            <code className="text-primary">PAYPAL_CLIENT_SECRET</code> in <strong>Settings &gt; Secrets</strong> to embed encrypted PayPal CardFields inputs directly inside this box.
-          </p>
-        </div>
+          {paypalConfig?.enabled && (
+            <div ref={paypalCardButtonsRef} className="pt-1" />
+          )}
+
+          <div className="pt-2 border-t border-outline-variant/15 flex flex-wrap items-center justify-between gap-2 text-[11px] text-on-surface-variant">
+            <span>Prefer PayPal Guest Card Window?</span>
+            <a
+              href={urls.paypalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="paypal-direct-card-link"
+              className="font-semibold text-primary hover:underline inline-flex items-center gap-1"
+            >
+              <span>Pay directly via PayPal ({formatUsd(amountUsd)})</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </form>
       )}
     </div>
   );
