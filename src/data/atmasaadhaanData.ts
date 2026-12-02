@@ -1,0 +1,1956 @@
+import {
+  BlogPost,
+  BookItem,
+  CourseItem,
+  FaqItem,
+  PagePath,
+  ProgramItem,
+  SessionItem,
+  TestimonialItem,
+} from '../types';
+import { convertUsdToInr } from '../utils/pricing';
+
+export const ASSETS = {
+  logo: 'https://lh3.googleusercontent.com/aida/ALJJyrDRnMpILjE4XdKBq-lmlrgIAyYLMvyN7RHBVpsm8O61huWMuW9zqxjSqPyLzLfr1fPJUc7nn0Sqh9L6ltuKMWmM1o-RzglguZuNwfQhwWDtwslTKEG6P88c2p6QCyJf05d0apRp6_8Ufis1PKt6ikBIKQUpaaesbHnDZVZHFL6oEfkjMCVDlA2gtQa5_8oMDl_1I0ci1pyTwB_DC8lefgFMQRawQfxuBqUrskRmceMdhYWfYFr1in6xzqEM',
+  masterPortrait:
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuCwJCYTIR1xJHTYtXHBDS6QVY0OTycu6oHgVScQHIggWHAIhm6gB_sJJd6xVD0x4UXf7X59aR0N1BSL6JSM2CWOXMYK4d4q7T-IKxxq8Cm_745p78Gf_KiDLV6bYAbHf8hYCk2y2UAcg0zdN4c7afLUJc53iRf19orK60aXtOO_qTiEuIYmr4fq-5bmeAQ8_0usSKLQhld7SxXn8NpWXO7ha1BZsZ8UnuhZFYC6SkRPtQg7JNqpGLTWHg',
+  bookSwarVigyan:
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuBrRoWwIkCt3ioY_SCDiOxBjBj_ZkYGjr9at3f1OZrXT9zfc7uHqKo3PPjXlGfTyCvOj-t2yS2zww5bqdQIhAfya9WASg2jJo5TanHwrZmZjDC8lukig1Ic_BGx_kUg_GnJ1CIKllNYTd9_7kvx8SYTnLoewcaPo7PhyqITLURBNSEH8vseN4ZWGbRuyXNKG18Npo1xE7dnsv8XnMgB6jPrrXlhgrDjG9cp7fXF0OWC',
+  bookKundalini:
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuAca9jWWm1swL54CYZatMV6eQptnr9Nzm4loyZ5iQRlOhuZsmFhd8l26XYiuSaRtPxKqPOzsjtAO9xlgVRfpDpt9wnZvx4acK7mlJRk4WdsHN3l1vGcQZXa6xvsa04fztmF5DpOqcgAV4EyxXWf0mio9gfeImGBlaeBQAsVDa0U8-2uaeYugLbbYuL5sJBPnZVXXdaiGzfqYiS9uYOZTYbtWQQ0yIpDpgq7ar9hSrNe',
+  bookBliss:
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuDbpTvA7r_WDqJ_KmSjBb3m3JQR6T3fnbzZdLaT9f8Izg7p10Lg7YgemTmB6YLWzXmh1UaTf1qWtFIw1jieyAANz08WTU0lnoTlR7JmeHsfVLiL9jdTHZtn1LfcAUg8gGryorm919RSxosKEQ0m1Xu7wblKOKToWayZwfCBa7gu1GwKERzAL62P5QJJUt_Rg6fZBOuzfnSwCR1P4_nA1RstPfEDeAbjcbwWEhrTwxBQ',
+};
+
+export const OFFICIAL_LINKS = {
+  amazonBooks: 'https://amoz.onl/6E0',
+  coursesForm: 'https://forms.gle/57dHnrfjzHpp1EZMA',
+  personalSessionForm: 'https://forms.gle/VYADmmwiqFp3K2x57',
+  sundaySessionForm: 'https://forms.gle/jEWHnv9ZCNkLB92D6',
+  upi: 'https://upi.pe/8898340161@okbizaxis?pn=AtmaSaadhaan',
+  upiId: '8898340161@okbizaxis',
+  paypal: 'https://www.paypal.com/paypalme/AtmaSaadhaan',
+  wise: 'https://wise.com/pay/business/chandraprakashkedia',
+  googleListing: 'https://share.google/2EkruCmZSPZ7gYDYq',
+  youtube: 'https://www.youtube.com/@AtmaSaadhaan',
+  instagram: 'https://www.instagram.com/AtmaSaadhaan',
+  facebook: 'https://www.facebook.com/AtmaSaadhaanFBTB',
+  telegram: 'https://t.me/AtmaSaadhaan',
+  threads: 'https://www.threads.com/@atmasaadhaan',
+  x: 'https://x.com/AtmaSaadhaan',
+  // =========================================================================
+  // EASY URL SWAP CONFIG — ZOOM & INTERNATIONAL WHATSAPP
+  // Replace the URLs below anytime without editing component markup.
+  // =========================================================================
+  // SWAP ZOOM URL HERE: Replace with your recurring Live Online Course Zoom link
+  liveZoomClassroomUrl: 'https://zoom.us/join',
+  // SWAP SUNDAY MEDITATION ZOOM URL HERE: Replace with your Sunday 6:30 PM IST Zoom link
+  sundayZoomClassroomUrl: 'https://zoom.us/join',
+  // SWAP WHATSAPP URL HERE: Format https://wa.me/<country_code_number>?text=...
+  whatsappInternationalUrl:
+    'https://wa.me/919903296390?text=Namaste%20AtmaSaadhaan%2C%20I%20would%20like%20to%20inquire%20about%20live%20online%20classes.',
+  whatsappPrimary: 'https://wa.me/919903296390',
+  whatsappSecondary: 'https://wa.me/918898340161',
+  phonePrimary: '+91 99032 96390',
+  phoneSecondary: '+91 88983 40161',
+  email: 'atmasaadhaan@gmail.com',
+};
+
+export const SOCIAL_CHANNELS = [
+  { name: 'YouTube', handle: '@AtmaSaadhaan', url: OFFICIAL_LINKS.youtube },
+  { name: 'Instagram', handle: '@AtmaSaadhaan', url: OFFICIAL_LINKS.instagram },
+  { name: 'Facebook', handle: 'AtmaSaadhaanFBTB', url: OFFICIAL_LINKS.facebook },
+  { name: 'Telegram', handle: 't.me/AtmaSaadhaan', url: OFFICIAL_LINKS.telegram },
+  { name: 'Threads', handle: '@atmasaadhaan', url: OFFICIAL_LINKS.threads },
+  { name: 'X', handle: '@AtmaSaadhaan', url: OFFICIAL_LINKS.x },
+];
+
+export const COURSE_NAV_ITEMS: { label: string; path: PagePath }[] = [
+  { label: 'All TTC Courses', path: 'ttc-courses' },
+  { label: 'Yoga (200–500hr)', path: 'yoga-ttc' },
+  { label: 'Pranayama (100–500hr)', path: 'pranayama' },
+  { label: 'Meditation (100–500hr)', path: 'meditation' },
+  { label: 'Chakra Healing (100–500hr)', path: 'chakra-healing' },
+  { label: 'Kundalini Yoga (100–500hr)', path: 'kundalini-yoga' },
+  { label: 'Reiki (L1–Grand Master)', path: 'reiki' },
+  { label: 'Sound Healing (L1–GM)', path: 'sound-healing' },
+  { label: 'Kundalini Activation Process (KAP)', path: 'kundalini-activation' },
+  { label: 'Mindfulness (Level 1–2)', path: 'mindfulness' },
+  { label: 'Yoga Nidra', path: 'yoga-nidra' },
+  { label: 'Swar Vigyan', path: 'swar-vigyan' },
+];
+
+export const PERSONAL_SESSION_NAV_ITEMS: { label: string; path: PagePath }[] = [
+  { label: 'All 1-on-1 Sessions', path: 'personal-sessions' },
+  { label: 'Yoga (1-on-1)', path: 'personal-yoga' },
+  { label: 'Pranayama (1-on-1)', path: 'personal-pranayama' },
+  { label: 'Meditation (1-on-1)', path: 'personal-meditation' },
+  { label: 'Reiki (1-on-1)', path: 'personal-reiki' },
+  { label: 'Chakra Healing (1-on-1)', path: 'personal-chakra-healing' },
+  { label: 'Sound Healing (1-on-1)', path: 'personal-sound-healing' },
+  { label: 'Yoga Nidra (1-on-1)', path: 'personal-yoga-nidra' },
+  { label: 'Kundalini Awakening (1-on-1)', path: 'personal-kundalini-awakening' },
+  { label: 'Lal-Kitab & Vedic Astrology', path: 'personal-astrology' },
+];
+
+export const COURSES: CourseItem[] = [
+  {
+    id: 'yoga-ttc',
+    path: 'yoga-ttc',
+    title: 'Yoga TTC',
+    shortTitle: 'Yoga',
+    kicker: '200hr · 300hr · 500hr',
+    locationOrMode: 'Live Online Global & Kolkata',
+    description:
+      'Authentic Online Yoga Teacher Training from India covering classical Hatha & Ashtanga Asanas, Shatkarma, subtle anatomy, Patanjali Yoga Sutras, and live teaching practicum.',
+    highlights: ['Asana Alignment', 'Shatkarma & Bandhas', 'Global Zoom + Replays'],
+    tiers: [
+      {
+        id: '200hr',
+        label: '200hr Certified TTC',
+        duration: '4 Weeks',
+        priceUsd: 559,
+        priceInr: convertUsdToInr(559),
+        intro: 'Ideal foundational certification introducing classical Hatha & Ashtanga asana alignment, Shatkarma cleansing, foundational Pranayama, Patanjali Yoga Sutras, and confident beginner teaching methodology.',
+      },
+      {
+        id: '300hr',
+        label: '300hr Advanced TTC',
+        duration: '5 Weeks',
+        priceUsd: 859,
+        priceInr: convertUsdToInr(859),
+        intro: 'Designed for certified 200hr teachers ready to deepen subtle-body anatomy, Bandhas and Mudras, therapeutic posture adaptations, Hatha Yoga Pradipika philosophy, and advanced class sequencing.',
+      },
+      {
+        id: '500hr',
+        label: '500hr Master TTC',
+        duration: '8 Weeks',
+        priceUsd: 1399,
+        priceInr: convertUsdToInr(1399),
+        intro: 'Complete comprehensive mastery uniting foundational and advanced Hatha, Ashtanga, Shatkarma, Pranayama, Vedanta philosophy, and supervised 1-on-1 mentorship to guide full teacher trainings.',
+      },
+    ],
+    accent: 'primary',
+    fullOverview:
+      'Rooted in traditional yogic wisdom and guided from Kolkata and online worldwide, our Yoga TTC progresses systematically across 200hr, 300hr, and 500hr certifications. Seekers master classical Hatha alignment alongside Shatkarma purification, subtle-body Nadis, Bandhas, Mudras, and Patanjali’s Yoga Sutras.',
+    curriculumModules: [
+      {
+        moduleNumber: '01',
+        title: 'Asanas, Shatkarma & Subtle Anatomy',
+        topics: [
+          'Surya Namaskar & Classical Hatha Asana Sequencing',
+          'Shatkarma Cleansing, Mudras & Bandha Integration',
+          'Functional Spine & Respiratory Anatomy',
+        ],
+      },
+      {
+        moduleNumber: '02',
+        title: 'Yogic Philosophy & Teaching Practicum',
+        topics: [
+          'Patanjali Yoga Sutras & Hatha Yoga Pradipika',
+          'Voice Cueing, Modifications & Safe Adjustments',
+          'Live Teaching Practicum with Chandra Prakash Kediya',
+        ],
+      },
+    ],
+    prerequisites: 'Open to beginners (200hr) and certified teachers (300hr/500hr).',
+    certification: 'AtmaSaadhaan Certified Yoga Teacher Credential (200–500hr)',
+    nextCohort: 'Monthly Batch · Kolkata Center & Live Zoom',
+  },
+  {
+    id: 'pranayama',
+    path: 'pranayama',
+    title: 'Pranayama TTC',
+    shortTitle: 'Pranayama',
+    kicker: '100hr · 200hr · 300hr · 500hr',
+    locationOrMode: 'Live Online Global & Kolkata',
+    description:
+      'Live Online Pranayama Classes and teacher training mastering Puraka, Rechaka, Kumbhaka (breath retention), and Swar Vigyan breath science across four certified hour tiers.',
+    highlights: ['8 Kumbhakas', 'Ida & Pingala Balance', 'Swar Vigyan'],
+    tiers: [
+      {
+        id: '100hr',
+        label: '100hr Breath Foundations',
+        duration: '2 Weeks',
+        priceUsd: 399,
+        priceInr: convertUsdToInr(399),
+        intro: 'Introduces diaphragmatic breathing mechanics, Nadi Shodhana purification, safe daily breath ratios, and stress-regulation fundamentals for personal sadhana and beginners.',
+      },
+      {
+        id: '200hr',
+        label: '200hr Pranayama TTC',
+        duration: '4 Weeks',
+        priceUsd: 599,
+        priceInr: convertUsdToInr(599),
+        intro: 'Full teacher certification in classical Puraka, Rechaka, gentle Kumbhaka retention, eight major Pranayamas, and structured class instruction.',
+      },
+      {
+        id: '300hr',
+        label: '300hr Prana Shastra',
+        duration: '5 Weeks',
+        priceUsd: 899,
+        priceInr: convertUsdToInr(899),
+        intro: 'Deepens advanced Kumbhaka ratios (1:4:2), Tri-Bandha sealing, subtle Prana Vayus mapping, and respiratory therapy adaptations.',
+      },
+      {
+        id: '500hr',
+        label: '500hr Master Acharya',
+        duration: '8 Weeks',
+        priceUsd: 1299,
+        priceInr: convertUsdToInr(1299),
+        intro: 'Lineage-level mastery integrating classical Hatha Pradipika breath science, Swar Vigyan nostril timing, and clinical mentorship.',
+      },
+    ],
+    accent: 'secondary',
+    fullOverview:
+      'Breath is the direct bridge between the conscious mind and autonomic nervous system. Across 100hr, 200hr, 300hr, and 500hr levels, seekers study Nadi Shodhana, classical Kumbhakas, Bandha seals, and breath rhythms without strain.',
+    curriculumModules: [
+      {
+        moduleNumber: '01',
+        title: 'Nadi Purification & Classical Ratios',
+        topics: [
+          'Diaphragmatic Mechanics & Udar Pranayama',
+          'Anulom Vilom Progressive Ratios (1:2:2 & 1:4:2)',
+          'Breath Rhythm Observation & Tattwa Cycles',
+        ],
+      },
+      {
+        moduleNumber: '02',
+        title: 'Advanced Kumbhaka & Therapeutic Teaching',
+        topics: [
+          'Surya Bhedana, Ujjayi, Bhastrika, Sheetali & Bhramari',
+          'Mula, Uddiyana & Jalandhara Bandha Locking',
+          'Contraindications & Therapeutic Sequencing',
+        ],
+      },
+    ],
+    prerequisites: 'Open to all seekers; seated chair adaptations fully supported.',
+    certification: 'AtmaSaadhaan Certified Pranayama Teacher Credential (100–500hr)',
+    nextCohort: 'Every Monday · Morning & Evening Batches',
+  },
+  {
+    id: 'meditation',
+    path: 'meditation',
+    title: 'Meditation TTC',
+    shortTitle: 'Meditation',
+    kicker: '100hr · 200hr · 300hr · 500hr',
+    locationOrMode: 'Kolkata & Online',
+    description:
+      'Structured mastery of Pratyahara, Dharana, Trataka, Ajapa Japa, Antar Mouna, and witness consciousness from 100hr to 500hr guide levels.',
+    highlights: ['Jyoti Trataka', 'Ajapa Japa', 'Witness Awareness'],
+    tiers: [
+      {
+        id: '100hr',
+        label: '100hr Dhyana Foundations',
+        duration: '2 Weeks',
+        priceUsd: 349,
+        priceInr: convertUsdToInr(349),
+        intro: 'Establishes effortless daily meditation through Pratyahara sensory withdrawal, Jyoti Trataka flame concentration, and seated posture stability.',
+      },
+      {
+        id: '200hr',
+        label: '200hr Meditation TTC',
+        duration: '4 Weeks',
+        priceUsd: 549,
+        priceInr: convertUsdToInr(549),
+        intro: 'Equips seekers to guide classical Soham Ajapa Japa, Antar Mouna inner silence, and breath-anchored meditation groups with clarity.',
+      },
+      {
+        id: '300hr',
+        label: '300hr Advanced Dhyana',
+        duration: '5 Weeks',
+        priceUsd: 849,
+        priceInr: convertUsdToInr(849),
+        intro: 'Explores deeper Dharana to Dhyana transitions, Chidakasha awareness, silent retreat architecture, and corporate/youth contemplative design.',
+      },
+      {
+        id: '500hr',
+        label: '500hr Master Guide',
+        duration: '8 Weeks',
+        priceUsd: 1299,
+        priceInr: convertUsdToInr(1299),
+        intro: 'Complete meditative mastery grounded in Upanishadic witness consciousness, empowering graduates to lead extended retreats and teacher trainings.',
+      },
+    ],
+    accent: 'tertiary',
+    fullOverview:
+      'True meditation begins with sensory withdrawal (Pratyahara) and gentle concentration (Dharana). Our 100hr to 500hr Meditation TTC trains both personal inner silence and confident group facilitation for corporate, student, and elder communities.',
+    curriculumModules: [
+      {
+        moduleNumber: '01',
+        title: 'Concentration & Breath-Mantra Anchors',
+        topics: [
+          'Jyoti Trataka (Candle Flame Focus) & Nasikagra Drishti',
+          'Soham & Ajapa Japa Synchronization',
+          'Antar Mouna Inner Silence Stages',
+        ],
+      },
+      {
+        moduleNumber: '02',
+        title: 'Dhyana Facilitation & Silent Retreats',
+        topics: [
+          'Guiding Meditation Without Mental Force',
+          'Structuring Corporate & Youth Calm Sessions',
+          'Practicum Teaching & Silent Sadhana Hours',
+        ],
+      },
+    ],
+    prerequisites: 'Open to beginners, educators, therapists, and dedicated seekers.',
+    certification: 'AtmaSaadhaan Certified Meditation Teacher Credential (100–500hr)',
+    nextCohort: 'Starts 1st & 15th Monthly · Kolkata & Live Zoom',
+  },
+  {
+    id: 'chakra-healing',
+    path: 'chakra-healing',
+    title: 'Chakra Healing TTC',
+    shortTitle: 'Chakra Healing',
+    kicker: '100hr · 200hr · 300hr · 500hr',
+    locationOrMode: 'Live Online Global & Kolkata',
+    description:
+      'Classical Spiritual Energy Healing training to diagnose and harmonize the seven energy centers via mudras, Bija mantras, breath, and pranic alignment across 100–500hr tracks.',
+    highlights: ['7-Chakra Diagnostics', 'Bija Mantra Tuning', 'Kosha Balancing'],
+    tiers: [
+      {
+        id: '100hr',
+        label: '100hr Chakra Basics',
+        duration: '2 Weeks',
+        priceUsd: 299,
+        priceInr: convertUsdToInr(299),
+        intro: 'Introduces the seven primary energy centers from Muladhara to Sahasrara, elemental traits, and daily Bija mantra self-tuning.',
+      },
+      {
+        id: '200hr',
+        label: '200hr Chakra TTC',
+        duration: '4 Weeks',
+        priceUsd: 499,
+        priceInr: convertUsdToInr(499),
+        intro: 'Certifies practitioners in diagnosing overactive or depleted chakras and designing structured 21-day alignment sessions.',
+      },
+      {
+        id: '300hr',
+        label: '300hr Subtle Healing',
+        duration: '5 Weeks',
+        priceUsd: 599,
+        priceInr: convertUsdToInr(599),
+        intro: 'Integrates Pancha Kosha subtle-body mapping, pranic sweeping, yantra concentration, and emotional blockage dissolution.',
+      },
+      {
+        id: '500hr',
+        label: '500hr Master Healer',
+        duration: '8 Weeks',
+        priceUsd: 1199,
+        priceInr: convertUsdToInr(1199),
+        intro: 'Advanced healing mastery combining 1-on-1 clinical case supervision, energy hygiene rituals, and practitioner mentorship.',
+      },
+    ],
+    accent: 'primary',
+    fullOverview:
+      'Every emotional wound and habitual stress pattern imprints upon the seven primary chakras and five koshas. Across 100hr to 500hr tiers, master authentic Vedic chakra assessment paired with targeted breath, mudra, yantra, and bija resonance.',
+    curriculumModules: [
+      {
+        moduleNumber: '01',
+        title: 'Anatomy of the Seven Chakras & Koshas',
+        topics: [
+          'Muladhara to Sahasrara Psychological & Somatic Mapping',
+          'Diagnosing Overactive vs Depleted Energy Centers',
+          'Bija Mantras & Element (Tattwa) Balancing',
+        ],
+      },
+      {
+        moduleNumber: '02',
+        title: 'Practitioner Healing & Client Protocols',
+        topics: [
+          'Pranic Sweeping, Scanning & Grounding Seals',
+          '21-Day Personal Chakra Alignment Blueprint',
+          'Case Studies & Supervised Healing Practicum',
+        ],
+      },
+    ],
+    prerequisites: 'Open to healers, yoga teachers, and sincere seekers.',
+    certification: 'AtmaSaadhaan Certified Chakra Healing Credential (100–500hr)',
+    nextCohort: 'Monthly Weekend & Weekday Tracks · Kolkata & Online',
+  },
+  {
+    id: 'kundalini-yoga',
+    path: 'kundalini-yoga',
+    title: 'Kundalini Yoga TTC',
+    shortTitle: 'Kundalini Yoga',
+    kicker: '100hr · 200hr · 300hr · 500hr',
+    locationOrMode: 'Kolkata & Online',
+    description:
+      'Classical Tantric & Hatha Kundalini Yoga uniting Kriyas, Bandhas, Mudras, Mantras, and Chakra meditation across 100hr to 500hr TTC tiers.',
+    highlights: ['Kundalini Kriyas', 'Bandha & Mudra Seals', 'Chakra & Mantra Union'],
+    tiers: [
+      {
+        id: '100hr',
+        label: '100hr Kriya Foundations',
+        duration: '2 Weeks',
+        priceUsd: 399,
+        priceInr: convertUsdToInr(399),
+        intro: 'Prepares the spine, nervous system, and digestive fire through foundational Agnisar, gentle Kriya movement, and grounding meditation.',
+      },
+      {
+        id: '200hr',
+        label: '200hr Kundalini Yoga TTC',
+        duration: '4 Weeks',
+        priceUsd: 599,
+        priceInr: convertUsdToInr(599),
+        intro: 'Trains teachers in classical Hatha-Tantric Kriya sequences, Maha Mudra, Mula/Uddiyana/Jalandhara Bandhas, and mantra discipline.',
+      },
+      {
+        id: '300hr',
+        label: '300hr Tantric Kriya TTC',
+        duration: '5 Weeks',
+        priceUsd: 799,
+        priceInr: convertUsdToInr(799),
+        intro: 'Deepens Sushumna awareness, subtle Granthi softening, Swar Vigyan breath pairing, and energetic containment.',
+      },
+      {
+        id: '500hr',
+        label: '500hr Kundalini Acharya',
+        duration: '8 Weeks',
+        priceUsd: 1399,
+        priceInr: convertUsdToInr(1399),
+        intro: 'Complete mastery of Kundalini Yoga science, empowering graduates to safely mentor advanced sadhakas and lead lineage trainings.',
+      },
+    ],
+    accent: 'secondary',
+    fullOverview:
+      'Kundalini Yoga TTC immerses you in the full disciplined yogic architecture of kriyas, asana-pranayama combinations, Mula/Uddiyana/Jalandhara Bandhas, Mudras, and Mantra sadhana from 100hr through 500hr mastery.',
+    curriculumModules: [
+      {
+        moduleNumber: '01',
+        title: 'Kriya Sequences, Bandhas & Mudras',
+        topics: [
+          'Agnisar, Nauli Prep, Maha Mudra & Viparita Karani',
+          'Integrating Tri-Bandha Safely with Breath Retention',
+          'Sushumna Spine Conditioning & Spinal Fluidity',
+        ],
+      },
+      {
+        moduleNumber: '02',
+        title: 'Chakra Sadhana & Acharya Pedagogy',
+        topics: [
+          'Bija Mantra Meditation Across All Seven Centers',
+          'Swar Vigyan Integration for Balanced Energy Ascent',
+          'Teaching Practicum & Safe Student Mentorship',
+        ],
+      },
+    ],
+    prerequisites: 'Open to sincere practitioners; 300hr/500hr builds upon prior practice.',
+    certification: 'AtmaSaadhaan Certified Kundalini Yoga Teacher (100–500hr)',
+    nextCohort: 'Quarterly Immersion · Kolkata & Live Worldwide',
+  },
+  {
+    id: 'reiki',
+    path: 'reiki',
+    title: 'Reiki Certification',
+    shortTitle: 'Reiki',
+    kicker: 'Level 1 · Level 2 · Level 3 · Grand Master',
+    locationOrMode: 'Live Online Global & Kolkata',
+    description:
+      'Authentic Spiritual Energy Healing via Usui & Pranic Reiki attunements progressing through Level 1, Level 2 distance healing, Level 3 Master, and Grand Master transmission.',
+    highlights: ['Sacred Attunements', 'Distance Healing', 'Grand Master Lineage'],
+    tiers: [
+      {
+        id: 'level-1',
+        label: 'Level 1 (Shoden)',
+        duration: '2 Days',
+        priceUsd: 249,
+        priceInr: convertUsdToInr(249),
+        intro: 'Opens your energetic channels through sacred Level 1 attunement for hands-on self-healing, aura care, and nurturing loved ones.',
+      },
+      {
+        id: 'level-2',
+        label: 'Level 2 (Okuden)',
+        duration: '3 Days',
+        priceUsd: 299,
+        priceInr: convertUsdToInr(299),
+        intro: 'Transmits traditional Reiki Level 2 symbols for distant space-time healing, emotional clearing, and client therapy practice.',
+      },
+      {
+        id: 'level-3',
+        label: 'Level 3 (Master)',
+        duration: '5 Days',
+        priceUsd: 349,
+        priceInr: convertUsdToInr(349),
+        intro: 'Consecrates the Master symbol (Dai Ko Myo), crystal healing grids, and deep soul-level energetic alignment.',
+      },
+      {
+        id: 'grand-master',
+        label: 'Grand Master',
+        duration: '7 Days',
+        priceUsd: 599,
+        priceInr: convertUsdToInr(599),
+        intro: 'Full lineage Grand Master initiation authorizing you to transmit attunements and certify Reiki practitioners worldwide.',
+      },
+    ],
+    accent: 'secondary',
+    fullOverview:
+      'Progress step by step from self-healing palm attunements in Level 1, distant healing symbols in Level 2, Master symbol consecration in Level 3, up to full Grand Master teaching and attunement transmission.',
+    curriculumModules: [
+      {
+        moduleNumber: '01',
+        title: 'Levels 1 & 2: Energy Channel & Distance Healing',
+        topics: [
+          'Sacred Level 1 Attunement & Self-Healing Hand Positions',
+          'Level 2 Symbols (Cho Ku Rei, Sei He Ki, Hon Sha Ze Sho Nen)',
+          'Etheric Space Clearing & Aura Shielding',
+        ],
+      },
+      {
+        moduleNumber: '02',
+        title: 'Level 3 & Grand Master Consecration',
+        topics: [
+          'Master Symbol (Dai Ko Myo) & Crystal Mandala Grids',
+          'Grand Master Symbols & Lineage Attunement Protocols',
+          'Teaching & Attuning Students In-Person and Remotely',
+        ],
+      },
+    ],
+    prerequisites: 'Level 1 requires no prior experience; higher levels build sequentially.',
+    certification: 'Traditional Reiki Level 1 / 2 / 3 / Grand Master Certificate',
+    nextCohort: 'Weekend Intensives · Kolkata & Online Live',
+  },
+  {
+    id: 'sound-healing',
+    path: 'sound-healing',
+    title: 'Sound Healing Certification',
+    shortTitle: 'Sound Healing',
+    kicker: 'Level 1 · Level 2 · Level 3 · Grand Master',
+    locationOrMode: 'Kolkata & Online',
+    description:
+      'Nada Yoga and Tibetan 7-metal singing bowl therapy progressing through Level 1, Level 2, Level 3, and Grand Master sound bath mastery.',
+    highlights: ['7-Metal Singing Bowls', 'Nada Bija Mantras', 'Acoustic Immersion'],
+    tiers: [
+      {
+        id: 'level-1',
+        label: 'Level 1 Foundation',
+        duration: '3 Days',
+        priceUsd: 249,
+        priceInr: convertUsdToInr(249),
+        intro: 'Introduces 7-metal singing bowl acoustics, striking and rim-singing technique, water-charging, and personal sound meditation.',
+      },
+      {
+        id: 'level-2',
+        label: 'Level 2 Practitioner',
+        duration: '5 Days',
+        priceUsd: 399,
+        priceInr: convertUsdToInr(399),
+        intro: 'Trains 1-on-1 therapeutic bowl placement on the body, aura sweeping with tingshas, and chakra harmonic intervals.',
+      },
+      {
+        id: 'level-3',
+        label: 'Level 3 Master Therapy',
+        duration: '7 Days',
+        priceUsd: 599,
+        priceInr: convertUsdToInr(599),
+        intro: 'Master orchestrating 60–90 minute group sound baths, Nada Bija vocal resonance, and deep nervous-system reset protocols.',
+      },
+      {
+        id: 'grand-master',
+        label: 'Grand Master',
+        duration: '10 Days',
+        priceUsd: 999,
+        priceInr: convertUsdToInr(999),
+        intro: 'Complete multi-instrument acoustic mastery certifying graduates to teach and accredit new Sound Healing practitioners.',
+      },
+    ],
+    accent: 'tertiary',
+    fullOverview:
+      'Work with authentic Himalayan singing bowls, tuning forks, tingshas, and sacred Bija mantras. Progress cleanly from Level 1 bowl harmonics up to Grand Master multi-instrument sound baths and practitioner training.',
+    curriculumModules: [
+      {
+        moduleNumber: '01',
+        title: 'Levels 1 & 2: Bowl Harmonics & Self-Healing',
+        topics: [
+          'Bowl Selection, Striking & Rim-Singing Dynamics',
+          'Chakra Frequency Intervals & Binaural Overtones',
+          'Water-Charging & Aura Clearing Rituals',
+        ],
+      },
+      {
+        moduleNumber: '02',
+        title: 'Level 3 & Grand Master: Clinical Sound Baths',
+        topics: [
+          'On-Body Therapeutic Bowl Placement Protocols',
+          'Orchestrating 60–90 Min Group Sound Journeys',
+          'Teaching & Certifying Sound Healers',
+        ],
+      },
+    ],
+    prerequisites: 'Open to musicians, wellness practitioners, yoga teachers, and seekers.',
+    certification: 'Nada Yoga & Sound Healing Level 1 / 2 / 3 / Grand Master Certificate',
+    nextCohort: 'Monthly Sanctuary Training · Kolkata & Live Stream',
+  },
+  {
+    id: 'kundalini-activation',
+    path: 'kundalini-activation',
+    title: 'Kundalini Activation Process (KAP)',
+    shortTitle: 'Kundalini Activation (KAP)',
+    kicker: 'Level 1 · Level 2 · Level 3 · Grand Master (3yr)',
+    locationOrMode: 'Live Online Global & Kolkata',
+    description:
+      'Safe, lineage-guided Online Kundalini Awakening Course teaching direct shakti transmission and Sushumna alignment across Level 1, Level 2, Level 3, and 3-Year Grand Master mentorship.',
+    highlights: ['Sushumna Awakening', 'Granthi Release', '3-Year Grand Master Track'],
+    tiers: [
+      {
+        id: 'level-1',
+        label: 'KAP Level 1 Awakening',
+        duration: '4 Days',
+        priceUsd: 599,
+        priceInr: convertUsdToInr(599),
+        intro: 'Foundational transmission focusing on Nadi Shuddhi, nervous-system safety, and gentle Muladhara awakening.',
+      },
+      {
+        id: 'level-2',
+        label: 'KAP Level 2 Channeling',
+        duration: '6 Days',
+        priceUsd: 1199,
+        priceInr: convertUsdToInr(1199),
+        intro: 'Deepens Granthi softening (Brahma, Vishnu, Rudra) and holding clear, grounded shakti space in healing sessions.',
+      },
+      {
+        id: 'level-3',
+        label: 'KAP Level 3 Mastery',
+        duration: '10 Days',
+        priceUsd: 1799,
+        priceInr: convertUsdToInr(1799),
+        intro: 'Initiates Shambhavi Mudra, mantra seals, and confident facilitation of group and 1-on-1 KAP sessions.',
+      },
+      {
+        id: 'grand-master',
+        label: 'KAP Grand Master (3yr Course)',
+        duration: '3 Years',
+        priceUsd: 599,
+        priceInr: convertUsdToInr(599),
+        billingPeriod: 'per month (3yr course)',
+        intro: 'Three-year direct lineage apprenticeship with Chandra P Kediya cultivating lifelong Sushumna embodiment and master transmission.',
+      },
+    ],
+    exclusiveTag: 'Lineage Transmission',
+    accent: 'primary',
+    fullOverview:
+      'Structured Kundalini Activation Process (KAP) guided by Chandra Prakash Kediya. Progress from Level 1 shakti grounding and Granthi softening up through Level 3 initiation and the immersive 3-year monthly Grand Master lineage apprenticeship.',
+    curriculumModules: [
+      {
+        moduleNumber: '01',
+        title: 'Levels 1 & 2: Grounding & Granthi Purification',
+        topics: [
+          'Nadi Shuddhi, Agnisar & Muladhara Stabilization',
+          'Softening Brahma, Vishnu & Rudra Granthis',
+          'Sattvic Lifestyle & Nervous System Safety',
+        ],
+      },
+      {
+        moduleNumber: '02',
+        title: 'Level 3 & 3-Year Grand Master Mentorship',
+        topics: [
+          'Mantra Seals, Shambhavi Mudra & Sushumna Ascent',
+          'Facilitating Safe Group & 1-on-1 KAP Sessions',
+          'Long-Term Energetic Integration & Lineage Initiation',
+        ],
+      },
+    ],
+    prerequisites: 'Recommended: steady daily breathwork or Level 1 before advanced KAP tiers.',
+    certification: 'KAP Level 1 / 2 / 3 / 3-Year Grand Master Credential',
+    nextCohort: 'Monthly Cohorts · Kolkata & Online',
+  },
+  {
+    id: 'mindfulness',
+    path: 'mindfulness',
+    title: 'Mindfulness Certification',
+    shortTitle: 'Mindfulness',
+    kicker: 'Level 1 · Level 2',
+    locationOrMode: 'Kolkata & Online',
+    description:
+      'Cultivate present-moment awareness, emotional regulation, mindful breath anchoring, and secular-yogic teaching across Level 1 and Level 2.',
+    highlights: ['Present Awareness', 'Stress Regulation', 'Guided Facilitation'],
+    tiers: [
+      {
+        id: 'level-1',
+        label: 'Mindfulness Level 1',
+        duration: '2 Weeks',
+        priceUsd: 249,
+        priceInr: convertUsdToInr(249),
+        intro: 'Establishes everyday present-moment clarity, breath anchoring, somatic body scans, and non-reactive emotional balance.',
+      },
+      {
+        id: 'level-2',
+        label: 'Mindfulness Level 2',
+        duration: '4 Weeks',
+        priceUsd: 449,
+        priceInr: convertUsdToInr(449),
+        intro: 'Prepares educators and wellness guides to design 4-week and 8-week secular-yogic mindfulness programs for teams and schools.',
+      },
+    ],
+    accent: 'tertiary',
+    fullOverview:
+      'Rooted in classical Smriti and modern contemplative psychology, our Mindfulness Certification moves from personal clarity and stress resilience in Level 1 to confident group and workplace facilitation in Level 2.',
+    curriculumModules: [
+      {
+        moduleNumber: '01',
+        title: 'Level 1: Everyday Awareness & Emotional Balance',
+        topics: [
+          'Breath Anchoring, Body Scan & Sensory Presence',
+          'Observing Thoughts Without Reaction or Suppression',
+          'Daily Micro-Practices for Work & Home Calm',
+        ],
+      },
+      {
+        moduleNumber: '02',
+        title: 'Level 2: Teaching & Group Facilitation',
+        topics: [
+          'Designing 4-Week & 8-Week Mindfulness Programs',
+          'Adapting Sessions for Schools, Teams & Seniors',
+          'Voice Pacing, Inquiry Dialogue & Ethics',
+        ],
+      },
+    ],
+    prerequisites: 'Open to beginners, professionals, educators, and wellness guides.',
+    certification: 'AtmaSaadhaan Mindfulness Level 1 / Level 2 Certificate',
+    nextCohort: 'Monthly Cohort · Live Online & Kolkata',
+  },
+  {
+    id: 'yoga-nidra',
+    path: 'yoga-nidra',
+    title: 'Yoga Nidra Training',
+    shortTitle: 'Yoga Nidra',
+    kicker: 'Certified Teacher Track',
+    locationOrMode: 'Kolkata & Online',
+    description:
+      'Master conscious yogic sleep, Sankalpa seeding, the 8 classical rotation stages, and deep subconscious restoration.',
+    highlights: ['Sankalpa Seeding', '8-Stage Classical Flow', 'Deep Trauma & Sleep Relief'],
+    tiers: [
+      {
+        id: 'certified',
+        label: 'Yoga Nidra Certification',
+        duration: '3 Weeks',
+        priceUsd: 249,
+        priceInr: convertUsdToInr(249),
+        intro: 'Complete training in the 8 classical stages of Yoga Nidra, Sankalpa intention seeding, therapeutic voice modulation, and insomnia recovery.',
+      },
+    ],
+    accent: 'tertiary',
+    fullOverview:
+      'Enter the hypnagogic gateway between waking and sleep. This complete certification trains personal insomnia recovery, calm Sankalpa intention work, therapeutic voice pacing, and confident facilitation for students and elders.',
+    curriculumModules: [
+      {
+        moduleNumber: '01',
+        title: 'The 8 Classical Stages & Sankalpa Science',
+        topics: [
+          'Internalization, Body-Part Rotation & Breath Counting',
+          'Crafting Authentic Subconscious Sankalpa Resolves',
+          'Restorative Practice for Insomnia & Nervous Fatigue',
+        ],
+      },
+      {
+        moduleNumber: '02',
+        title: 'Therapeutic Scripting & Teaching Practicum',
+        topics: [
+          'Voice Modulation, Silence Pacing & Chidakasha Imagery',
+          'Tailoring Scripts for Elders, Students & Anxiety',
+          'Live Guided Facilitation & Audio Creation',
+        ],
+      },
+    ],
+    prerequisites: 'Open to all seekers; practiced comfortably lying down or seated.',
+    certification: 'AtmaSaadhaan Yoga Nidra Certification',
+    nextCohort: 'Monthly Evening Batches · Live Online',
+  },
+  {
+    id: 'swar-vigyan',
+    path: 'swar-vigyan',
+    title: 'Swar Vigyan TTC',
+    shortTitle: 'Swar Vigyan',
+    kicker: 'Lunar-Solar Breath Science',
+    locationOrMode: 'Kolkata & Online',
+    description:
+      'Decode the ancient science of Ida (lunar), Pingala (solar), and Sushumna nostril cycles alongside the five elements for aligned daily living.',
+    highlights: ['Ida & Pingala Cycles', 'Pancha Tattwa Reading', 'Practical Life Timing'],
+    tiers: [
+      {
+        id: 'certified',
+        label: 'Swar Vigyan Certification',
+        duration: '3 Weeks',
+        priceUsd: 249,
+        priceInr: convertUsdToInr(249),
+        intro: 'Decodes Ida (lunar), Pingala (solar), and Sushumna nostril cycles alongside Pancha Tattwa rhythms for harmonious daily decision-making.',
+      },
+    ],
+    accent: 'secondary',
+    fullOverview:
+      'Based on traditional Shiva Swarodaya wisdom and authentic yogic teachings guided by Chandra Prakash Kediya, Swar Vigyan teaches how subtle nostril airflow reflects elemental balance, mental clarity, and supportive timing for daily actions.',
+    curriculumModules: [
+      {
+        moduleNumber: '01',
+        title: 'Nadi Rhythms & Elemental (Tattwa) Awareness',
+        topics: [
+          'Recognizing Ida (Chandra), Pingala (Surya) & Sushumna Flows',
+          'Mapping Earth, Water, Fire, Air & Ether Breath Signatures',
+          'Morning Alignment Rituals Upon Waking',
+        ],
+      },
+      {
+        moduleNumber: '02',
+        title: 'Applied Swar Practice & Guidance',
+        topics: [
+          'Gentle Methods to Balance Nostril Dominance Naturally',
+          'Swar Guidelines for Study, Healing, Meditation & Rest',
+          'Practical Consultation Case Studies',
+        ],
+      },
+    ],
+    prerequisites: 'Open to all yoga practitioners, breathwork students, and seekers.',
+    certification: 'AtmaSaadhaan Swar Vigyan Certification',
+    nextCohort: 'Monthly Live Cohort · Kolkata & Online',
+  },
+];
+
+export const PERSONAL_SESSIONS: SessionItem[] = [
+  {
+    id: 'personal-yoga',
+    path: 'personal-yoga',
+    title: 'Yoga (1-on-1 Personal Session)',
+    shortTitle: 'Yoga',
+    durationAndMode: '60 Mins · 1-on-1 · By Appointment',
+    facilitator: 'Chandra Prakash Kediya',
+    description:
+      'A structured 60-minute one-to-one Hatha & therapeutic posture program assessing spinal alignment, joint mobility, and Shatkarma habits to build a safe, sustainable daily practice.',
+    fullOverview:
+      'Designed around your physical constitution, flexibility level, and health goals, this private Yoga program replaces generic studio routines with individualized Asana sequencing, Shatkarma cleansing guidance, and mindful breathing cues suitable for beginners, professionals, and elders.',
+    priceInr: 2500,
+    priceUsd: 32,
+    priceDisplay: '₹2,500',
+    usdDisplay: '$32 USD',
+    accent: 'primary',
+    visualVariant: 'yoga-ttc',
+    outcomes: [
+      'Complete posture, joint-range & spinal alignment assessment',
+      'Customized 20–45 minute daily home Asana & Shatkarma program',
+      'Safe therapeutic modifications for back, knees, neck & stiffness',
+    ],
+    availableSlots: [],
+  },
+  {
+    id: 'personal-pranayama',
+    path: 'personal-pranayama',
+    title: 'Pranayama (1-on-1 Personal Session)',
+    shortTitle: 'Pranayama',
+    durationAndMode: '60 Mins · 1-on-1 · Zoom / Kolkata',
+    facilitator: 'Chandra Prakash Kediya',
+    description:
+      'Private Live Online Pranayama Classes and Swar Vigyan breath coaching diagnosing nasal dominance, lung capacity, and nervous-system rhythm across USA, UK, Europe & Australia time zones.',
+    fullOverview:
+      'This individualized Prana Vidya session evaluates your current breathing mechanics, Ida-Pingala nostril balance (Swar Vigyan), and stress triggers—guiding you step by step through calibrated ratios of Anulom Vilom, Bhramari, Ujjayi, and gentle Kumbhaka safely.',
+    priceInr: 2500,
+    priceUsd: 32,
+    priceDisplay: '₹2,500',
+    usdDisplay: '$32 USD',
+    accent: 'secondary',
+    visualVariant: 'pranayama',
+    outcomes: [
+      'Diaphragmatic breath & nostril dominance (Swar Vigyan) assessment',
+      'Tailored Anulom Vilom, Bhramari & safe Kumbhaka breath ratios',
+      'Daily breath protocol for anxiety relief, energy & deep sleep',
+    ],
+    availableSlots: [],
+  },
+  {
+    id: 'personal-meditation',
+    path: 'personal-meditation',
+    title: 'Meditation (1-on-1 Personal Session)',
+    shortTitle: 'Meditation',
+    durationAndMode: '60 Mins · 1-on-1 · Zoom / Kolkata',
+    facilitator: 'Chandra Prakash Kediya',
+    description:
+      'A guided 1-on-1 Dhyana program helping international and local seekers quiet overthinking, discover their natural meditation anchor, and cultivate effortless daily stillness.',
+    fullOverview:
+      'Rather than forcing the mind into silence, this private mentoring program matches traditional Himalayan techniques—Trataka, Ajapa Japa, breath-awareness, or Sakshi Bhava (witness consciousness)—to your mental temperament so meditation becomes natural and deeply restorative.',
+    priceInr: 2500,
+    priceUsd: 32,
+    priceDisplay: '₹2,500',
+    usdDisplay: '$32 USD',
+    accent: 'tertiary',
+    visualVariant: 'meditation',
+    outcomes: [
+      'Diagnostic mapping of your ideal meditation anchor (breath, mantra, or flame)',
+      'Live 30-minute guided contemplative immersion with Chandra P Kediya',
+      'Practical 15-minute morning or evening home Dhyana blueprint',
+    ],
+    availableSlots: [],
+  },
+  {
+    id: 'personal-reiki',
+    path: 'personal-reiki',
+    title: 'Reiki Healing (1-on-1 Personal Session)',
+    shortTitle: 'Reiki',
+    durationAndMode: '60 Mins · Distance / In-Person',
+    facilitator: 'Chandra Prakash Kediya',
+    description:
+      'One-on-one Spiritual Energy Healing using Usui & Pranic Reiki to dissolve fatigue, soothe emotional heaviness, and restore energetic equilibrium from anywhere in the USA, UK, Europe, or Australia.',
+    fullOverview:
+      'Combining traditional Usui Reiki lineage symbols with Himalayan pranic scanning, this 60-minute restorative Spiritual Energy Healing session clears stagnant aura tension, supports recovery from emotional burnout, and leaves you with grounded energetic hygiene tools.',
+    priceInr: 3000,
+    priceUsd: 38,
+    priceDisplay: '₹3,000',
+    usdDisplay: '$38 USD',
+    accent: 'secondary',
+    visualVariant: 'reiki',
+    outcomes: [
+      'Comprehensive bio-field & aura energy scanning',
+      '45-minute restorative Usui & Pranic Reiki Spiritual Energy Healing transmission',
+      'Simple daily energetic grounding & protection routine',
+    ],
+    availableSlots: [],
+  },
+  {
+    id: 'personal-chakra-healing',
+    path: 'personal-chakra-healing',
+    title: 'Chakra Healing (1-on-1 Personal Session)',
+    shortTitle: 'Chakra Healing',
+    durationAndMode: '60 Mins · 1-on-1 · By Appointment',
+    facilitator: 'Chandra Prakash Kediya',
+    description:
+      'A targeted 7-Chakra diagnostic and balancing program identifying blocked or overactive energy centers and harmonizing them through Bija mantras, mudras, and breathwork.',
+    fullOverview:
+      'Each of the seven primary chakras governs distinct physical, emotional, and spiritual patterns. This focused consultation maps imbalances from Muladhara to Sahasrara and guides you through a personalized somatic, mantra, and breath recalibration.',
+    priceInr: 3500,
+    priceUsd: 45,
+    priceDisplay: '₹3,500',
+    usdDisplay: '$45 USD',
+    accent: 'primary',
+    visualVariant: 'chakra-healing',
+    outcomes: [
+      'Full 7-Chakra energy balance & emotional blockage mapping',
+      'Guided Bija mantra resonance & therapeutic mudra alignment',
+      '21-day personalized chakra sadhana plan for sustained harmony',
+    ],
+    availableSlots: [],
+  },
+  {
+    id: 'personal-sound-healing',
+    path: 'personal-sound-healing',
+    title: 'Sound Healing (1-on-1 Personal Session)',
+    shortTitle: 'Sound Healing',
+    durationAndMode: '75 Mins · Private Immersion',
+    facilitator: 'Chandra Prakash Kediya',
+    description:
+      'A 75-minute Nada Yoga therapeutic immersion using 7-metal Himalayan singing bowls and vocal Bija overtones to release deep somatic tension and reset the nervous system.',
+    fullOverview:
+      'Harmonic sound waves travel gently through fascia, breath, and brainwave states where verbal counseling cannot reach. This private acoustic session targets chronic stress, emotional constriction, and fragmented sleep using calibrated Tibetan singing bowl intervals.',
+    priceInr: 4500,
+    priceUsd: 55,
+    priceDisplay: '₹4,500',
+    usdDisplay: '$55 USD',
+    accent: 'tertiary',
+    visualVariant: 'sound-healing',
+    outcomes: [
+      'Private multi-frequency 7-metal Himalayan singing bowl sound bath',
+      'Vagal-nerve calming & subtle chakra resonance tuning',
+      'Post-session integration & sound-meditation guidance',
+    ],
+    availableSlots: [],
+  },
+  {
+    id: 'personal-yoga-nidra',
+    path: 'personal-yoga-nidra',
+    title: 'Yoga Nidra (1-on-1 Personal Session)',
+    shortTitle: 'Yoga Nidra',
+    durationAndMode: '60 Mins · 1-on-1 · By Appointment',
+    facilitator: 'Chandra Prakash Kediya',
+    description:
+      'A customized conscious yogic sleep and Sankalpa program crafted for chronic insomnia, burnout recovery, and releasing subconscious tension patterns.',
+    fullOverview:
+      'Through systematic body-rotation, breath awareness, opposite-sensation balancing, and your personal Sankalpa (seed intention), this 1-on-1 Yoga Nidra program guides you into delta-wave stillness while keeping awareness lucid and deeply healed.',
+    priceInr: 2500,
+    priceUsd: 32,
+    priceDisplay: '₹2,500',
+    usdDisplay: '$32 USD',
+    accent: 'tertiary',
+    visualVariant: 'yoga-nidra',
+    outcomes: [
+      'Personal Sankalpa crafting & nervous-system fatigue check',
+      'Live bespoke 40-minute guided Yoga Nidra immersion',
+      'Take-home evening relaxation structure for restorative sleep',
+    ],
+    availableSlots: [],
+  },
+  {
+    id: 'personal-kundalini-awakening',
+    path: 'personal-kundalini-awakening',
+    title: 'Kundalini Awakening (1-on-1 Session)',
+    shortTitle: 'Kundalini Awakening',
+    durationAndMode: '75 Mins · Direct Guidance',
+    facilitator: 'Chandra Prakash Kediya',
+    description:
+      'A supervised 75-minute classical mentorship program for Granthi softening, Sushumna alignment, safe Shakti grounding, and authentic Kundalini preparation.',
+    fullOverview:
+      'Whether preparing your body-mind vessel safely or seeking experienced guidance for active energetic experiences, this private session offers traditional Kriya, Bandha, Mudra, and Sattvic lifestyle grounding rooted in Himalayan lineage discipline.',
+    priceInr: 5000,
+    priceUsd: 62,
+    priceDisplay: '₹5,000',
+    usdDisplay: '$62 USD',
+    accent: 'primary',
+    visualVariant: 'kundalini',
+    outcomes: [
+      'Energetic readiness & Brahma-Vishnu-Rudra Granthi assessment',
+      'Safe grounding Kriya, Bandha & mantra seal instruction',
+      'Structured daily Sattvic integration roadmap',
+    ],
+    availableSlots: [],
+  },
+  {
+    id: 'personal-astrology',
+    path: 'personal-astrology',
+    title: 'Lal-Kitab & Vedic Astrology Consultation (1-on-1)',
+    shortTitle: 'Lal-Kitab & Vedic Astrology',
+    durationAndMode: '75 Mins · Online / Kolkata',
+    facilitator: 'Chandra Prakash Kediya',
+    description:
+      'A specialized 1-on-1 consultation combining Lal-Kitab Astrology (karmic house reading & simple, practical Upay remedies) with Classical Vedic Astrology (Jyotish) Janma Kundali, Nakshatra, and Dasha timing.',
+    fullOverview:
+      'Chandra Prakash Kediya unites the two great pillars of Indian astrological wisdom—Lal-Kitab Astrology and Classical Vedic Astrology (Jyotish)—in a single transparent 75-minute consultation. Alongside precise Vedic Janma Kundali, Planetary Transit, and Vimshottari Mahadasha timing, your chart is read through the Lal-Kitab lens to identify karmic planetary debts (Rin) and prescribe straightforward, practical everyday remedies (Upay) paired with yogic guidance—completely free from fear-based superstition.',
+    priceInr: 4200,
+    priceUsd: 52,
+    priceDisplay: '₹4,200',
+    usdDisplay: '$52 USD',
+    accent: 'secondary',
+    visualVariant: 'astrology',
+    outcomes: [
+      'Classical Vedic Astrology (Jyotish): Janma Kundali, Nakshatra & Mahadasha period review',
+      'Lal-Kitab Astrology: Karmic house analysis, Rin detection & practical everyday Upay remedies',
+      'Clear guidance for career, health, family harmony & spiritual sadhana',
+    ],
+    availableSlots: [],
+  },
+];
+
+export const DEFAULT_PROGRAMS_AND_SEVA: ProgramItem[] = [
+  {
+    id: 'sunday-seva',
+    title: 'Sunday Donation-Based Community Meditation',
+    badgeText: 'Energy Exchange Required · Not Free',
+    scheduleLabel: 'Every Sunday · 6:30 PM IST (8:00 AM EST · 1:00 PM GMT · 2:00 PM CET)',
+    nextDate: 'This Upcoming Sunday · 6:30 PM IST · Live on Zoom Worldwide',
+    description:
+      'Join our global Sunday meditation and guided pranayama circle at 6:30 PM IST (8:00 AM EST / 1:00 PM GMT / 2:00 PM CET / 11:00 PM AEST). This donation-based gathering cannot be free—an intentional energy exchange is needed to honor the practice and sustain ongoing community guidance.',
+    accessLabel: 'Voluntary Energy Exchange',
+    priceInr: 501,
+    priceUsd: 11,
+    priceDisplay: 'Suggested: $11 USD / ₹501 (Cannot Be Free)',
+    usdDisplay: '$11 USD Suggested (PayPal / Card / UPI)',
+    ctaLabel: 'Register & Offer Energy Exchange',
+    externalFormUrl: OFFICIAL_LINKS.sundaySessionForm,
+    accent: 'tertiary',
+    isFree: false,
+    highlights: [
+      'Every Sunday · 6:30 PM IST / 8:00 AM EST / 1:00 PM GMT / 2:00 PM CET / 11:00 PM AEST',
+      'Energy exchange is needed (cannot be attended free of charge)',
+      'Choose your voluntary contribution in USD ($), EUR, GBP, AUD, or INR via PayPal, Wise, Card, or UPI',
+    ],
+  },
+  {
+    id: '51-day-sadhana-program',
+    title: '51-Day Sadhana & Inner Transformation Program',
+    badgeText: 'Ongoing Program · Join Anytime',
+    scheduleLabel: 'Ongoing Daily Practice · Live Online Worldwide & Kolkata',
+    nextDate: 'Active Ongoing Program · Daily Routine + Live Weekly Check-In',
+    description:
+      'Join Chandra Prakash Kediya’s ongoing 51-Day Sadhana & Inner Transformation program from anywhere in the USA, UK, Europe, Australia, or India. Build a grounded 51-day habit across Pranayama, Yoga Nidra, Mudras, and seated meditation. Tuition is $249 USD (auto-converted to ₹ INR).',
+    accessLabel: 'Ongoing Program · $249 USD Tuition',
+    priceInr: convertUsdToInr(249),
+    priceUsd: 249,
+    priceDisplay: '$249 USD (₹23,406 INR)',
+    usdDisplay: '$249 USD · Ongoing 51-Day Program Tuition',
+    ctaLabel: 'Join Ongoing 51-Day Program',
+    externalFormUrl: OFFICIAL_LINKS.coursesForm,
+    accent: 'secondary',
+    isFree: false,
+    isComingSoon: false,
+    highlights: [
+      'Ongoing 51-day progressive Yoga, Live Online Pranayama & Yoga Nidra routine',
+      'All-inclusive international tuition: $249 USD (auto-converted to INR/EUR/GBP/AUD)',
+      'Live Zoom check-ins across global time zones + full HD session replays',
+    ],
+  },
+];
+
+export const BOOKS_CATALOG_SUMMARY = {
+  author: 'Chandra Prakash Kediya',
+  totalPublished: 9,
+  liveOnAmazon: 8,
+  goingLiveInDecember: 1,
+  mudrashastraPublished: 7,
+  mudrashastraPendingRelease: 4,
+};
+
+export const BOOKS: BookItem[] = [
+  {
+    id: 'pranashastra-breath-bandha-inner-vision',
+    title: 'Pranashastra: Breath | Bandha | Inner Vision',
+    subtitle: 'Authored by Chandra Prakash Kediya · Kindle+, Kindle eBook, Paperback & Hardcover',
+    tag: 'Live on Amazon',
+    tagColor: 'primary',
+    rating: 'Chandra Prakash Kediya',
+    reviewsCount: 'Book 1 of 9 · Live on Amazon',
+    statusBadge: 'Live on Amazon',
+    description:
+      'An experiential study of Pranayama mechanics, energy locks (Bandhas), and subtle inner perception rooted in classical yogic breath science.',
+    priceInr: convertUsdToInr(9.99),
+    priceUsd: 9.99,
+    priceDisplay: 'From ₹939 / $9.99 USD',
+    usdDisplay: 'Kindle+ $0 · eBook $9.99 · PB $44.99 · HC $59.99',
+    formatLabel: 'Kindle+ / Kindle eBook / Paperback / Hardcover',
+    formats: [
+      {
+        type: 'kindle-plus',
+        label: 'Kindle+',
+        priceUsd: 0,
+        priceInr: 0,
+        usdDisplay: '$0.00 (Included)',
+        note: 'Kindle Unlimited',
+        available: true,
+      },
+      {
+        type: 'kindle-ebook',
+        label: 'Kindle eBook',
+        priceUsd: 9.99,
+        priceInr: convertUsdToInr(9.99),
+        usdDisplay: '$9.99 USD',
+        available: true,
+      },
+      {
+        type: 'paperback',
+        label: 'Paperback',
+        priceUsd: 44.99,
+        priceInr: convertUsdToInr(44.99),
+        usdDisplay: '$44.99 USD',
+        available: true,
+      },
+      {
+        type: 'hardcover',
+        label: 'Hardcover',
+        priceUsd: 59.99,
+        priceInr: convertUsdToInr(59.99),
+        usdDisplay: '$59.99 USD',
+        available: true,
+      },
+    ],
+    coverImage: '/images/pranashastra-cover.jpg',
+    amazonUrl: 'https://www.amazon.com/Pranashastra-Breath-Bandha-Inner-Vision-ebook/dp/B0GX53WYDN',
+    pages: 165,
+    language: 'English',
+    publishedMonth: 'Live on Amazon',
+    chapters: [
+      'Breath Rhythm & Subtle Nadi Pathways',
+      'Foundational & Classical Pranayama Techniques',
+      'Bandhas (Jalandhara, Uddiyana & Mula)',
+      'Cultivating Inner Vision & Mental Stillness',
+    ],
+    excerpt: [
+      'When breath and Bandha are approached with patience rather than strain, Prana becomes a quiet bridge between physical steadiness and contemplative clarity.',
+    ],
+  },
+  {
+    id: 'shatkarma-accent-path-to-enlightenment',
+    title: 'Shatkarma: Accent Path to Enlightenment',
+    subtitle: 'Authored by Chandra Prakash Kediya · Kindle+, Kindle eBook, Paperback & Hardcover',
+    tag: 'Live on Amazon',
+    tagColor: 'tertiary',
+    rating: 'Chandra Prakash Kediya',
+    reviewsCount: 'Book 2 of 9 · Live on Amazon',
+    statusBadge: 'Live on Amazon',
+    description:
+      'A practical guide to the six traditional yogic purification practices (Neti, Dhauti, Nauli, Basti, Kapalabhati, Trataka) supporting inner cleanliness and meditative readiness.',
+    priceInr: convertUsdToInr(9.99),
+    priceUsd: 9.99,
+    priceDisplay: 'From ₹939 / $9.99 USD',
+    usdDisplay: 'Kindle+ $0 · eBook $9.99 · PB $49.99 · HC $89.99',
+    formatLabel: 'Kindle+ / Kindle eBook / Paperback / Hardcover',
+    formats: [
+      {
+        type: 'kindle-plus',
+        label: 'Kindle+',
+        priceUsd: 0,
+        priceInr: 0,
+        usdDisplay: '$0.00 (Included)',
+        note: 'Kindle Unlimited',
+        available: true,
+      },
+      {
+        type: 'kindle-ebook',
+        label: 'Kindle eBook',
+        priceUsd: 9.99,
+        priceInr: convertUsdToInr(9.99),
+        usdDisplay: '$9.99 USD',
+        available: true,
+      },
+      {
+        type: 'paperback',
+        label: 'Paperback',
+        priceUsd: 49.99,
+        priceInr: convertUsdToInr(49.99),
+        usdDisplay: '$49.99 USD',
+        available: true,
+      },
+      {
+        type: 'hardcover',
+        label: 'Hardcover',
+        priceUsd: 89.99,
+        priceInr: convertUsdToInr(89.99),
+        usdDisplay: '$89.99 USD',
+        available: true,
+      },
+    ],
+    coverImage: '/images/shatkarma-cover.jpg',
+    amazonUrl: 'https://www.amazon.com/Shatkarma-Enlightenment-Chandra-Prakash-Kediya-ebook/dp/B0GXSNZ6X6',
+    pages: 219,
+    language: 'English',
+    publishedMonth: 'Live on Amazon',
+    chapters: [
+      'The Purpose of Classical Shatkarma Hygiene',
+      'Neti, Dhauti & Digestive Purification',
+      'Nauli, Kapalabhati & Trataka Concentration',
+      'Preparing Body & Mind for Pranayama',
+    ],
+    excerpt: [
+      'Classical yoga places purification before intensity—clearing physical dullness gently so breathwork and quiet sitting feel natural.',
+    ],
+  },
+  {
+    id: 'mudrashastra-book-1',
+    title: 'Mudrashastra: The Science of Sacred Gestures — Book 1',
+    subtitle: 'Mudrashastra Series · Kindle+, Kindle eBook, Paperback & Hardcover',
+    tag: 'Live on Amazon',
+    tagColor: 'secondary',
+    rating: 'Chandra Prakash Kediya',
+    reviewsCount: 'Mudrashastra Vol. 1 · Live on Amazon',
+    statusBadge: 'Live on Amazon',
+    seriesNote: '7 of 11 Mudrashastra volumes published; 4 pending release',
+    description:
+      'Volume 1 of Chandra Prakash Kediya’s Mudrashastra series exploring foundational Hasta Mudras, elemental finger pathways, and conscious energy seals.',
+    priceInr: convertUsdToInr(9.99),
+    priceUsd: 9.99,
+    priceDisplay: 'From ₹939 / $9.99 USD',
+    usdDisplay: 'Kindle+ $0 · eBook $9.99 · PB $29.99 · HC $64.99',
+    formatLabel: 'Kindle+ / Kindle eBook / Paperback / Hardcover',
+    formats: [
+      { type: 'kindle-plus', label: 'Kindle+', priceUsd: 0, priceInr: 0, usdDisplay: '$0.00 (Included)', note: 'Kindle Unlimited', available: true },
+      { type: 'kindle-ebook', label: 'Kindle eBook', priceUsd: 9.99, priceInr: convertUsdToInr(9.99), usdDisplay: '$9.99 USD', available: true },
+      { type: 'paperback', label: 'Paperback', priceUsd: 29.99, priceInr: convertUsdToInr(29.99), usdDisplay: '$29.99 USD', available: true },
+      { type: 'hardcover', label: 'Hardcover', priceUsd: 64.99, priceInr: convertUsdToInr(64.99), usdDisplay: '$64.99 USD', available: true },
+    ],
+    coverImage: '/images/mudrashastra-1-cover.jpg',
+    amazonUrl: 'https://www.amazon.com/Mudrashastra-Gestures-Mr-Chandra-Kediya/dp/B0GZ6WD51H',
+    pages: 165,
+    language: 'English',
+    publishedMonth: 'Live on Amazon',
+    chapters: [
+      'Origins & Logic of Mudrashastra',
+      'Pancha Tattwa Finger Correspondences',
+      'Foundational Hasta Mudras for Daily Balance',
+      'Breath Coordination & Seated Practice Notes',
+    ],
+    excerpt: [
+      'Every sacred gesture acts as an intentional circuit—redirecting scattered attention inward with minimal physical effort.',
+    ],
+  },
+  {
+    id: 'mudrashastra-book-2',
+    title: 'Mudrashastra: The Science of Sacred Gestures — Book 2',
+    subtitle: 'Mudrashastra Series · Kindle+, Kindle eBook, Paperback & Hardcover',
+    tag: 'Live on Amazon',
+    tagColor: 'secondary',
+    rating: 'Chandra Prakash Kediya',
+    reviewsCount: 'Mudrashastra Vol. 2 · Live on Amazon',
+    statusBadge: 'Live on Amazon',
+    seriesNote: '7 of 11 Mudrashastra volumes published; 4 pending release',
+    description:
+      'Volume 2 continuing the systematic exploration of classical yogic Mudras for pranic redirection, emotional composure, and breath integration.',
+    priceInr: convertUsdToInr(9.99),
+    priceUsd: 9.99,
+    priceDisplay: 'From ₹939 / $9.99 USD',
+    usdDisplay: 'Kindle+ $0 · eBook $9.99 · PB $29.99 · HC $64.99',
+    formatLabel: 'Kindle+ / Kindle eBook / Paperback / Hardcover',
+    formats: [
+      { type: 'kindle-plus', label: 'Kindle+', priceUsd: 0, priceInr: 0, usdDisplay: '$0.00 (Included)', note: 'Kindle Unlimited', available: true },
+      { type: 'kindle-ebook', label: 'Kindle eBook', priceUsd: 9.99, priceInr: convertUsdToInr(9.99), usdDisplay: '$9.99 USD', available: true },
+      { type: 'paperback', label: 'Paperback', priceUsd: 29.99, priceInr: convertUsdToInr(29.99), usdDisplay: '$29.99 USD', available: true },
+      { type: 'hardcover', label: 'Hardcover', priceUsd: 64.99, priceInr: convertUsdToInr(64.99), usdDisplay: '$64.99 USD', available: true },
+    ],
+    coverImage: '/images/mudrashastra-2-cover.jpg',
+    amazonUrl: 'https://www.amazon.com/Mudrashastra-Science-Sacred-Gestures-Part-ebook/dp/B0GYHTKMPR',
+    pages: 165,
+    language: 'English',
+    publishedMonth: 'Live on Amazon',
+    chapters: [
+      'Pranic Mudras for Vitality & Steadiness',
+      'Pairing Hand Seals with Slow Exhalations',
+      'Safety, Timing & Posture Alignment',
+      'Guided Practice Sequences',
+    ],
+    excerpt: [
+      'Practiced calmly alongside slow breathing, Mudras help steady mental fluctuations without force.',
+    ],
+  },
+  {
+    id: 'mudrashastra-book-3',
+    title: 'Mudrashastra: The Science of Sacred Gestures — Book 3',
+    subtitle: 'Mudrashastra Series · Kindle+, Kindle eBook, Paperback & Hardcover',
+    tag: 'Live on Amazon',
+    tagColor: 'secondary',
+    rating: 'Chandra Prakash Kediya',
+    reviewsCount: 'Mudrashastra Vol. 3 · Live on Amazon',
+    statusBadge: 'Live on Amazon',
+    seriesNote: '7 of 11 Mudrashastra volumes published; 4 pending release',
+    description:
+      'Volume 3 examining intermediate gestures, energetic awareness, and supportive hand seals during restorative and meditative practice.',
+    priceInr: convertUsdToInr(9.99),
+    priceUsd: 9.99,
+    priceDisplay: 'From ₹939 / $9.99 USD',
+    usdDisplay: 'Kindle+ $0 · eBook $9.99 · PB $29.99 · HC $64.99',
+    formatLabel: 'Kindle+ / Kindle eBook / Paperback / Hardcover',
+    formats: [
+      { type: 'kindle-plus', label: 'Kindle+', priceUsd: 0, priceInr: 0, usdDisplay: '$0.00 (Included)', note: 'Kindle Unlimited', available: true },
+      { type: 'kindle-ebook', label: 'Kindle eBook', priceUsd: 9.99, priceInr: convertUsdToInr(9.99), usdDisplay: '$9.99 USD', available: true },
+      { type: 'paperback', label: 'Paperback', priceUsd: 29.99, priceInr: convertUsdToInr(29.99), usdDisplay: '$29.99 USD', available: true },
+      { type: 'hardcover', label: 'Hardcover', priceUsd: 64.99, priceInr: convertUsdToInr(64.99), usdDisplay: '$64.99 USD', available: true },
+    ],
+    coverImage: '/images/mudrashastra-3-cover.jpg',
+    amazonUrl: 'https://www.amazon.com/Mudrashastra-Science-Sacred-Gestures-Part-ebook/dp/B0H23H8LWJ',
+    pages: 167,
+    language: 'English',
+    publishedMonth: 'Live on Amazon',
+    chapters: [
+      'Intermediate Hasta & Mana Mudras',
+      'Relaxation, Rest & Evening Practice Applications',
+      'Awareness of Subtle Sensation Without Strain',
+      'Structured Daily Practice Schedules',
+    ],
+    excerpt: [
+      'Consistency over short daily sessions unlocks clarity more reliably than occasional long efforts.',
+    ],
+  },
+  {
+    id: 'mudrashastra-book-4',
+    title: 'Mudrashastra: The Science of Sacred Gestures — Book 4',
+    subtitle: 'Mudrashastra Series · Kindle+, Kindle eBook, Paperback & Hardcover',
+    tag: 'Live on Amazon',
+    tagColor: 'secondary',
+    rating: 'Chandra Prakash Kediya',
+    reviewsCount: 'Mudrashastra Vol. 4 · Live on Amazon',
+    statusBadge: 'Live on Amazon',
+    seriesNote: '7 of 11 Mudrashastra volumes published; 4 pending release',
+    description:
+      'Volume 4 deepening contemplative applications of Mudrashastra across posture stillness, sensory withdrawal (Pratyahara), and seated focus.',
+    priceInr: convertUsdToInr(9.99),
+    priceUsd: 9.99,
+    priceDisplay: 'From ₹939 / $9.99 USD',
+    usdDisplay: 'Kindle+ $0 · eBook $9.99 · PB $29.99 · HC $64.99',
+    formatLabel: 'Kindle+ / Kindle eBook / Paperback / Hardcover',
+    formats: [
+      { type: 'kindle-plus', label: 'Kindle+', priceUsd: 0, priceInr: 0, usdDisplay: '$0.00 (Included)', note: 'Kindle Unlimited', available: true },
+      { type: 'kindle-ebook', label: 'Kindle eBook', priceUsd: 9.99, priceInr: convertUsdToInr(9.99), usdDisplay: '$9.99 USD', available: true },
+      { type: 'paperback', label: 'Paperback', priceUsd: 29.99, priceInr: convertUsdToInr(29.99), usdDisplay: '$29.99 USD', available: true },
+      { type: 'hardcover', label: 'Hardcover', priceUsd: 64.99, priceInr: convertUsdToInr(64.99), usdDisplay: '$64.99 USD', available: true },
+    ],
+    coverImage: '/images/mudrashastra-4-cover.jpg',
+    amazonUrl: 'https://www.amazon.com/Mudrashastra-Science-Sacred-Gestures-Part-ebook/dp/B0H5XCXDX6',
+    pages: 165,
+    language: 'English',
+    publishedMonth: 'Live on Amazon',
+    chapters: [
+      'Mudras & Pratyahara Withdrawal',
+      'Sustaining Focus in Seated Meditation',
+      'Balancing Restless & Lethargic States',
+      'Reflective Sadhana Notes',
+    ],
+    excerpt: [
+      'When the hands rest in intentional stillness, the nervous system receives an unmistakable cue to settle inward.',
+    ],
+  },
+  {
+    id: 'mudrashastra-book-5',
+    title: 'Mudrashastra: The Science of Sacred Gestures — Book 5',
+    subtitle: 'Mudrashastra Series · Kindle+, Kindle eBook, Paperback & Hardcover',
+    tag: 'Live on Amazon',
+    tagColor: 'secondary',
+    rating: 'Chandra Prakash Kediya',
+    reviewsCount: 'Mudrashastra Vol. 5 · Live on Amazon',
+    statusBadge: 'Live on Amazon',
+    seriesNote: '7 of 11 Mudrashastra volumes published; 4 pending release',
+    description:
+      'Volume 5 covering subtle seals, internal gaze integration, and classical references uniting Mudra practice with breath retention principles.',
+    priceInr: convertUsdToInr(9.99),
+    priceUsd: 9.99,
+    priceDisplay: 'From ₹939 / $9.99 USD',
+    usdDisplay: 'Kindle+ $0 · eBook $9.99 · PB $29.99 · HC $64.99',
+    formatLabel: 'Kindle+ / Kindle eBook / Paperback / Hardcover',
+    formats: [
+      { type: 'kindle-plus', label: 'Kindle+', priceUsd: 0, priceInr: 0, usdDisplay: '$0.00 (Included)', note: 'Kindle Unlimited', available: true },
+      { type: 'kindle-ebook', label: 'Kindle eBook', priceUsd: 9.99, priceInr: convertUsdToInr(9.99), usdDisplay: '$9.99 USD', available: true },
+      { type: 'paperback', label: 'Paperback', priceUsd: 29.99, priceInr: convertUsdToInr(29.99), usdDisplay: '$29.99 USD', available: true },
+      { type: 'hardcover', label: 'Hardcover', priceUsd: 64.99, priceInr: convertUsdToInr(64.99), usdDisplay: '$64.99 USD', available: true },
+    ],
+    coverImage: '/images/mudrashastra-5-cover.jpg',
+    amazonUrl: 'https://www.amazon.com/Mudrashastra-Science-Sacred-Gestures-Part-ebook/dp/B0HCW5CC39',
+    pages: 166,
+    language: 'English',
+    publishedMonth: 'Live on Amazon',
+    chapters: [
+      'Subtle Eye, Tongue & Head Seals',
+      'Respecting Contraindications & Gradual Progression',
+      'Classical Scriptural Context',
+      'Integrating Mudras into Personal Practice',
+    ],
+    excerpt: [
+      'Traditional seals were never meant as mechanical postures—they invite quiet sensitivity to inner equilibrium.',
+    ],
+  },
+  {
+    id: 'mudrashastra-book-6',
+    title: 'Mudrashastra: The Science of Sacred Gestures — Book 6',
+    subtitle: 'Mudrashastra Series · Kindle+, Kindle eBook, Paperback & Hardcover',
+    tag: 'Live on Amazon',
+    tagColor: 'secondary',
+    rating: 'Chandra Prakash Kediya',
+    reviewsCount: 'Mudrashastra Vol. 6 · Live on Amazon',
+    statusBadge: 'Live on Amazon',
+    seriesNote: '7 of 11 Mudrashastra volumes published; 4 pending release',
+    description:
+      'Volume 6 offering extended Mudra sequences tailored for teachers, breathwork students, and meditative practitioners.',
+    priceInr: convertUsdToInr(9.99),
+    priceUsd: 9.99,
+    priceDisplay: 'From ₹939 / $9.99 USD',
+    usdDisplay: 'Kindle+ $0 · eBook $9.99 · PB $29.99 · HC $64.99',
+    formatLabel: 'Kindle+ / Kindle eBook / Paperback / Hardcover',
+    formats: [
+      { type: 'kindle-plus', label: 'Kindle+', priceUsd: 0, priceInr: 0, usdDisplay: '$0.00 (Included)', note: 'Kindle Unlimited', available: true },
+      { type: 'kindle-ebook', label: 'Kindle eBook', priceUsd: 9.99, priceInr: convertUsdToInr(9.99), usdDisplay: '$9.99 USD', available: true },
+      { type: 'paperback', label: 'Paperback', priceUsd: 29.99, priceInr: convertUsdToInr(29.99), usdDisplay: '$29.99 USD', available: true },
+      { type: 'hardcover', label: 'Hardcover', priceUsd: 64.99, priceInr: convertUsdToInr(64.99), usdDisplay: '$64.99 USD', available: true },
+    ],
+    coverImage: '/images/mudrashastra-6-cover.jpg',
+    amazonUrl: 'https://www.amazon.com/Mudrashastra-Science-Sacred-Gestures-Part/dp/B0HP88VLFS',
+    pages: 165,
+    language: 'English',
+    publishedMonth: 'Live on Amazon',
+    chapters: [
+      'Sequencing Mudras for Guided Classes',
+      'Combining Sound, Mantra & Sacred Gestures',
+      'Tracking Subtle Habits Across Seasons',
+      'Teaching Principles & Grounded Guidance',
+    ],
+    excerpt: [
+      'Teaching Mudrashastra responsibly begins with practicing calmly within one’s own lived rhythm.',
+    ],
+  },
+  {
+    id: 'mudrashastra-book-7',
+    title: 'Mudrashastra: The Science of Sacred Gestures — Book 7',
+    subtitle: 'Mudrashastra Series (Releasing Dec 5 on Amazon · 4 More Pending)',
+    tag: 'Going Live in Dec',
+    tagColor: 'primary',
+    rating: 'Chandra Prakash Kediya',
+    reviewsCount: 'Book 9 of 9 · Amazon Pre-Order ($9.99)',
+    statusBadge: 'Going Live in Dec',
+    seriesNote: '9th published book (going live Dec 5); 4 Mudrashastra volumes pending release',
+    description:
+      'The 7th published volume of the Mudrashastra series by Chandra Prakash Kediya—open for Amazon Kindle eBook pre-order ($9.99) ahead of December 5 release, with 4 remaining series books pending future release.',
+    priceInr: convertUsdToInr(9.99),
+    priceUsd: 9.99,
+    priceDisplay: 'From ₹939 / $9.99 USD',
+    usdDisplay: 'Kindle eBook $9.99 (Dec 5 Release)',
+    formatLabel: 'Kindle eBook Pre-Order · Paperback & Hardcover Dec 5',
+    formats: [
+      { type: 'kindle-plus', label: 'Kindle+', priceUsd: 0, priceInr: 0, usdDisplay: 'At Dec 5 release', note: 'Kindle Unlimited', available: false },
+      { type: 'kindle-ebook', label: 'Kindle eBook', priceUsd: 9.99, priceInr: convertUsdToInr(9.99), usdDisplay: '$9.99 USD', note: 'Pre-Order · Dec 5', available: true },
+      { type: 'paperback', label: 'Paperback', priceUsd: 29.99, priceInr: convertUsdToInr(29.99), usdDisplay: 'Scheduled Dec 5', note: 'Series Paperback Tier', available: false },
+      { type: 'hardcover', label: 'Hardcover', priceUsd: 64.99, priceInr: convertUsdToInr(64.99), usdDisplay: 'Scheduled Dec 5', note: 'Series Hardcover Tier', available: false },
+    ],
+    coverImage: '/images/mudrashastra-7-cover.jpg',
+    amazonUrl: 'https://www.amazon.com/Mudrashastra-Science-Sacred-Gestures-Part-ebook/dp/B0HSJSWFMH',
+    pages: 0,
+    language: 'English',
+    publishedMonth: 'Going Live in Dec',
+    chapters: [
+      'Continuing the Mudrashastra Tradition',
+      'Deep Contemplative & Energetic Seals',
+      'Balanced Daily Integration',
+      'Roadmap Toward Upcoming Volumes 8–11',
+    ],
+    excerpt: [
+      'Completing the seventh published volume of Mudrashastra marks a milestone on the path, with four further volumes still in preparation.',
+    ],
+  },
+];
+
+export const INTERNATIONAL_STUDENT_TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: 'intl-sarah-usa',
+    name: 'Sarah Jenkins',
+    initials: 'SJ',
+    roleAndLocation: 'Yoga Instructor · Austin, Texas',
+    country: 'USA',
+    programTag: 'Online Yoga Teacher Training from India (200hr)',
+    quote:
+      '“Joining the 9:00 AM EST live cohort from Austin felt remarkably personal. Chandra ji didn’t rush through postures—we studied classical Hatha alignment, Patanjali Yoga Sutras, and slow breath transitions at authentic Indian depth.”',
+    accent: 'primary',
+  },
+  {
+    id: 'intl-oliver-uk',
+    name: 'Oliver Bennett',
+    initials: 'OB',
+    roleAndLocation: 'Executive Coach · London',
+    country: 'UK',
+    programTag: 'Live Online Pranayama Classes & Swar Vigyan',
+    quote:
+      '“Taking Live Online Pranayama Classes at 7:00 AM GMT before my workday in London completely changed how I handle high-pressure meetings. Swar Vigyan gave me practical, grounded tools I actually use daily.”',
+    accent: 'secondary',
+  },
+  {
+    id: 'intl-elena-germany',
+    name: 'Elena Richter',
+    initials: 'ER',
+    roleAndLocation: 'Holistic Sound & Bodywork Therapist · Berlin',
+    country: 'Germany',
+    programTag: 'Spiritual Energy Healing & Tibetan Sound TTC',
+    quote:
+      '“What sets AtmaSaadhaan apart across Europe and India is restraint and lineage honesty. No theatrical hype—only careful subtle-anatomy instruction, calm nervous-system pacing, and clear guidance.”',
+    accent: 'tertiary',
+  },
+  {
+    id: 'intl-liam-australia',
+    name: 'Liam O’Connor',
+    initials: 'LO',
+    roleAndLocation: 'Hospital Physiotherapist · Sydney',
+    country: 'Australia',
+    programTag: 'Online Kundalini Awakening Course & 1-on-1 Healing',
+    quote:
+      '“Attending from Sydney in AEST without jetlag was effortless. Every class respected anatomical boundaries, offered clear USD tuition upfront, and included full HD replays whenever hospital rosters shifted.”',
+    accent: 'primary',
+  },
+];
+
+export const FIFTY_ONE_DAY_TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: '51day-ananya-kolkata',
+    name: 'Ananya M.',
+    initials: 'AM',
+    roleAndLocation: 'Kolkata, India · Online & Sanctuary Participant',
+    country: 'India',
+    programTag: '51-Day Sadhana Cohort',
+    quote:
+      '“Joining the 51-day guided routine helped me replace rushed mornings with 25 minutes of slow Pranayama and seated awareness. What stood out most was Chandra ji’s calm, realistic pacing—no exaggerated promises, just steady daily discipline that gradually quieted my mental restlessness.”',
+    accent: 'primary',
+  },
+  {
+    id: '51day-rohit-bengaluru',
+    name: 'Rohit S.',
+    initials: 'RS',
+    roleAndLocation: 'Bengaluru, India · Live Online Participant',
+    country: 'India',
+    programTag: '51-Day Breath & Yoga Nidra Immersion',
+    quote:
+      '“Over 51 consecutive days of Yoga Nidra and gentle breathwork, my evening wind-down became noticeably calmer and more consistent. Having clear instructions on posture comfort and avoiding strain made it sustainable even alongside long workdays.”',
+    accent: 'secondary',
+  },
+  {
+    id: '51day-meera-london',
+    name: 'Meera K.',
+    initials: 'MK',
+    roleAndLocation: 'London · Live Zoom Participant',
+    country: 'UK',
+    programTag: '51-Day Guided Meditation & Awareness',
+    quote:
+      '“Seven weeks of daily check-ins, Mudra practice, and unhurried stillness taught me how to notice emotional stress before reacting to it. The sessions feel grounded, respectful, and deeply supportive without ever feeling theatrical.”',
+    accent: 'tertiary',
+  },
+];
+
+export const TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: 'google-review-guidance',
+    name: '5-Star Google Review',
+    initials: '5★',
+    roleAndLocation: 'Verified Google Listing · Spiritual Guidance & Meditation',
+    quote:
+      'Seekers highlight Chandra Prakash Kediya’s deep traditional wisdom, practical non-dogmatic approach to Pranayama and breathwork, and compassionate one-on-one support.',
+    accent: 'primary',
+  },
+  {
+    id: 'google-review-healing',
+    name: '5-Star Google Review',
+    initials: '5★',
+    roleAndLocation: 'Verified Google Listing · Sound, Chakra & Reiki Healing',
+    quote:
+      'Participants consistently notice deep relaxation, steadier emotional composure, and quiet mental clarity after Sound Healing, Chakra awareness, and personal sessions.',
+    accent: 'secondary',
+  },
+  {
+    id: 'google-review-community',
+    name: '5-Star Google Review',
+    initials: '5★',
+    roleAndLocation: 'Verified Google Listing · Kolkata & Global Online Sangha',
+    quote:
+      'Reviewed at 5.0 out of 5 stars for creating a peaceful, authentic sanctuary where beginners and experienced practitioners build sustainable daily discipline.',
+    accent: 'tertiary',
+  },
+];
+
+export const BLOG_POSTS: BlogPost[] = [
+  {
+    id: 'choose-authentic-online-yoga-teacher-training-india',
+    slug: 'choose-authentic-online-yoga-teacher-training-india',
+    title: 'How to Choose an Authentic Online Yoga Teacher Training Course from India',
+    seoDescription:
+      'Learn how to evaluate an Online Yoga Teacher Training from India: live faculty lineage, USD pricing transparency, and USA/UK/EU/AU time zones.',
+    category: 'Online Yoga TTC',
+    readTime: '7 min read',
+    publishedAt: 'December 2026',
+    author: 'Chandra Prakash Kediya',
+    summary:
+      'A clear evaluation guide for students in the USA, UK, Europe, and Australia seeking authentic Indian yoga lineage, live Zoom mentorship, and structured 100hr to 500hr certification.',
+    keyTakeaway:
+      'Authentic Online Yoga Teacher Training from India is defined by direct, live mentorship with an experienced teacher rather than pre-recorded video libraries.',
+    content: [
+      'Searching for an Online Yoga Teacher Training from India can feel overwhelming when dozens of platforms promise rapid certification through automated video portals. For dedicated students across the United States, the United Kingdom, Europe, and Australia, the difference between watching choreography and receiving genuine yogic transmission comes down to live accountability, classical depth, and transparent scheduling.',
+      'Traditional yoga in India was never taught as a purely physical workout. Whether you enroll in a foundational 100-Hour course, a 200-Hour Yoga Teacher Training, or a specialized track in Pranayama, Meditation, Kundalini Yoga, or Yoga Nidra, authentic training places equal weight on posture mechanics, breath anatomy, yogic philosophy, and steady personal sadhana.',
+      'At AtmaSaadhaan, classes are conducted live from Kolkata over Zoom in small cohorts so faculty can observe alignment, breath cadence, and teaching cues in real time, while accommodating EST (New York), GMT (London), CET (Europe), and AEST (Sydney) time zones cleanly.',
+    ],
+    sections: [
+      {
+        heading: 'Live Lineage Mentorship vs. Pre-Recorded Platforms',
+        paragraphs: [
+          'The most important distinction when evaluating any Online Yoga Teacher Training from India is whether you are paying for passive on-demand recordings or direct interaction with the primary teacher. Yoga philosophy, pranayama timing, and subtle adjustments require real-time observation.',
+        ],
+        subheadings: [
+          {
+            title: 'Real-Time Posture and Breath Feedback',
+            paragraphs: [
+              'During live online training, an experienced Indian master watches how your shoulders elevate during inhalation, whether your spine collapses during seated pranayama, and how clearly you cue transitions when practice-teaching.',
+              'Immediate verbal feedback prevents subtle strain patterns from hardening into teaching habits—something pre-recorded courses cannot detect.',
+            ],
+          },
+          {
+            title: 'Classical Philosophy Rooted in Practice',
+            paragraphs: [
+              'Look for a syllabus that integrates Patanjali’s Yoga Sutras, Hatha Yoga Pradipika principles, Mudras, Shatkarma cleansing awareness, and ethical teaching foundations rather than treating philosophy as a disconnected reading quiz.',
+            ],
+            bullets: [
+              'Ask who actually leads the daily live sessions (the founder or rotating junior assistants).',
+              'Verify cohort sizes so you have direct Q&A time in every theory and practicum class.',
+              'Confirm how missed live sessions are supported with recordings alongside faculty check-ins.',
+            ],
+          },
+        ],
+      },
+      {
+        heading: 'Scheduling, Time Zones, and International Recognition',
+        paragraphs: [
+          'Overseas students balancing careers and family life need predictable global timings and crystal-clear certification standards before committing several weeks to training.',
+        ],
+        subheadings: [
+          {
+            title: 'Checking Live Global Class Timings',
+            paragraphs: [
+              'Because India Standard Time (IST) bridges Eastern and Western hemispheres effectively, well-structured Indian academies offer dedicated morning and evening Zoom cohorts that align comfortably with New York (EST), London (GMT), Berlin/Paris (CET), and Sydney (AEST).',
+            ],
+          },
+          {
+            title: 'What Certificates Represent — Honestly Explained',
+            paragraphs: [
+              'Reputable programs outline exact contact hours, teaching practicum evaluations, and written/oral assessments upfront. Upon completion, AtmaSaadhaan graduates receive an official completion certificate documenting curriculum hours in classical Indian lineage for holistic wellness teaching worldwide.',
+            ],
+          },
+        ],
+      },
+      {
+        heading: 'Transparent Tuition in USD and Readiness Checklist',
+        paragraphs: [
+          'Hidden add-on fees or unclear currency conversions create unnecessary friction for international applicants. Insist on transparent USD ($) pricing with flexible modular options.',
+        ],
+        subheadings: [
+          {
+            title: 'Comparing 100hr, 200hr, 300hr, and 500hr Tracks',
+            paragraphs: [
+              'You do not have to jump straight into a 500-Hour commitment if you are balancing full-time work. Starting with a focused 100-Hour module in Pranayama, Meditation, or Yoga Nidra lets you experience the teacher’s voice and clarity firsthand before advancing to full 200hr or 300hr certification.',
+            ],
+            bullets: [
+              'Verify clear USD tuition tiers and international payment options (PayPal, Wise, Card).',
+              'Confirm beginner readiness: sincere consistency matters more than extreme physical flexibility.',
+              'Speak directly with the academy via a free discovery call before enrolling.',
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kundalini-awakening-pranayama-safe-practices-global-students',
+    slug: 'kundalini-awakening-pranayama-safe-practices-global-students',
+    title: 'Kundalini Awakening & Pranayama: Safe Practices for Modern Global Students',
+    seoDescription:
+      'Safe, grounded guide to Online Kundalini Awakening Course principles and Live Online Pranayama Classes for modern overseas practitioners.',
+    category: 'Kundalini & Pranayama',
+    readTime: '8 min read',
+    publishedAt: 'December 2026',
+    author: 'Chandra Prakash Kediya',
+    summary:
+      'Why classical Indian breath science emphasizes nervous-system steadiness, gradual progression, and clear faculty guidance over forced intensity in Pranayama and Kundalini Sadhana.',
+    keyTakeaway:
+      'In authentic Pranayama and Kundalini training, smoothness of breath and mental calm—never dizziness or strain—are the true measures of progress.',
+    content: [
+      'Across online wellness communities, Kundalini awakening and intense breathwork are frequently marketed as dramatic shortcuts to instant transformation. Yet traditional Indian yogic texts treat Prana and Kundalini energy with utmost respect, emphasizing preparation of the body, nervous system, and daily lifestyle before deeper subtle practices.',
+      'For modern professionals joining Live Online Pranayama Classes or an Online Kundalini Awakening Course from high-stress cities like New York, London, Toronto, Berlin, or Sydney, safety and grounding are non-negotiable. Over-forcing breath retention or practicing aggressive kriyas after long screen hours can agitate stress rather than dissolve it.',
+      'At AtmaSaadhaan, author Chandra Prakash Kediya—whose book Pranashastra explores ancient breathing science—guides every student step by step so inner stillness unfolds naturally without physical discomfort or sensationalism.',
+    ],
+    sections: [
+      {
+        heading: 'Grounding Kundalini Yoga Beyond Sensationalism',
+        paragraphs: [
+          'Classical Kundalini Sadhana is not about chasing theatrical sensations; it is a disciplined cultivation of awareness along the central subtle channel (Sushumna) supported by posture stability, balanced breath, and ethical clarity.',
+        ],
+        subheadings: [
+          {
+            title: 'Preparing the Nervous System First',
+            paragraphs: [
+              'Before exploring deeper energetic centers (chakras) or subtle locks (bandhas), the autonomic nervous system needs reliable down-regulation. Gentle diaphragmatic breathing, rhythmic spinal movement, and evening Yoga Nidra create a calm baseline.',
+            ],
+          },
+          {
+            title: 'Why Steadiness Always Precedes Intensity',
+            paragraphs: [
+              'When students skip foundational pacing, they often mistake hyperventilation lightheadedness for spiritual awakening. True pranic refinement feels quiet, clear-headed, warm, and deeply settled long after you step off your mat.',
+            ],
+            bullets: [
+              'Always practice breathwork on a relatively empty stomach in a well-ventilated room.',
+              'Stop immediately and return to natural nasal breathing if dizziness or jaw tension arises.',
+              'Combine subtle energetic practices with nourishing meals, hydration, and regular sleep.',
+            ],
+          },
+        ],
+      },
+      {
+        heading: 'Core Pillars of Live Online Pranayama Classes',
+        paragraphs: [
+          'Structured Pranayama trains respiratory efficiency while harmonizing the left (Ida/lunar) and right (Pingala/solar) energetic currents taught in Swar Vigyan.',
+        ],
+        subheadings: [
+          {
+            title: 'Nadi Shodhana and Breath Symmetry',
+            paragraphs: [
+              'Alternate nostril breathing (Nadi Shodhana) remains the cornerstone daily practice for modern global students. Performed gently without forcing lung volume, it balances sympathetic arousal after demanding workdays.',
+            ],
+          },
+          {
+            title: 'Lengthening Exhalation Before Practicing Kumbhaka',
+            paragraphs: [
+              'In classical training, comfortable breath retention (Kumbhaka) is introduced only after inhalation and slow exhalation ratios feel effortless. Following a 1:2 exhale cadence naturally invites parasympathetic stillness without straining the heart or lungs.',
+            ],
+          },
+        ],
+      },
+      {
+        heading: 'Building a Sustainable Global Home Sadhana',
+        paragraphs: [
+          'Whether you join from EST before work or from Europe or Australia in the evening, consistency over 20 quiet minutes daily outperforms sporadic weekend marathons.',
+        ],
+        subheadings: [
+          {
+            title: 'When Live Guidance Makes All the Difference',
+            paragraphs: [
+              'A qualified teacher listens to your subtle cues—adjusting posture cushions, softening throat friction in Ujjayi, or pacing Bhramari (humming bee breath) so your practice supports emotional resilience and steady clarity over months and years.',
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'online-energy-healing-india-what-to-expect-first-live-session',
+    slug: 'online-energy-healing-india-what-to-expect-first-live-session',
+    title: 'Online Energy Healing from India: What to Expect in Your First Live Session',
+    seoDescription:
+      'Discover how 1-on-1 Spiritual Energy Healing, Reiki, Chakra Balancing & Sound Healing via live Zoom works for international clients.',
+    category: 'Energy Healing',
+    readTime: '6 min read',
+    publishedAt: 'December 2026',
+    author: 'Chandra Prakash Kediya',
+    summary:
+      'A transparent, step-by-step walkthrough of what happens before, during, and after a 60-minute private Spiritual Energy Healing, Reiki, or Sound Healing session online.',
+    keyTakeaway:
+      'Your first live online healing session blends calm conversation, guided breath settling, and contemplative Reiki, Chakra, or Sound resonance—without exaggerated claims.',
+    content: [
+      'Many first-time seekers in the USA, UK, Europe, and Australia feel curious about Spiritual Energy Healing—including Reiki, Chakra Balancing, Sound Healing, and Guided Yoga Nidra—yet hesitate to book an online session because they do not know what actually happens over Zoom.',
+      'In truth, a well-held 1-on-1 online healing session is remarkably grounded, clear, and deeply restful. You remain in the comfort of your own quiet bedroom or study while guided live by an experienced practitioner in India, eliminating travel stress so your nervous system can unwind naturally.',
+      'Below is an honest look at how AtmaSaadhaan structures private 60-minute sessions ($32 USD) so you arrive informed, relaxed, and supported.',
+    ],
+    sections: [
+      {
+        heading: 'How Live Online Spiritual Energy Healing Works',
+        paragraphs: [
+          'Traditional yogic and Reiki modalities work with attentive awareness, breath regulation, sound vibration, and subtle energy direction—none of which require physical touch to be experienced calmly.',
+        ],
+        subheadings: [
+          {
+            title: 'Intention, Breath Anchoring, and Resonant Sound',
+            paragraphs: [
+              'Depending on the session you choose—Reiki Healing, Chakra Balancing, Sound Healing, or Kundalini Awareness—your facilitator combines quiet energetic transmission with soothing voice guidance, gentle breath pacing, or resonant bowl frequencies transmitted cleanly through Zoom audio.',
+            ],
+          },
+          {
+            title: 'Honest Holistic Support — Complementary to Healthcare',
+            paragraphs: [
+              'Ethical spiritual healing never replaces licensed physicians, psychologists, or medical treatment. Instead, sessions offer structured restorative space to reduce mental noise, soften emotional heaviness, and reconnect with calm daily balance.',
+            ],
+          },
+        ],
+      },
+      {
+        heading: 'Step-by-Step Walkthrough of Your First 60-Minute Session',
+        paragraphs: [
+          'Every private consultation at AtmaSaadhaan follows an unhurried three-part rhythm designed to respect both your personal boundaries and global time zone.',
+        ],
+        subheadings: [
+          {
+            title: '1. Confidential Intake Conversation (10–15 Minutes)',
+            paragraphs: [
+              'We begin face-to-face on Zoom to discuss what brought you here—such as persistent workplace stress, restless sleep, creative stagnation, or feeling emotionally scattered—and clarify what mode of support suits your comfort level.',
+            ],
+          },
+          {
+            title: '2. Guided Restorative Practice & Healing (35–40 Minutes)',
+            paragraphs: [
+              'You lie down or sit comfortably with your camera positioned gently nearby while keeping your eyes closed under a light blanket. Through calm vocal cues, Reiki/Chakra focus, and restorative stillness, the session invites deep muscular and mental release.',
+            ],
+          },
+          {
+            title: '3. Grounding Integration & Take-Home Practice (10 Minutes)',
+            paragraphs: [
+              'Before closing, you gently return to seated awareness, share any observations, and receive one simple 5-minute breath or grounding practice you can repeat during your week.',
+            ],
+          },
+        ],
+      },
+      {
+        heading: 'Preparing Your Room for Maximum Calm',
+        paragraphs: [
+          'You do not need elaborate incense, crystals, or special equipment to benefit from a live online session from India.',
+        ],
+        subheadings: [
+          {
+            title: 'Simple Checklist Before Joining Zoom',
+            paragraphs: [
+              'A quiet space where notifications are silenced for one uninterrupted hour is all that is required.',
+            ],
+            bullets: [
+              'Use comfortable headphones or laptop speakers at a soft volume, especially for Sound Healing.',
+              'Keep a glass of warm water and a light throw blanket beside your mat or bed.',
+              'Give yourself 15 unhurried minutes after the call before checking emails or driving.',
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+export const SACRED_CENTERS = [
+  {
+    name: 'AtmaSaadhaan — Kolkata',
+    address: 'Kolkata, West Bengal, India',
+    focus: 'In-Person Yoga, Pranayama, Personal Spiritual Guidance & Conscious Living',
+    hours: 'By Appointment · In-Person in Kolkata & Online Worldwide',
+  },
+  {
+    name: 'Global Online Sanctuary',
+    address: 'Live Interactive Zoom Sessions Worldwide',
+    focus: 'TTC Courses, 1-on-1 Personal Sessions & Sunday Community Meditation',
+    hours: 'Sunday Community Meditation · Flexible Global Time Zones',
+  },
+];
+
+export const HOME_FAQS: FaqItem[] = [
+  {
+    id: 'faq-intl-certificates',
+    category: 'international-overseas',
+    categoryLabel: 'International & Certificates',
+    question: 'What certificate do I receive after an Online Yoga Teacher Training from India, and can I teach overseas?',
+    answer:
+      'Graduates who complete their required live hours, written study reflections, and supervised teaching practicum receive a verified AtmaSaadhaan Certified Teacher or Practitioner Credential (100hr–500hr for Yoga, Pranayama, Meditation, Chakra Healing, and Kundalini Yoga; Level 1 to Grand Master for Reiki, Sound Healing, Mindfulness, and KAP). Our certificates qualify you to lead private classes, online sessions, and wellness workshops in the USA, UK, Europe, Australia, and worldwide—honoring authentic Indian lineage alongside modern liability insurance requirements in most studios.',
+  },
+  {
+    id: 'faq-intl-timezones',
+    category: 'international-overseas',
+    categoryLabel: 'International & Certificates',
+    question: 'Which time zones are live classes held in (EST, GMT, CET, AEST), and what if I miss a live Zoom session?',
+    answer:
+      'Our academy runs multiple international windows from Kolkata (IST) so students in EST (New York), GMT (London), CET (Europe), and AEST (Sydney) can attend live without overnight fatigue—such as 9:00 AM EST / 2:00 PM GMT / 3:00 PM CET (7:30 PM IST) or 7:00 AM GMT / 8:00 AM CET / 5:00 PM AEST (12:30 PM IST). Every enrolled TTC cohort and Live Online Pranayama Class includes full HD video replays plus direct WhatsApp/Zoom Q&A if work or Daylight Saving shifts conflict.',
+  },
+  {
+    id: 'faq-intl-beginner-readiness',
+    category: 'international-overseas',
+    categoryLabel: 'International & Certificates',
+    question: 'Do I need prior yoga experience or high flexibility to join as a beginner from abroad?',
+    answer:
+      'Not at all. Foundational 200hr Yoga TTC, Live Online Pranayama Classes, Online Kundalini Awakening Course Level 1, Yoga Nidra, and Spiritual Energy Healing sessions are explicitly adapted for complete beginners, stiff joints, and busy working schedules (ages 16 to 80). Seated chair variations, wall props, and slow breath ratios ensure you never strain your knees, lower back, or nervous system.',
+  },
+  {
+    id: 'faq-51day-status',
+    category: '51-day-program',
+    categoryLabel: '51-Day Program',
+    question: 'Is the 51-Day Sadhana program currently running, and how can international students join?',
+    answer:
+      'Yes—the 51-Day Sadhana & Inner Transformation program is an ongoing program led by Chandra Prakash Kediya, open to join anytime live online worldwide ($249 USD, auto-converted cleanly to EUR, GBP, AUD, or ₹ INR) or in-person in Kolkata. We do not offer 7-day dawn pranayama or full-moon programs, and any future programs will be announced only when planned.',
+  },
+  {
+    id: 'faq-51day-expectations',
+    category: '51-day-program',
+    categoryLabel: '51-Day Program',
+    question: 'What kind of practice and results can I realistically expect from a 51-day routine?',
+    answer:
+      'The 51-day structure focuses on steady, unhurried daily habit-building—combining gentle posture, Pranayama, Yoga Nidra, and Mudra awareness without physical strain. Progress varies by individual consistency and life rhythm; AtmaSaadhaan never promises guaranteed healing, medical cures, or dramatic overnight spiritual experiences.',
+  },
+  {
+    id: 'faq-energy-exchange-sunday',
+    category: 'energy-exchange',
+    categoryLabel: 'Energy Exchange',
+    question: 'Why is an energy exchange required for the Sunday 6:30 PM IST Donation Session?',
+    answer:
+      'Sunday Community Meditation meets every Sunday at 6:30 PM IST (8:00 AM EST · 1:00 PM GMT · 2:00 PM CET · 11:00 PM AEST) live on Zoom. Even though it is donation-based, it cannot be attended free of charge—an intentional energy exchange is needed to honor the shared discipline and sustain AtmaSaadhaan’s educational teachings, spiritual books, and community sessions.',
+  },
+  {
+    id: 'faq-energy-exchange-discounts',
+    category: 'energy-exchange',
+    categoryLabel: 'Energy Exchange',
+    question: 'How do USD ($) payments, PayPal, Wise, Card, EMI, and UPI QR work for overseas students?',
+    answer:
+      'All courses, Spiritual Energy Healing 1-on-1 sessions, and 51-Day Sadhana tuition are clearly listed in USD ($). Overseas seekers in the USA, UK, Europe, and Australia can check out directly in USD, GBP, EUR, or AUD via PayPal, international Card, 3–12 Month EMI installments (exclusively for TTC courses), or Wise (above $20 USD)—while Indian residents can use UPI QR (₹ INR). TTC courses carry a 20% seeker blessing discount and 1-on-1 sessions carry a 10% discount; Sunday energy exchange and donations carry zero discount.',
+  },
+  {
+    id: 'faq-logistics-online-kolkata',
+    category: 'session-logistics',
+    categoryLabel: 'Session Logistics',
+    question: 'Where is the academy based, and how interactive are live online sessions from overseas?',
+    answer:
+      'Our physical sanctuary is located in Kolkata, West Bengal, India, while over 70% of our cohorts join via live two-way interactive Zoom from New York, London, Berlin, Toronto, Sydney, Singapore, and Dubai. Chandra Prakash Kediya watches posture alignment, breath pacing, and mudra placement live on camera so online students receive personal corrections identical to in-person guidance.',
+  },
+  {
+    id: 'faq-logistics-one-on-one',
+    category: 'session-logistics',
+    categoryLabel: 'Session Logistics',
+    question: 'Why are no instant time slots listed for 1-on-1 Personal Healing & Astrology Sessions?',
+    answer:
+      'AtmaSaadhaan does not keep automated calendar slots for 1-on-1 guidance across global time zones. Once you complete your Spiritual Energy Healing or Lal-Kitab & Vedic Astrology request form, we mutually coordinate an ideal morning or evening window in EST, GMT, CET, AEST, or IST via WhatsApp (+91 99032 96390 / +91 88983 40161) or email (atmasaadhaan@gmail.com).',
+  },
+  {
+    id: 'faq-logistics-preparation',
+    category: 'session-logistics',
+    categoryLabel: 'Session Logistics',
+    question: 'What equipment or home setup do I need for live online Yoga TTC or Breathwork classes?',
+    answer:
+      'You only need a quiet corner at home, a yoga mat or firm chair cushion, comfortable loose clothing, a stable internet connection with camera/microphone on Zoom, and a light blanket for Yoga Nidra relaxation. For Sound Healing TTC, singing bowls can be sourced locally with our sizing guide before Level 2.',
+  },
+];

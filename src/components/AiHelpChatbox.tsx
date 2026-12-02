@@ -1,0 +1,411 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  ArrowRight,
+  Headphones,
+  Loader2,
+  MessageCircleHeart,
+  RefreshCw,
+  Send,
+  Sparkles,
+  Trash2,
+  Volume2,
+  X,
+} from 'lucide-react';
+import { PagePath } from '../types';
+import { SuggestedPortalRoute } from '../utils/aiHelpers';
+
+interface ChatMessage {
+  id: string;
+  role: 'user' | 'model';
+  text: string;
+  suggestedRoutes?: SuggestedPortalRoute[];
+  audioUrl?: string;
+}
+
+interface AiHelpChatboxProps {
+  currentPath: PagePath;
+  onNavigate: (path: PagePath) => void;
+}
+
+const QUICK_PROMPTS = [
+  'Which TTC course is best for beginners?',
+  'Tell me about 1-on-1 healing & astrology',
+  'Sunday meditation & Kolkata sanctuary',
+];
+
+const INITIAL_GREETING: ChatMessage = {
+  id: 'welcome-msg',
+  role: 'model',
+  text: 'Namaste! I am the AtmaSaadhaan AI Guide. Ask me about our 11 TTC courses, 1-on-1 sessions, Sunday Community Meditation, payment options, or finding your ideal yogic path.',
+  suggestedRoutes: [
+    { path: 'ttc-courses', label: 'View All TTC Courses' },
+    { path: 'personal-sessions', label: 'Explore 1-on-1 Sessions' },
+    { path: 'programs-and-sunday-seva', label: 'Sunday Community Meditation' },
+  ],
+};
+
+export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
+  currentPath,
+  onNavigate,
+}) => {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_GREETING]);
+  const [input, setInput] = useState('');
+  const [lastFailedPrompt, setLastFailedPrompt] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [ttsLoadingId, setTtsLoadingId] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (open && scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages, loading, open]);
+
+  const sendMessage = async (textToSend: string, appendUserMsg = true) => {
+    const clean = textToSend.trim();
+    if (!clean || loading) return;
+
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      text: clean,
+    };
+
+    const nextHistory = appendUserMsg ? [...messages, userMsg] : messages;
+    if (appendUserMsg) {
+      setMessages(nextHistory);
+      setInput('');
+    }
+    setError('');
+    setLastFailedPrompt('');
+    setLoading(true);
+
+    try {
+      const resp = await fetch('/api/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: clean,
+          currentPath,
+          history: messages
+            .filter((m) => m.id !== 'welcome-msg')
+            .map((m) => ({ role: m.role, text: m.text })),
+        }),
+      });
+
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(
+          typeof data?.error === 'string'
+            ? data.error
+            : 'Unable to reach AtmaSaadhaan AI right now.'
+        );
+      }
+
+      const modelMsg: ChatMessage = {
+        id: `model-${Date.now()}`,
+        role: 'model',
+        text: String(data.reply || ''),
+        suggestedRoutes: Array.isArray(data.suggestedRoutes)
+          ? data.suggestedRoutes
+          : [],
+      };
+      setMessages((prev) => [...prev, modelMsg]);
+    } catch (err) {
+      setLastFailedPrompt(clean);
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to reach AtmaSaadhaan AI right now.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleListenToReply = async (msg: ChatMessage) => {
+    if (ttsLoadingId || msg.audioUrl) return;
+    setTtsLoadingId(msg.id);
+    setError('');
+    try {
+      const resp = await fetch('/api/ai/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: msg.text, voiceName: 'Kore' }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(
+          typeof data?.error === 'string'
+            ? data.error
+            : 'Unable to play AI voice audio right now.'
+        );
+      }
+      const raw = atob(String(data.audioBase64 || ''));
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) {
+        bytes[i] = raw.charCodeAt(i);
+      }
+      const blob = new Blob([bytes], { type: data.mimeType || 'audio/wav' });
+      const url = URL.createObjectURL(blob);
+      setMessages((prev) =>
+        prev.map((m) => (m.id === msg.id ? { ...m, audioUrl: url } : m))
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to synthesize guided voice right now.'
+      );
+    } finally {
+      setTtsLoadingId(null);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void sendMessage(input);
+  };
+
+  const handleReset = () => {
+    setMessages([INITIAL_GREETING]);
+    setError('');
+    setLastFailedPrompt('');
+  };
+
+  const handleOpenAudioStudio = () => {
+    setOpen(false);
+    if (currentPath !== 'home') {
+      onNavigate('home');
+      window.setTimeout(() => {
+        document
+          .getElementById('ai-sadhana-studio')
+          ?.scrollIntoView({ behavior: 'smooth' });
+      }, 250);
+    } else {
+      document
+        .getElementById('ai-sadhana-studio')
+        ?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <div className="fixed bottom-[4.75rem] right-5 z-40 flex flex-col items-end gap-3">
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="false"
+          aria-label="AtmaSaadhaan AI Help Chatbox"
+          className="w-[calc(100vw-2rem)] sm:w-[400px] h-[500px] max-h-[calc(100vh-8.75rem)] rounded-3xl bg-surface-container border border-primary/35 shadow-2xl flex flex-col overflow-hidden"
+          data-testid="ai-help-chatbox"
+        >
+          {/* Header */}
+          <div className="px-5 py-4 bg-surface-container-high border-b border-outline-variant/20 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" />
+              </span>
+              <div>
+                <h2 className="font-serif text-base font-semibold text-on-surface leading-tight">
+                  AtmaSaadhaan AI Guide
+                </h2>
+                <p className="text-[11px] text-on-surface-variant">
+                  Courses, Healing Sessions &amp; Voice Help
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleOpenAudioStudio}
+                aria-label="Open Personalized Sadhana & Guided Audio Studio"
+                title="Open Guided Audio Studio"
+                className="px-2.5 py-1 rounded-full bg-surface-container hover:bg-primary/15 text-[10px] font-semibold text-primary inline-flex items-center gap-1 transition-colors"
+              >
+                <Headphones className="w-3 h-3" />
+                <span>Audio Studio</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                aria-label="Reset AI chat conversation"
+                title="Clear conversation"
+                className="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close AI Help Chatbox"
+                className="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Messages */}
+          <div
+            ref={scrollRef}
+            className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3.5"
+          >
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex flex-col gap-2 ${
+                  msg.role === 'user' ? 'items-end' : 'items-start'
+                }`}
+              >
+                <div
+                  className={`max-w-[88%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+                    msg.role === 'user'
+                      ? 'bg-primary-container text-on-primary rounded-br-sm'
+                      : 'bg-surface-container-low text-on-surface border border-outline-variant/20 rounded-bl-sm'
+                  }`}
+                >
+                  {msg.text}
+                </div>
+
+                {msg.role === 'model' && (
+                  <div className="flex flex-wrap items-center gap-1.5 max-w-[92%]">
+                    {msg.audioUrl ? (
+                      <audio
+                        controls
+                        autoPlay
+                        src={msg.audioUrl}
+                        className="h-8 max-w-[260px]"
+                        aria-label="AI voice reply playback"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void handleListenToReply(msg)}
+                        disabled={ttsLoadingId === msg.id}
+                        className="px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/25 text-[11px] font-semibold text-secondary inline-flex items-center gap-1 transition-colors"
+                      >
+                        {ttsLoadingId === msg.id ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Volume2 className="w-3 h-3" />
+                        )}
+                        <span>
+                          {ttsLoadingId === msg.id ? 'Synthesizing...' : 'Listen (AI Audio)'}
+                        </span>
+                      </button>
+                    )}
+
+                    {msg.suggestedRoutes?.map((route) => (
+                      <button
+                        key={route.path}
+                        type="button"
+                        onClick={() => {
+                          onNavigate(route.path);
+                          setOpen(false);
+                        }}
+                        className="px-3 py-1 rounded-full bg-surface-container-high hover:bg-primary/20 border border-primary/30 text-[11px] font-semibold text-primary inline-flex items-center gap-1 transition-colors"
+                      >
+                        <span>{route.label}</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {messages.length === 1 && !loading && (
+              <div className="flex flex-col gap-1.5 pt-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant px-1">
+                  Quick Questions
+                </span>
+                {QUICK_PROMPTS.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => void sendMessage(prompt)}
+                    className="text-left px-3.5 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/20 text-xs text-on-surface transition-colors"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {loading && (
+              <div className="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-surface-container-low border border-outline-variant/20 text-xs text-on-surface-variant">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+                <span>Consulting AtmaSaadhaan wisdom...</span>
+              </div>
+            )}
+
+            {error && (
+              <div
+                role="alert"
+                className="rounded-xl bg-error-container/25 border border-error/40 px-3.5 py-2.5 text-xs text-error flex items-start justify-between gap-2"
+              >
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+                {lastFailedPrompt && (
+                  <button
+                    type="button"
+                    onClick={() => void sendMessage(lastFailedPrompt, false)}
+                    className="text-[11px] font-semibold underline shrink-0 inline-flex items-center gap-1 hover:opacity-80"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    <span>Retry</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Input */}
+          <form
+            onSubmit={handleSubmit}
+            className="p-3 bg-surface-container-low border-t border-outline-variant/20 flex items-center gap-2"
+          >
+            <label htmlFor="ai-help-chat-input" className="sr-only">
+              Ask AtmaSaadhaan AI a question
+            </label>
+            <input
+              id="ai-help-chat-input"
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about Yoga TTC, fees, sessions..."
+              disabled={loading}
+              className="flex-1 px-3.5 py-2.5 rounded-full bg-surface-container border border-outline-variant/25 text-xs sm:text-sm text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary"
+            />
+            <button
+              type="submit"
+              disabled={loading || !input.trim()}
+              aria-label="Send message to AI assistant"
+              className="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center hover:bg-secondary-container hover:text-on-secondary-container disabled:opacity-50 transition-colors shrink-0"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Floating Launcher Button */}
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-label={open ? 'Close AtmaSaadhaan AI Help' : 'Ask AtmaSaadhaan AI Help'}
+        data-testid="ai-help-chat-toggle"
+        className="px-4 py-3 rounded-full bg-primary-container text-on-primary shadow-2xl border border-primary/40 hover:bg-secondary-container hover:text-on-secondary-container transition-all inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
+      >
+        <MessageCircleHeart className="w-4 h-4" />
+        <span>{open ? 'Hide AI Help' : 'AI Help Chat'}</span>
+      </button>
+    </div>
+  );
+};

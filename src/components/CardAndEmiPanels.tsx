@@ -1,0 +1,775 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  CalendarClock,
+  CheckCircle2,
+  CreditCard,
+  ExternalLink,
+  Globe,
+  Landmark,
+  Loader2,
+  Lock,
+  MessageCircle,
+  ShieldCheck,
+} from 'lucide-react';
+import { useExchangeRate } from '../context/ExchangeRateContext';
+import { OFFICIAL_LINKS } from '../data/atmasaadhaanData';
+import { CurrencyMode } from '../types';
+import {
+  convertUsdToCurrency,
+  formatCurrencyAmount,
+  normalizeCurrencyCode,
+  resolvePayPalChargeDetails,
+} from '../utils/currencies';
+import {
+  buildGatewayPaymentUrls,
+  calculateEmiPlans,
+  formatInr,
+  formatUsd,
+  isWiseAllowedForPayment,
+} from '../utils/pricing';
+import { UpiQrCard } from './UpiQrCard';
+
+interface CardAndEmiPanelProps {
+  amountInr: number;
+  amountUsd: number;
+  currency?: CurrencyMode;
+  itemTitle: string;
+  referenceCode?: string;
+  billingPeriod?: string;
+  fullName?: string;
+  email?: string;
+  compact?: boolean;
+  onPaymentCaptured?: (txRef: string) => void;
+}
+
+interface PayPalServerConfig {
+  enabled: boolean;
+  clientId: string;
+  mode: 'sandbox' | 'live';
+  payeeAccount: string;
+  payeeEmail: string;
+}
+
+declare global {
+  interface Window {
+    paypal?: any;
+  }
+}
+
+export const CardPaymentPanel: React.FC<CardAndEmiPanelProps> = ({
+  amountInr,
+  amountUsd,
+  currency = 'USD',
+  itemTitle,
+  referenceCode = 'ATMA-CARD',
+  billingPeriod,
+  fullName = '',
+  email = '',
+  onPaymentCaptured,
+}) => {
+  const { rates, rate } = useExchangeRate();
+  const activeCurrency = normalizeCurrencyCode(currency);
+  const displayCurrency = activeCurrency === 'INR' ? 'USD' : activeCurrency;
+
+  const [paypalConfig, setPaypalConfig] = useState<PayPalServerConfig | null>(null);
+  const [sdkReady, setSdkReady] = useState(false);
+  const [cardFieldsEligible, setCardFieldsEligible] = useState(false);
+  const [processingCard, setProcessingCard] = useState(false);
+  const [cardError, setCardError] = useState('');
+  const [capturedTx, setCapturedTx] = useState('');
+
+  const cardNumberRef = useRef<HTMLDivElement | null>(null);
+  const cardExpiryRef = useRef<HTMLDivElement | null>(null);
+  const cardCvvRef = useRef<HTMLDivElement | null>(null);
+  const cardNameRef = useRef<HTMLDivElement | null>(null);
+  const paypalCardButtonsRef = useRef<HTMLDivElement | null>(null);
+  const cardFieldsInstanceRef = useRef<any>(null);
+
+  const chargeSpec = resolvePayPalChargeDetails(amountUsd, displayCurrency, rates);
+  const localConverted = convertUsdToCurrency(amountUsd, displayCurrency, rates, rate);
+  const urls = buildGatewayPaymentUrls({
+    amountInr,
+    amountUsd,
+    itemTitle,
+    referenceCode,
+    currency: displayCurrency,
+    rates,
+  });
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/paypal/config')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data) setPaypalConfig(data);
+      })
+      .catch(() => {
+        if (active) {
+          setPaypalConfig({
+            enabled: false,
+            clientId: '',
+            mode: 'sandbox',
+            payeeAccount: 'paypal.me/AtmaSaadhaan',
+            payeeEmail: OFFICIAL_LINKS.email,
+          });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!paypalConfig?.enabled || !paypalConfig.clientId) return;
+    let cancelled = false;
+
+    const scriptId = `paypal-sdk-${paypalConfig.clientId}-${chargeSpec.chargeCurrency}`;
+    const existing = document.getElementById(scriptId) as HTMLScriptElement | null;
+
+    const onSdkLoaded = () => {
+      if (!cancelled) setSdkReady(true);
+    };
+
+    if (window.paypal && existing) {
+      setSdkReady(true);
+      return;
+    }
+
+    // Remove previous SDK scripts if currency changed
+    document
+      .querySelectorAll('script[data-atmasaadhaan-paypal-sdk="1"]')
+      .forEach((node) => {
+        if (node.id !== scriptId) node.remove();
+      });
+
+    const script = document.createElement('script');
+    script.id = scriptId;
+    script.setAttribute('data-atmasaadhaan-paypal-sdk', '1');
+    script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(
+      paypalConfig.clientId
+    )}&currency=${encodeURIComponent(
+      chargeSpec.chargeCurrency
+    )}&components=buttons,card-fields&enable-funding=card`;
+    script.async = true;
+    script.onload = onSdkLoaded;
+    script.onerror = () => {
+      if (!cancelled) {
+        setCardError(
+          'Unable to load PayPal Card SDK right now. Use the direct PayPal Card Checkout button below.'
+        );
+      }
+    };
+    document.head.appendChild(script);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [paypalConfig?.enabled, paypalConfig?.clientId, chargeSpec.chargeCurrency]);
+
+  useEffect(() => {
+    if (!sdkReady || !window.paypal) return;
+    setCardError('');
+
+    const createOrderFn = async () => {
+      const resp = await fetch('/api/paypal/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amountUsd,
+          currency: displayCurrency,
+          itemTitle,
+          referenceCode,
+        }),
+      });
+      const json = await resp.json();
+      if (!resp.ok || !json.orderId) {
+        throw new Error(json.error || 'Could not initiate card order.');
+      }
+      return json.orderId as string;
+    };
+
+    const onApproveFn = async (data: { orderID?: string; orderId?: string }) => {
+      const orderId = data.orderID || data.orderId;
+      if (!orderId) return;
+      setProcessingCard(true);
+      try {
+        const resp = await fetch(
+          `/api/paypal/orders/${encodeURIComponent(orderId)}/capture`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fullName,
+              email,
+              itemTitle,
+              referenceCode,
+              amountUsd,
+              amountInr,
+              amountLocal: localConverted,
+            }),
+          }
+        );
+        const result = await resp.json();
+        if (!resp.ok || !result.ok) {
+          throw new Error(result.error || 'Card capture failed.');
+        }
+        const tx = String(result.transactionRef || orderId);
+        setCapturedTx(tx);
+        onPaymentCaptured?.(tx);
+      } catch (err) {
+        setCardError(
+          err instanceof Error ? err.message : 'Unable to capture card payment.'
+        );
+      } finally {
+        setProcessingCard(false);
+      }
+    };
+
+    try {
+      if (typeof window.paypal.CardFields === 'function') {
+        const cardField = window.paypal.CardFields({
+          createOrder: createOrderFn,
+          onApprove: onApproveFn,
+          onError: (err: unknown) => {
+            setProcessingCard(false);
+            setCardError(
+              err instanceof Error
+                ? err.message
+                : 'Card payment encountered an error. Please check card details.'
+            );
+          },
+          style: {
+            input: {
+              color: '#f5efe6',
+              'font-size': '14px',
+              'font-family': 'inherit',
+            },
+            '.invalid': {
+              color: '#f87171',
+            },
+          },
+        });
+
+        if (cardField.isEligible()) {
+          setCardFieldsEligible(true);
+          cardFieldsInstanceRef.current = cardField;
+          if (cardNameRef.current) {
+            cardNameRef.current.innerHTML = '';
+            cardField.NameField().render(cardNameRef.current);
+          }
+          if (cardNumberRef.current) {
+            cardNumberRef.current.innerHTML = '';
+            cardField.NumberField().render(cardNumberRef.current);
+          }
+          if (cardExpiryRef.current) {
+            cardExpiryRef.current.innerHTML = '';
+            cardField.ExpiryField().render(cardExpiryRef.current);
+          }
+          if (cardCvvRef.current) {
+            cardCvvRef.current.innerHTML = '';
+            cardField.CVVField().render(cardCvvRef.current);
+          }
+          return;
+        }
+      }
+    } catch {
+      // Fallback to PayPal Card Smart Button
+    }
+
+    setCardFieldsEligible(false);
+    if (
+      paypalCardButtonsRef.current &&
+      typeof window.paypal.Buttons === 'function'
+    ) {
+      paypalCardButtonsRef.current.innerHTML = '';
+      try {
+        const btn = window.paypal.Buttons({
+          fundingSource: window.paypal.FUNDING?.CARD,
+          createOrder: createOrderFn,
+          onApprove: onApproveFn,
+          onError: (err: unknown) => {
+            setCardError(
+              err instanceof Error
+                ? err.message
+                : 'PayPal card flow could not start.'
+            );
+          },
+        });
+        if (btn.isEligible()) {
+          btn.render(paypalCardButtonsRef.current);
+        }
+      } catch {
+        // Fallback link remains rendered below
+      }
+    }
+  }, [
+    sdkReady,
+    amountUsd,
+    amountInr,
+    displayCurrency,
+    itemTitle,
+    referenceCode,
+    fullName,
+    email,
+    localConverted,
+  ]);
+
+  const handleDirectCardSubmit = async () => {
+    if (!cardFieldsInstanceRef.current) return;
+    setCardError('');
+    setProcessingCard(true);
+    try {
+      await cardFieldsInstanceRef.current.submit();
+    } catch (err) {
+      setProcessingCard(false);
+      setCardError(
+        err instanceof Error
+          ? err.message
+          : 'Please check your card number, expiry date, and CVV.'
+      );
+    }
+  };
+
+  return (
+    <div data-testid="card-payment-panel" className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-secondary inline-flex items-center gap-1.5">
+          <CreditCard className="w-3.5 h-3.5 text-primary" />
+          <span>Direct Website Card Payment · Settles to PayPal Account</span>
+        </span>
+        <h3 className="font-serif text-2xl font-semibold text-on-surface">
+          Pay by Debit / Credit Card ({formatCurrencyAmount(localConverted, displayCurrency, billingPeriod)})
+        </h3>
+        <p className="text-xs text-on-surface-variant leading-relaxed">
+          Enter your Visa, Mastercard, American Express, or Discover card details via encrypted PayPal Card processing. Funds settle directly into AtmaSaadhaan’s PayPal account (<span className="font-mono text-secondary">paypal.me/AtmaSaadhaan</span>).
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface-container-low rounded-2xl p-4 border border-outline-variant/20">
+        <div>
+          <span className="text-[11px] text-on-surface-variant block">
+            Local Estimate ({displayCurrency})
+          </span>
+          <span className="font-serif text-xl font-semibold text-on-surface tabular-nums block mt-0.5">
+            {formatCurrencyAmount(localConverted, displayCurrency, billingPeriod)}
+          </span>
+        </div>
+        <div>
+          <span className="text-[11px] text-on-surface-variant block">
+            PayPal Card Charge ({chargeSpec.chargeCurrency})
+          </span>
+          <span className="font-serif text-xl font-semibold text-secondary tabular-nums block mt-0.5">
+            {formatCurrencyAmount(chargeSpec.chargeAmount, chargeSpec.chargeCurrency, billingPeriod)}
+          </span>
+        </div>
+      </div>
+
+      {capturedTx ? (
+        <div
+          data-testid="paypal-card-captured-banner"
+          className="rounded-2xl bg-tertiary/15 border border-tertiary/35 p-5 flex items-start gap-3"
+        >
+          <CheckCircle2 className="w-6 h-6 text-tertiary shrink-0 mt-0.5" />
+          <div className="text-xs text-on-surface-variant leading-relaxed">
+            <strong className="text-on-surface text-sm block">
+              Card Payment Received into PayPal!
+            </strong>
+            Transaction Reference:{' '}
+            <span className="font-mono text-tertiary font-bold">{capturedTx}</span>. Our ashram desk has been notified automatically at{' '}
+            <strong className="text-on-surface">{OFFICIAL_LINKS.email}</strong>.
+          </div>
+        </div>
+      ) : paypalConfig?.enabled ? (
+        <div className="rounded-2xl bg-surface-container-low border border-secondary/35 p-5 flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-secondary inline-flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5" />
+              <span>Encrypted PayPal On-Site Card Form</span>
+            </span>
+            <span className="text-[11px] text-tertiary font-semibold inline-flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>3D-Secure · PCI Encrypted</span>
+            </span>
+          </div>
+
+          {cardFieldsEligible ? (
+            <div className="flex flex-col gap-3">
+              <div>
+                <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
+                  Cardholder Name
+                </label>
+                <div
+                  ref={cardNameRef}
+                  className="min-h-[44px] rounded-xl bg-surface-container border border-outline-variant/30 px-3 py-2"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
+                  Card Number
+                </label>
+                <div
+                  ref={cardNumberRef}
+                  className="min-h-[44px] rounded-xl bg-surface-container border border-outline-variant/30 px-3 py-2"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
+                    Expiry Date (MM / YY)
+                  </label>
+                  <div
+                    ref={cardExpiryRef}
+                    className="min-h-[44px] rounded-xl bg-surface-container border border-outline-variant/30 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
+                    CVV / Security Code
+                  </label>
+                  <div
+                    ref={cardCvvRef}
+                    className="min-h-[44px] rounded-xl bg-surface-container border border-outline-variant/30 px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              {cardError && (
+                <p className="text-xs text-error font-semibold">{cardError}</p>
+              )}
+
+              <button
+                type="button"
+                disabled={processingCard}
+                onClick={handleDirectCardSubmit}
+                className="w-full py-3.5 px-5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:opacity-90 disabled:opacity-60 transition-opacity inline-flex items-center justify-center gap-2"
+              >
+                {processingCard ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <CreditCard className="w-4 h-4" />
+                )}
+                <span>
+                  {processingCard
+                    ? 'Processing Card Payment...'
+                    : `Pay ${formatCurrencyAmount(
+                        chargeSpec.chargeAmount,
+                        chargeSpec.chargeCurrency
+                      )} Now`}
+                </span>
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <div ref={paypalCardButtonsRef} />
+              {cardError && (
+                <p className="text-xs text-error font-semibold">{cardError}</p>
+              )}
+              <a
+                href={urls.paypalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3.5 px-5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity inline-flex items-center justify-center gap-2"
+              >
+                <CreditCard className="w-4 h-4" />
+                <span>
+                  Pay {formatCurrencyAmount(chargeSpec.chargeAmount, chargeSpec.chargeCurrency)} by Debit / Credit Card
+                </span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="rounded-2xl bg-surface-container-low border border-secondary/35 p-5 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-secondary inline-flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5" />
+              <span>PayPal Card Checkout · Instant Guest Card Entry</span>
+            </span>
+            <span className="text-[11px] text-tertiary font-semibold inline-flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Visa · Mastercard · Amex</span>
+            </span>
+          </div>
+
+          <p className="text-xs text-on-surface-variant leading-relaxed">
+            Proceed directly to PayPal’s encrypted Debit/Credit Card form (no PayPal login needed for guest cards) with{' '}
+            <strong className="text-secondary">
+              {formatCurrencyAmount(chargeSpec.chargeAmount, chargeSpec.chargeCurrency)}
+            </strong>{' '}
+            ({formatUsd(amountUsd)} USD) pre-filled into <span className="font-mono text-primary">paypal.me/AtmaSaadhaan</span>.
+          </p>
+
+          <a
+            href={urls.paypalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="paypal-direct-card-link"
+            className="w-full py-3.5 px-5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity inline-flex items-center justify-center gap-2"
+          >
+            <CreditCard className="w-4 h-4" />
+            <span>
+              Enter Card Details &amp; Pay{' '}
+              {formatCurrencyAmount(chargeSpec.chargeAmount, chargeSpec.chargeCurrency)} via PayPal
+            </span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+
+          <p className="text-[11px] text-on-surface-variant/80 leading-relaxed border-t border-outline-variant/15 pt-3">
+            Note for site owner: Add <code className="text-primary">PAYPAL_CLIENT_ID</code> and{' '}
+            <code className="text-primary">PAYPAL_CLIENT_SECRET</code> in <strong>Settings &gt; Secrets</strong> to embed encrypted PayPal CardFields inputs directly inside this box.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const EmiOptionsPanel: React.FC<CardAndEmiPanelProps> = ({
+  amountInr,
+  amountUsd,
+  currency = 'INR',
+  itemTitle,
+  referenceCode = 'ATMA-EMI',
+  compact = false,
+}) => {
+  const { rates, rate } = useExchangeRate();
+  const activeCurrency = normalizeCurrencyCode(currency);
+  const isInrMode = activeCurrency === 'INR';
+
+  const plans = calculateEmiPlans(amountInr, amountUsd);
+  const [selectedMonths, setSelectedMonths] = useState<number>(3);
+  const [emiRequested, setEmiRequested] = useState(false);
+
+  const selectedPlan =
+    plans.find((p) => p.months === selectedMonths) || plans[0];
+
+  const wiseAllowedForInstallment =
+    !isInrMode &&
+    isWiseAllowedForPayment({
+      currency: activeCurrency,
+      emiMonthlyUsd: selectedPlan.monthlyUsd,
+    });
+
+  const emiUrls = buildGatewayPaymentUrls({
+    amountInr: selectedPlan.monthlyInr,
+    amountUsd: selectedPlan.monthlyUsd,
+    itemTitle: `${itemTitle} (EMI 1/${selectedPlan.months})`,
+    referenceCode: `${referenceCode}-EMI${selectedPlan.months}`,
+    currency: activeCurrency,
+    rates,
+  });
+
+  const selectedMonthlyDisplay = isInrMode
+    ? formatInr(selectedPlan.monthlyInr)
+    : formatCurrencyAmount(
+        convertUsdToCurrency(selectedPlan.monthlyUsd, activeCurrency, rates, rate),
+        activeCurrency
+      );
+
+  const totalDisplay = isInrMode
+    ? formatInr(amountInr)
+    : formatCurrencyAmount(
+        convertUsdToCurrency(amountUsd, activeCurrency, rates, rate),
+        activeCurrency
+      );
+
+  const emiWhatsappUrl = `${OFFICIAL_LINKS.whatsappPrimary}?text=${encodeURIComponent(
+    `Namaste AtmaSaadhaan, I would like to enroll using the ${selectedPlan.months}-Month EMI Option for "${itemTitle}" (${selectedMonthlyDisplay} / ${formatUsd(
+      selectedPlan.monthlyUsd
+    )} per month, Ref: ${referenceCode}).`
+  )}`;
+
+  return (
+    <div data-testid="emi-options-panel" className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-tertiary inline-flex items-center gap-1.5">
+          <CalendarClock className="w-3.5 h-3.5 text-tertiary" />
+          <span>Flexible EMI Options · 3 / 6 / 9 / 12 Months</span>
+        </span>
+        <h3 className="font-serif text-2xl font-semibold text-on-surface">
+          Easy Monthly Installments for {totalDisplay}
+          {!isInrMode && activeCurrency !== 'USD'
+            ? ` (${formatUsd(amountUsd)})`
+            : ''}
+        </h3>
+        <p className="text-xs text-on-surface-variant leading-relaxed">
+          {isInrMode
+            ? 'Start immediately with a 0% No-Cost 3-Month Ashram Split or 6–12 month EMI plan. In INR mode, pay your 1st installment directly via UPI QR below.'
+            : 'Start immediately with a 0% No-Cost 3-Month Ashram Split or 6–12 month EMI plan. Pay your 1st installment via PayPal or Card (Wise unlocks when installment is above $20 USD).'}
+        </p>
+      </div>
+
+      {/* Tenure Selector Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {plans.map((plan) => {
+          const active = plan.months === selectedPlan.months;
+          const monthlyFormatted = isInrMode
+            ? formatInr(plan.monthlyInr)
+            : formatCurrencyAmount(
+                convertUsdToCurrency(plan.monthlyUsd, activeCurrency, rates, rate),
+                activeCurrency
+              );
+          const totalPlanFormatted = isInrMode
+            ? formatInr(plan.totalInr)
+            : formatCurrencyAmount(
+                convertUsdToCurrency(plan.totalUsd, activeCurrency, rates, rate),
+                activeCurrency
+              );
+
+          return (
+            <button
+              key={plan.months}
+              type="button"
+              onClick={() => {
+                setSelectedMonths(plan.months);
+                setEmiRequested(false);
+              }}
+              className={`p-4 rounded-2xl border text-left transition-all flex flex-col gap-1.5 ${
+                active
+                  ? 'bg-tertiary/15 border-tertiary shadow-md'
+                  : 'bg-surface-container-low border-outline-variant/20 hover:border-tertiary/40'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-on-surface">
+                  {plan.months} Months EMI
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                    plan.isZeroCost
+                      ? 'bg-tertiary/20 text-tertiary'
+                      : 'bg-surface-container-high text-secondary'
+                  }`}
+                >
+                  {plan.isZeroCost ? '0% No-Cost' : `${plan.annualInterestRate}% p.a.`}
+                </span>
+              </div>
+              <div className="font-serif text-xl font-semibold text-primary tabular-nums">
+                {monthlyFormatted}
+                <span className="text-xs font-sans text-on-surface-variant font-normal">
+                  {' '}
+                  / mo
+                </span>
+              </div>
+              <div className="text-xs font-semibold text-secondary tabular-nums">
+                {isInrMode
+                  ? `${formatUsd(plan.monthlyUsd)} / mo · Total ${totalPlanFormatted}`
+                  : `${formatUsd(plan.monthlyUsd)} / mo · Total ${totalPlanFormatted}`}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Selected EMI Installment Breakdown + Strict Rule-Filtered Immediate 1st Payment */}
+      <div className="rounded-2xl bg-surface-container-low border border-tertiary/30 p-5 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-tertiary block">
+              Selected: {selectedPlan.label}
+            </span>
+            <p className="text-xs text-on-surface-variant mt-0.5">
+              1st Installment Due Today:{' '}
+              <strong className="text-primary tabular-nums">
+                {selectedMonthlyDisplay}
+              </strong>
+              {!isInrMode && (
+                <>
+                  {' '}
+                  (
+                  <strong className="text-secondary tabular-nums">
+                    {formatUsd(selectedPlan.monthlyUsd)}
+                  </strong>
+                  )
+                </>
+              )}
+            </p>
+          </div>
+          {emiRequested ? (
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-tertiary">
+              <CheckCircle2 className="w-4 h-4" />
+              <span>EMI Plan Selected</span>
+            </span>
+          ) : null}
+        </div>
+
+        {isInrMode ? (
+          <>
+            {!compact && (
+              <UpiQrCard
+                amountInr={selectedPlan.monthlyInr}
+                itemTitle={`${itemTitle} (1st EMI)`}
+                referenceCode={`${referenceCode}-EMI1`}
+                compact
+              />
+            )}
+            <a
+              href={emiWhatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setEmiRequested(true)}
+              className="w-full py-3 px-4 rounded-full bg-tertiary text-on-tertiary text-xs font-bold uppercase tracking-wider hover:bg-tertiary-fixed transition-colors inline-flex items-center justify-center gap-1.5"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>Confirm {selectedPlan.months}-Mo INR EMI Plan</span>
+            </a>
+          </>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap gap-2.5">
+              <a
+                href={emiUrls.paypalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 min-w-[170px] py-2.5 px-4 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity inline-flex items-center justify-center gap-1.5"
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <span>
+                  Pay 1st EMI via PayPal ({formatCurrencyAmount(emiUrls.paypalAmount, emiUrls.paypalCurrency)})
+                </span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+
+              {wiseAllowedForInstallment && (
+                <a
+                  href={emiUrls.wiseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="emi-wise-btn"
+                  className="flex-1 min-w-[170px] py-2.5 px-4 rounded-full bg-tertiary text-on-tertiary text-xs font-bold uppercase tracking-wider hover:bg-tertiary-fixed transition-colors inline-flex items-center justify-center gap-1.5"
+                >
+                  <Landmark className="w-3.5 h-3.5" />
+                  <span>
+                    Pay 1st EMI via Wise ({formatCurrencyAmount(emiUrls.wiseAmount, emiUrls.wiseCurrency)})
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+
+              <a
+                href={emiWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setEmiRequested(true)}
+                className="flex-1 min-w-[160px] py-2.5 px-4 rounded-full bg-surface-container-high border border-tertiary/30 text-tertiary text-xs font-bold uppercase tracking-wider hover:bg-tertiary hover:text-on-tertiary transition-colors inline-flex items-center justify-center gap-1.5"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>Confirm {selectedPlan.months}-Mo EMI</span>
+              </a>
+            </div>
+
+            {!wiseAllowedForInstallment && (
+              <p
+                data-testid="emi-wise-threshold-note"
+                className="text-[11px] text-on-surface-variant"
+              >
+                Wise option appears only when the installment payment is above $20 USD (this installment is {formatUsd(selectedPlan.monthlyUsd)}).
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,882 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CalendarCheck,
+  Clock,
+  ExternalLink,
+  MessageCircle,
+  PenLine,
+  RefreshCw,
+  Sparkles,
+  Trash2,
+  UserPlus,
+  Users,
+  X,
+} from 'lucide-react';
+import { OFFICIAL_LINKS } from '../data/atmasaadhaanData';
+import { BloggerPartner, BlogPost, PagePath } from '../types';
+import {
+  getBlogCategoryVisualVariant,
+  MasterPracticeVisual,
+} from './MasterPracticeVisual';
+
+interface BlogsPageProps {
+  blogs: BlogPost[];
+  bloggers: BloggerPartner[];
+  selectedSlug?: string;
+  onSelectArticle?: (slug?: string) => void;
+  onNavigate?: (path: PagePath, preselectId?: string) => void;
+  onPublishBlog: (payload: {
+    title: string;
+    category: string;
+    author: string;
+    summary: string;
+    keyTakeaway: string;
+    content: string[];
+  }) => Promise<void>;
+  onDeleteBlog: (id: string) => Promise<void>;
+  onConnectBlogger: (payload: {
+    name: string;
+    role: string;
+    feedUrl?: string;
+    websiteUrl?: string;
+  }) => Promise<void>;
+  onSyncBloggerFeeds: () => Promise<number>;
+}
+
+const renderMarkdownOrParagraph = (line: string, idx: number) => {
+  const trimmed = line.trim();
+  if (trimmed.startsWith('### ')) {
+    return (
+      <h3
+        key={idx}
+        className="font-serif text-xl font-semibold text-on-surface pt-3"
+      >
+        {trimmed.slice(4)}
+      </h3>
+    );
+  }
+  if (trimmed.startsWith('## ')) {
+    return (
+      <h2
+        key={idx}
+        className="font-serif text-2xl md:text-3xl font-semibold text-primary pt-5"
+      >
+        {trimmed.slice(3)}
+      </h2>
+    );
+  }
+  return (
+    <p key={idx} className="text-base md:text-[17px] text-on-surface-variant leading-relaxed">
+      {trimmed}
+    </p>
+  );
+};
+
+export const BlogsPage: React.FC<BlogsPageProps> = ({
+  blogs,
+  bloggers,
+  selectedSlug,
+  onSelectArticle,
+  onNavigate,
+  onPublishBlog,
+  onDeleteBlog,
+  onConnectBlogger,
+  onSyncBloggerFeeds,
+}) => {
+  const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [localSlug, setLocalSlug] = useState<string | undefined>(undefined);
+  const [studioTab, setStudioTab] = useState<'closed' | 'write' | 'connect'>(
+    'closed'
+  );
+
+  // Live blog composer fields
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('Online Yoga TTC');
+  const [author, setAuthor] = useState('Chandra Prakash Kediya');
+  const [summary, setSummary] = useState('');
+  const [keyTakeaway, setKeyTakeaway] = useState('');
+  const [bodyText, setBodyText] = useState('');
+  const [composerError, setComposerError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  // Connect guest blogger / RSS feed fields
+  const [bloggerName, setBloggerName] = useState('');
+  const [bloggerRole, setBloggerRole] = useState('Yogic Teacher & Writer');
+  const [feedUrl, setFeedUrl] = useState('');
+  const [websiteUrl, setWebsiteUrl] = useState('');
+  const [bloggerError, setBloggerError] = useState('');
+  const [syncNotice, setSyncNotice] = useState('');
+
+  const effectiveSlug = selectedSlug ?? localSlug;
+  const selectedPost = useMemo(() => {
+    if (!effectiveSlug) return null;
+    return (
+      blogs.find((b) => b.slug === effectiveSlug || b.id === effectiveSlug) ||
+      null
+    );
+  }, [blogs, effectiveSlug]);
+
+  const openArticle = (post: BlogPost) => {
+    const slug = post.slug || post.id;
+    if (onSelectArticle) {
+      onSelectArticle(slug);
+    } else {
+      setLocalSlug(slug);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const closeArticle = () => {
+    if (onSelectArticle) {
+      onSelectArticle(undefined);
+    } else {
+      setLocalSlug(undefined);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const dynamicCategories = Array.from(
+    new Set([
+      'Online Yoga TTC',
+      'Kundalini & Pranayama',
+      'Energy Healing',
+      ...blogs.map((b) => b.category),
+    ])
+  );
+  const categories = ['All', ...dynamicCategories];
+
+  const visiblePosts =
+    activeCategory === 'All'
+      ? blogs
+      : blogs.filter((post) => post.category === activeCategory);
+
+  const handlePublish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setComposerError('');
+    if (!title.trim() || !summary.trim() || !author.trim()) {
+      setComposerError('Please enter article title, author name, and summary.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const paragraphs = (bodyText || summary)
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      await onPublishBlog({
+        title: title.trim(),
+        category,
+        author: author.trim(),
+        summary: summary.trim(),
+        keyTakeaway:
+          keyTakeaway.trim() ||
+          'Explore Within. Awaken Within. Transform Within.',
+        content: paragraphs,
+      });
+
+      setTitle('');
+      setSummary('');
+      setKeyTakeaway('');
+      setBodyText('');
+      setStudioTab('closed');
+      setSyncNotice('Published live to AtmaSaadhaan Blog.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleConnect = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBloggerError('');
+    if (!bloggerName.trim()) {
+      setBloggerError('Please enter the blogger name.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await onConnectBlogger({
+        name: bloggerName.trim(),
+        role: bloggerRole.trim() || 'Guest Spiritual Blogger',
+        feedUrl: feedUrl.trim() || undefined,
+        websiteUrl: websiteUrl.trim() || undefined,
+      });
+
+      setBloggerName('');
+      setFeedUrl('');
+      setWebsiteUrl('');
+      setStudioTab('closed');
+      setSyncNotice('Connected blogger profile saved & synced.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSyncFeeds = async () => {
+    setSubmitting(true);
+    try {
+      const added = await onSyncBloggerFeeds();
+      setSyncNotice(
+        added > 0
+          ? `Live-synced ${added} new article(s) from connected bloggers.`
+          : 'All connected blogger feeds are already up to date.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // DEDICATED SEO ARTICLE READER VIEW (/blog/<slug>)
+  if (selectedPost) {
+    const relatedPosts = blogs.filter((b) => b.id !== selectedPost.id).slice(0, 2);
+
+    return (
+      <div className="max-w-4xl mx-auto px-5 lg:px-10 py-10 lg:py-16 flex flex-col gap-10">
+        <div className="flex items-center justify-between gap-4 border-b border-outline-variant/15 pb-4">
+          <button
+            type="button"
+            onClick={closeArticle}
+            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to All Blog Articles</span>
+          </button>
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant">
+            <Clock className="w-3.5 h-3.5 text-primary" />
+            <span>{selectedPost.readTime}</span>
+          </span>
+        </div>
+
+        <article className="flex flex-col gap-8">
+          <header className="flex flex-col gap-4 max-w-[70ch]">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-secondary">
+              <span>{selectedPost.category}</span>
+              <span aria-hidden="true">·</span>
+              <span>{selectedPost.publishedAt}</span>
+              <span aria-hidden="true">·</span>
+              <span>{selectedPost.readTime}</span>
+            </div>
+
+            <h1 className="font-serif text-3xl md:text-5xl font-semibold text-on-surface leading-[1.15]">
+              {selectedPost.title}
+            </h1>
+
+            <p className="text-base md:text-lg text-on-surface-variant leading-relaxed">
+              {selectedPost.summary}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-on-surface-variant">
+              <span>
+                Written by{' '}
+                <strong className="text-on-surface font-semibold">
+                  {selectedPost.author}
+                </strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>AtmaSaadhaan — Kolkata &amp; Live Online Worldwide</span>
+            </div>
+          </header>
+
+          <div className="rounded-2xl overflow-hidden border border-outline-variant/20 shadow-lg">
+            <MasterPracticeVisual
+              variant={getBlogCategoryVisualVariant(selectedPost.category)}
+              compact
+              className="h-56 md:h-72 w-full"
+            />
+          </div>
+
+          <div className="rounded-2xl bg-surface-container-low p-5 md:p-6 border border-primary/25 flex items-start gap-3.5 max-w-[70ch]">
+            <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+            <p className="text-sm md:text-base text-on-surface leading-relaxed">
+              <strong className="text-primary font-semibold">Core Essence:</strong>{' '}
+              {selectedPost.keyTakeaway}
+            </p>
+          </div>
+
+          {/* Intro & Structured H2 / H3 Sections */}
+          <div className="flex flex-col gap-6 max-w-[70ch]">
+            {selectedPost.sections && selectedPost.sections.length > 0 ? (
+              <>
+                <div className="flex flex-col gap-4">
+                  {selectedPost.content.map((para, i) => (
+                    <p
+                      key={`intro-${i}`}
+                      className="text-base md:text-[17px] text-on-surface-variant leading-relaxed"
+                    >
+                      {para}
+                    </p>
+                  ))}
+                </div>
+
+                {selectedPost.sections.map((section, secIdx) => (
+                  <section
+                    key={section.heading}
+                    className="flex flex-col gap-4 pt-4 border-t border-outline-variant/15"
+                  >
+                    <h2 className="font-serif text-2xl md:text-3xl font-semibold text-primary leading-snug">
+                      {section.heading}
+                    </h2>
+
+                    {section.paragraphs.map((p, pIdx) => (
+                      <p
+                        key={`sec-${secIdx}-p-${pIdx}`}
+                        className="text-base md:text-[17px] text-on-surface-variant leading-relaxed"
+                      >
+                        {p}
+                      </p>
+                    ))}
+
+                    {section.bullets && section.bullets.length > 0 && (
+                      <ul className="flex flex-col gap-2 pl-5 list-disc text-base text-on-surface-variant leading-relaxed">
+                        {section.bullets.map((bullet, bIdx) => (
+                          <li key={`sec-${secIdx}-b-${bIdx}`}>{bullet}</li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {section.subheadings?.map((sub, subIdx) => (
+                      <div key={sub.title} className="flex flex-col gap-2.5 pt-2">
+                        <h3 className="font-serif text-xl md:text-2xl font-semibold text-on-surface leading-snug">
+                          {sub.title}
+                        </h3>
+                        {sub.paragraphs.map((sp, spIdx) => (
+                          <p
+                            key={`sub-${secIdx}-${subIdx}-p-${spIdx}`}
+                            className="text-base md:text-[17px] text-on-surface-variant leading-relaxed"
+                          >
+                            {sp}
+                          </p>
+                        ))}
+                        {sub.bullets && sub.bullets.length > 0 && (
+                          <ul className="flex flex-col gap-2 pl-5 list-disc text-base text-on-surface-variant leading-relaxed pt-1">
+                            {sub.bullets.map((bullet, sbIdx) => (
+                              <li key={`sub-${secIdx}-${subIdx}-b-${sbIdx}`}>
+                                {bullet}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                  </section>
+                ))}
+              </>
+            ) : (
+              <div className="flex flex-col gap-4">
+                {selectedPost.content.map((line, i) =>
+                  renderMarkdownOrParagraph(line, i)
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Mandatory End-of-Article Discovery Call Banner */}
+          <aside
+            aria-label="Book a Free Discovery Call"
+            className="mt-4 rounded-3xl bg-gradient-to-br from-surface-container-high via-surface-container to-surface-container-low border border-primary/35 p-7 md:p-9 shadow-xl flex flex-col gap-5"
+          >
+            <div className="flex flex-col gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-secondary">
+                15-Minute Clarity Consultation · USA · UK · Europe · Australia
+              </span>
+              <h2 className="font-serif text-2xl md:text-3xl font-semibold text-primary leading-tight">
+                Book a Free Discovery Call
+              </h2>
+              <p className="text-sm md:text-base text-on-surface-variant leading-relaxed max-w-2xl">
+                Unsure whether to begin with an Online Yoga Teacher Training cohort, Live Online Pranayama Classes, or a 1-on-1 Spiritual Energy Healing session? Speak directly with Chandra Prakash Kediya across EST, GMT, CET, AEST, or IST before enrolling.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onNavigate?.('contact-us')}
+                className="px-6 py-3 rounded-full bg-primary-container text-on-primary text-xs font-bold uppercase tracking-wider hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+              >
+                <CalendarCheck className="w-4 h-4" />
+                <span>Book a Free Discovery Call</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+
+              <a
+                href={OFFICIAL_LINKS.whatsappInternationalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-3 rounded-full bg-surface-container-lowest border border-tertiary/35 text-tertiary text-xs font-semibold hover:bg-surface-variant transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>WhatsApp Discovery Inquiry</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={() => onNavigate?.('session-booking')}
+                className="px-4 py-3 rounded-full text-secondary text-xs font-semibold hover:text-primary transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <span>Or Book a $32 Healing Session</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </aside>
+        </article>
+
+        {/* Continue Reading Related Articles */}
+        {relatedPosts.length > 0 && (
+          <section className="pt-6 border-t border-outline-variant/15 flex flex-col gap-5">
+            <h2 className="font-serif text-2xl font-semibold text-on-surface">
+              Continue Reading
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {relatedPosts.map((related) => (
+                <article
+                  key={related.id}
+                  className="bg-surface-container rounded-2xl p-5 border border-outline-variant/20 hover:border-primary/40 transition-colors flex flex-col justify-between gap-4"
+                >
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2 text-[11px] font-semibold text-secondary uppercase tracking-wider">
+                      <span>{related.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{related.readTime}</span>
+                    </div>
+                    <h3 className="font-serif text-xl font-semibold text-on-surface leading-snug">
+                      {related.title}
+                    </h3>
+                    <p className="text-xs text-on-surface-variant leading-relaxed line-clamp-2">
+                      {related.summary}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openArticle(related)}
+                    className="self-start inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-secondary transition-colors"
+                  >
+                    <span>Read Article</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    );
+  }
+
+  // DIRECTORY VIEW (/blog)
+  return (
+    <div className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-20 flex flex-col gap-12">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="max-w-2xl flex flex-col gap-2.5">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-primary">
+            AtmaSaadhaan Journal · Guides for Global Seekers
+          </span>
+          <h1 className="font-serif text-4xl lg:text-5xl font-semibold text-on-surface leading-tight">
+            Yoga, Pranayama &amp; Healing Blog
+          </h1>
+          <p className="text-base text-on-surface-variant leading-relaxed">
+            In-depth, practical guides on Online Yoga Teacher Training from India, safe Kundalini &amp; Pranayama practice, and what to expect in live Spiritual Energy Healing across USA, UK, Europe, and Australia.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() =>
+              setStudioTab((prev) => (prev === 'write' ? 'closed' : 'write'))
+            }
+            className="px-4 py-2.5 rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <PenLine className="w-3.5 h-3.5" />
+            <span>Post Live Blog</span>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setStudioTab((prev) => (prev === 'connect' ? 'closed' : 'connect'))
+            }
+            className="px-4 py-2.5 rounded-full bg-surface-container-high border border-secondary/30 text-secondary text-xs font-semibold hover:bg-surface-variant transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            <span>Connect Bloggers</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleSyncFeeds}
+            disabled={submitting}
+            className="px-4 py-2.5 rounded-full bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-variant transition-colors inline-flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
+          >
+            <RefreshCw className="w-3.5 h-3.5 text-tertiary" />
+            <span>Sync Feeds</span>
+          </button>
+        </div>
+      </div>
+
+      {syncNotice && (
+        <div className="rounded-xl bg-surface-container-low border border-tertiary/30 px-4 py-3 text-xs text-tertiary flex items-center justify-between gap-2">
+          <span>{syncNotice}</span>
+          <button
+            type="button"
+            onClick={() => setSyncNotice('')}
+            aria-label="Dismiss notice"
+            className="text-on-surface-variant hover:text-on-surface"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Live Blog Publisher Panel */}
+      {studioTab === 'write' && (
+        <form
+          onSubmit={handlePublish}
+          className="bg-surface-container rounded-3xl p-6 lg:p-8 border border-primary/30 shadow-xl flex flex-col gap-5"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="font-serif text-2xl font-semibold text-primary">
+              Publish New Article Live
+            </h2>
+            <button
+              type="button"
+              onClick={() => setStudioTab('closed')}
+              aria-label="Close blog publisher"
+              className="p-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="md:col-span-2 flex flex-col gap-1.5">
+              <label htmlFor="blog-title" className="text-xs font-semibold text-on-surface">
+                Article Title *
+              </label>
+              <input
+                id="blog-title"
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g., Structuring Morning Pranayama for EST Time Zones"
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="blog-category" className="text-xs font-semibold text-on-surface">
+                Topic Category
+              </label>
+              <select
+                id="blog-category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
+              >
+                <option value="Online Yoga TTC">Online Yoga TTC</option>
+                <option value="Kundalini & Pranayama">Kundalini &amp; Pranayama</option>
+                <option value="Energy Healing">Energy Healing</option>
+                <option value="Swar Vigyan">Swar Vigyan</option>
+                <option value="Guest Bloggers">Guest Bloggers</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="blog-author" className="text-xs font-semibold text-on-surface">
+                Author Name *
+              </label>
+              <input
+                id="blog-author"
+                type="text"
+                value={author}
+                onChange={(e) => setAuthor(e.target.value)}
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="blog-takeaway" className="text-xs font-semibold text-on-surface">
+                Core Essence / Key Takeaway
+              </label>
+              <input
+                id="blog-takeaway"
+                type="text"
+                value={keyTakeaway}
+                onChange={(e) => setKeyTakeaway(e.target.value)}
+                placeholder="One-sentence spiritual insight..."
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="blog-summary" className="text-xs font-semibold text-on-surface">
+              Short Summary *
+            </label>
+            <input
+              id="blog-summary"
+              type="text"
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              placeholder="Brief preview shown on the /blog directory card..."
+              className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="blog-body" className="text-xs font-semibold text-on-surface">
+              Full Article Body (Use ## for H2 headings and ### for H3 subheadings)
+            </label>
+            <textarea
+              id="blog-body"
+              rows={6}
+              value={bodyText}
+              onChange={(e) => setBodyText(e.target.value)}
+              placeholder="## Section Heading&#10;Write clear guidance here...&#10;### Subheading&#10;Practical takeaway..."
+              className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          {composerError && <p className="text-xs text-error">{composerError}</p>}
+
+          <div className="flex gap-3">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="px-6 py-2.5 rounded-full bg-primary-container text-on-primary text-xs font-bold uppercase tracking-wider hover:bg-secondary-container transition-colors"
+            >
+              Publish Live Now
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Connect Guest Blogger & RSS Feed Panel */}
+      {studioTab === 'connect' && (
+        <form
+          onSubmit={handleConnect}
+          className="bg-surface-container rounded-3xl p-6 lg:p-8 border border-secondary/30 shadow-xl flex flex-col gap-5"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="font-serif text-2xl font-semibold text-secondary">
+              Connect a Spiritual Blogger or RSS Feed
+            </h2>
+            <button
+              type="button"
+              onClick={() => setStudioTab('closed')}
+              aria-label="Close connect blogger form"
+              className="p-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="blogger-name" className="text-xs font-semibold text-on-surface">
+                Blogger Name *
+              </label>
+              <input
+                id="blogger-name"
+                type="text"
+                value={bloggerName}
+                onChange={(e) => setBloggerName(e.target.value)}
+                placeholder="e.g., Meera Devi / Yoga Sadhaka"
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="blogger-role" className="text-xs font-semibold text-on-surface">
+                Tradition / Specialty
+              </label>
+              <input
+                id="blogger-role"
+                type="text"
+                value={bloggerRole}
+                onChange={(e) => setBloggerRole(e.target.value)}
+                placeholder="e.g., Breathwork & Meditation Writer"
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="blogger-feed" className="text-xs font-semibold text-on-surface">
+                Blogger / WordPress / Substack RSS Feed URL (Optional)
+              </label>
+              <input
+                id="blogger-feed"
+                type="url"
+                value={feedUrl}
+                onChange={(e) => setFeedUrl(e.target.value)}
+                placeholder="https://example.blogspot.com/feeds/posts/default"
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="blogger-site" className="text-xs font-semibold text-on-surface">
+                Blogger Website / Profile Link (Optional)
+              </label>
+              <input
+                id="blogger-site"
+                type="url"
+                value={websiteUrl}
+                onChange={(e) => setWebsiteUrl(e.target.value)}
+                placeholder="https://..."
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
+              />
+            </div>
+          </div>
+
+          {bloggerError && <p className="text-xs text-error">{bloggerError}</p>}
+
+          <div className="flex gap-3">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="px-6 py-2.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:bg-primary-container hover:text-on-primary transition-colors"
+            >
+              Connect &amp; Sync Blogger
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Connected Bloggers Strip & Category Filter */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-y border-outline-variant/15 py-4">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-secondary mr-1">
+            <Users className="w-3.5 h-3.5" /> Authors &amp; Faculty:
+          </span>
+          {bloggers.map((b) => (
+            <span
+              key={b.id}
+              className="px-3 py-1 rounded-lg bg-surface-container border border-outline-variant/20 text-on-surface inline-flex items-center gap-1.5"
+            >
+              <span>{b.name}</span>
+              {b.websiteUrl && (
+                <a
+                  href={b.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Visit ${b.name} profile`}
+                  className="text-primary hover:text-secondary"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+            </span>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-surface-container rounded-xl border border-outline-variant/20 self-start">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setActiveCategory(cat)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                activeCategory === cat
+                  ? 'bg-primary-container text-on-primary'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Articles Directory Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {visiblePosts.map((post) => (
+          <article
+            key={post.id}
+            className="bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 flex flex-col justify-between hover:border-primary/40 transition-colors shadow-md"
+          >
+            <div>
+              <MasterPracticeVisual
+                variant={getBlogCategoryVisualVariant(post.category)}
+                compact
+                className="h-44 w-full"
+              />
+
+              <div className="p-6 pb-4 flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2 text-xs text-on-surface-variant">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-secondary">
+                      {post.category}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{post.publishedAt}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-primary" />
+                      {post.readTime}
+                    </span>
+                  </div>
+                  {post.id.startsWith('blog-') && (
+                    <button
+                      type="button"
+                      aria-label={`Delete '${post.title}'`}
+                      onClick={() => onDeleteBlog(post.id)}
+                      className="p-1.5 rounded bg-surface-container-low text-on-surface-variant hover:text-error transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <h2 className="font-serif text-2xl font-semibold text-on-surface leading-snug">
+                  <button
+                    type="button"
+                    onClick={() => openArticle(post)}
+                    className="text-left hover:text-primary transition-colors"
+                  >
+                    {post.title}
+                  </button>
+                </h2>
+
+                <p className="text-sm text-on-surface-variant leading-relaxed">
+                  {post.summary}
+                </p>
+              </div>
+            </div>
+
+            <div className="px-6 py-4 border-t border-outline-variant/20 flex items-center justify-between gap-3">
+              <span className="text-xs text-on-surface-variant font-medium">
+                By {post.author}
+              </span>
+              <div className="flex items-center gap-2">
+                {post.sourceUrl && (
+                  <a
+                    href={post.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container-low text-xs font-semibold text-secondary hover:text-primary transition-colors"
+                  >
+                    <span>Source</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => openArticle(post)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-high hover:bg-primary-container hover:text-on-primary text-on-surface text-xs font-semibold transition-colors whitespace-nowrap"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>Read Article</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+};

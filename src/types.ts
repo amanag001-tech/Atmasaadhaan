@@ -1,0 +1,384 @@
+export type PagePath =
+  | 'home'
+  | 'about-us'
+  | 'introduction-institute'
+  | 'about-institute'
+  | 'about-founder'
+  | 'ttc-courses'
+  | 'yoga-ttc'
+  | 'pranayama'
+  | 'meditation'
+  | 'reiki'
+  | 'chakra-healing'
+  | 'sound-healing'
+  | 'kundalini-activation'
+  | 'yoga-nidra'
+  | 'kundalini-yoga'
+  | 'mindfulness'
+  | 'swar-vigyan'
+  | 'programs-and-sunday-seva'
+  | 'personal-sessions'
+  | 'personal-yoga'
+  | 'personal-pranayama'
+  | 'personal-meditation'
+  | 'personal-reiki'
+  | 'personal-chakra-healing'
+  | 'personal-sound-healing'
+  | 'personal-yoga-nidra'
+  | 'personal-kundalini-awakening'
+  | 'personal-astrology'
+  | 'blog'
+  | 'blogs'
+  | 'books'
+  | 'donation-seva'
+  | 'testimonials'
+  | 'contact-us'
+  | 'course-registration'
+  | 'program-registration'
+  | 'corporate-programs'
+  | 'session-booking'
+  | 'payment'
+  | 'privacy-policy'
+  | 'refund-policy'
+  | 'terms-and-conditions';
+
+export type OfferingDirectoryTab = 'ttc' | 'sessions' | 'programs';
+export type CurrencyMode = string;
+export type PaymentGateway = 'upi' | 'paypal' | 'wise' | 'card' | 'emi';
+
+export interface PaymentCheckoutContext {
+  gateway: PaymentGateway;
+  kind: 'course' | 'program' | 'session' | 'seva';
+  itemTitle: string;
+  subtitle?: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  preferredMode: string;
+  preferredSlot?: string;
+  amountInr: number;
+  amountUsd: number;
+  amountLocal?: number;
+  billingPeriod?: string;
+  currency: CurrencyMode;
+  discountApplied: boolean;
+  discountPercent?: number;
+  referenceCode: string;
+  visualVariant?: string;
+  isDonation?: boolean;
+}
+
+export interface CourseTier {
+  id: string;
+  label: string;
+  duration: string;
+  priceInr: number;
+  priceUsd: number;
+  billingPeriod?: string;
+  intro: string;
+}
+
+export interface CourseItem {
+  id: string;
+  path: PagePath;
+  title: string;
+  shortTitle: string;
+  kicker: string;
+  locationOrMode: string;
+  description: string;
+  highlights: string[];
+  tiers: CourseTier[];
+  exclusiveTag?: string;
+  accent: 'primary' | 'secondary' | 'tertiary';
+  fullOverview: string;
+  curriculumModules: {
+    moduleNumber: string;
+    title: string;
+    topics: string[];
+  }[];
+  prerequisites: string;
+  certification: string;
+  nextCohort: string;
+}
+
+export interface SessionItem {
+  id: string;
+  path: PagePath;
+  title: string;
+  shortTitle: string;
+  durationAndMode: string;
+  facilitator: string;
+  description: string;
+  fullOverview: string;
+  priceInr: number;
+  priceUsd: number;
+  priceDisplay: string;
+  usdDisplay: string;
+  accent: 'primary' | 'secondary' | 'tertiary';
+  outcomes: string[];
+  availableSlots: string[];
+  visualVariant: string;
+}
+
+export interface ProgramItem {
+  id: string;
+  title: string;
+  badgeText: string;
+  scheduleLabel: string;
+  nextDate: string;
+  description: string;
+  accessLabel: string;
+  priceInr: number;
+  priceUsd: number;
+  priceDisplay: string;
+  usdDisplay: string;
+  ctaLabel: string;
+  externalFormUrl: string;
+  accent: 'primary' | 'secondary' | 'tertiary';
+  isFree?: boolean;
+  isComingSoon?: boolean;
+  highlights: string[];
+}
+
+export interface BookFormatOption {
+  type: 'kindle-plus' | 'kindle-ebook' | 'paperback' | 'hardcover';
+  label: 'Kindle+' | 'Kindle eBook' | 'Paperback' | 'Hardcover';
+  priceUsd: number;
+  priceInr?: number;
+  usdDisplay: string;
+  note?: string;
+  available: boolean;
+}
+
+export interface BookItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  tag: string;
+  tagColor: 'primary' | 'secondary' | 'tertiary';
+  rating: string;
+  reviewsCount: string;
+  statusBadge?: 'Live on Amazon' | 'Going Live in Dec';
+  seriesNote?: string;
+  description: string;
+  priceInr: number;
+  priceUsd: number;
+  priceDisplay: string;
+  usdDisplay: string;
+  formatLabel: string;
+  formats?: BookFormatOption[];
+  coverImage: string;
+  amazonUrl: string;
+  pages: number;
+  language: string;
+  publishedMonth?: string;
+  excerpt: string[];
+  chapters: string[];
+}
+
+export interface BloggerPartner {
+  id: string;
+  name: string;
+  role: string;
+  feedUrl?: string;
+  websiteUrl?: string;
+  addedAt: string;
+}
+
+export interface BlogSubheading {
+  title: string;
+  paragraphs: string[];
+  bullets?: string[];
+}
+
+export interface BlogSection {
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+  subheadings?: BlogSubheading[];
+}
+
+export interface BlogPost {
+  id: string;
+  slug?: string;
+  title: string;
+  seoDescription?: string;
+  category: string;
+  readTime: string;
+  publishedAt: string;
+  author: string;
+  summary: string;
+  content: string[];
+  sections?: BlogSection[];
+  keyTakeaway: string;
+  sourceUrl?: string;
+}
+
+export interface TestimonialItem {
+  id: string;
+  name: string;
+  initials: string;
+  roleAndLocation: string;
+  country?: string;
+  programTag?: string;
+  quote: string;
+  accent: 'primary' | 'secondary' | 'tertiary';
+}
+
+export interface SadhakUploadedFile {
+  id: string;
+  slotKey: string;
+  slotLabel: string;
+  originalName: string;
+  storedName: string;
+  mimeType: string;
+  sizeBytes: number;
+  url: string;
+  uploadedAt: string;
+}
+
+export type SadhakQuestionType =
+  | 'short_text'
+  | 'paragraph'
+  | 'radio'
+  | 'checkbox'
+  | 'dropdown'
+  | 'date'
+  | 'time'
+  | 'scale'
+  | 'file_upload';
+
+export interface SadhakFormQuestion {
+  id: string;
+  title: string;
+  description?: string;
+  type: SadhakQuestionType;
+  required: boolean;
+  options?: string[];
+  hasOtherOption?: boolean;
+  scaleLow?: number;
+  scaleHigh?: number;
+  scaleLowLabel?: string;
+  scaleHighLabel?: string;
+  acceptTypes?: ('IMAGE' | 'PDF' | 'DOCUMENT')[];
+  maxFiles?: number;
+  maxFileSizeMb?: number;
+  placeholder?: string;
+  sectionTitle?: string;
+}
+
+export interface SadhakFormSchema {
+  formId: string;
+  title: string;
+  description: string;
+  source: 'default_sadhak_template' | 'google_forms_api';
+  syncedAt?: string;
+  syncedByEmail?: string;
+  questions: SadhakFormQuestion[];
+}
+
+export interface SeekerRegistration {
+  id: string;
+  kind: 'course' | 'program' | 'session' | 'seva';
+  itemTitle: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  preferredMode: string;
+  preferredSlot?: string;
+  countryCity?: string;
+  experienceLevel?: string;
+  intentionNotes?: string;
+  uploadedDocuments?: SadhakUploadedFile[];
+  gatewaySelected?: PaymentGateway;
+  discountApplied: boolean;
+  currency: CurrencyMode;
+  amountPaid: number;
+  amountInr?: number;
+  amountUsd?: number;
+  amountLocal?: number;
+  createdAt: string;
+  referenceCode: string;
+}
+
+export type NotificationCategory =
+  | 'enquiry'
+  | 'course'
+  | 'session'
+  | 'program'
+  | 'seva'
+  | 'payment';
+
+export type NotificationDeliveryStatus =
+  | 'sent_server_email'
+  | 'sent_gmail_oauth'
+  | 'pending_gmail_dispatch'
+  | 'failed';
+
+export interface NotificationSubmissionPayload {
+  category: NotificationCategory;
+  fullName: string;
+  email: string;
+  phone?: string;
+  subjectTopic?: string;
+  itemTitle?: string;
+  preferredMode?: string;
+  preferredSlot?: string;
+  countryCity?: string;
+  experienceLevel?: string;
+  notes?: string;
+  uploadedDocuments?: SadhakUploadedFile[];
+  currency?: CurrencyMode;
+  amountInr?: number;
+  amountUsd?: number;
+  amountLocal?: number;
+  amountPaid?: number;
+  discountApplied?: boolean;
+  gateway?: PaymentGateway;
+  referenceCode?: string;
+  transactionRef?: string;
+}
+
+export interface NotificationEvent extends NotificationSubmissionPayload {
+  id: string;
+  recipientEmail: string;
+  deliveryStatus: NotificationDeliveryStatus;
+  deliveryChannel: string;
+  deliveryMessage: string;
+  createdAt: string;
+  deliveredAt?: string;
+}
+
+export type EmailAttemptStatus = 'success' | 'failed' | 'queued';
+
+export interface EmailAttemptLog {
+  id: string;
+  eventId: string;
+  category: NotificationCategory;
+  recipientEmail: string;
+  senderName: string;
+  senderEmail: string;
+  subject: string;
+  provider: string;
+  fromAddress?: string;
+  status: EmailAttemptStatus;
+  statusCode?: number;
+  message: string;
+  serverResponse: string;
+  isTest?: boolean;
+  createdAt: string;
+}
+
+export type FaqCategory =
+  | '51-day-program'
+  | 'energy-exchange'
+  | 'session-logistics'
+  | 'international-overseas';
+
+export interface FaqItem {
+  id: string;
+  category: FaqCategory;
+  categoryLabel: string;
+  question: string;
+  answer: string;
+}

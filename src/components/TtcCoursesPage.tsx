@@ -1,0 +1,270 @@
+import React, { useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  MapPin,
+} from 'lucide-react';
+import { useExchangeRate } from '../context/ExchangeRateContext';
+import { PagePath } from '../types';
+import { formatInr, formatUsd } from '../utils/pricing';
+import {
+  getCourseVisualVariant,
+  MasterPracticeVisual,
+} from './MasterPracticeVisual';
+
+interface TtcCoursesPageProps {
+  onNavigate: (path: PagePath, preselectId?: string) => void;
+}
+
+export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
+  onNavigate,
+}) => {
+  const { rate, liveCourses } = useExchangeRate();
+  const [selectedTierByCourse, setSelectedTierByCourse] = useState<
+    Record<string, string>
+  >(() =>
+    Object.fromEntries(liveCourses.map((c) => [c.id, c.tiers[0].id]))
+  );
+
+  const handleOpenCourse = (courseId: string) => {
+    const target = liveCourses.find((c) => c.id === courseId);
+    if (target) {
+      onNavigate(target.path);
+    }
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-16 flex flex-col gap-10">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('home')}
+          className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Awakening Portal</span>
+        </button>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Quick Jump Dropbox to Open Any Single Course Page */}
+          <div className="relative">
+            <select
+              aria-label="Jump to any TTC Course"
+              value=""
+              onChange={(e) => {
+                if (e.target.value) handleOpenCourse(e.target.value);
+              }}
+              className="appearance-none pl-4 pr-9 py-2.5 rounded-full bg-surface-container border border-outline-variant/30 text-xs font-semibold text-on-surface focus:outline-none focus:border-primary cursor-pointer"
+            >
+              <option value="">All 11 TTC Courses (Select Course)</option>
+              {liveCourses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title} ({c.kicker})
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-primary pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('course-registration', liveCourses[0].id)}
+            className="px-5 py-2.5 rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1.5"
+          >
+            <span>Open Course Registration Form</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Header with Visual Banner */}
+      <section className="bg-surface-container rounded-3xl p-8 lg:p-10 border border-outline-variant/20 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="lg:col-span-8 flex flex-col gap-3">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-primary">
+            Online Yoga Teacher Training from India · USA · UK · Europe · Australia
+          </span>
+          <h1 className="font-serif text-4xl lg:text-5xl font-semibold text-on-surface leading-tight">
+            Online Yoga Teacher Training from India &amp; 11 Sacred Certifications
+          </h1>
+          <p className="text-base text-on-surface-variant leading-relaxed">
+            Study authentic Indian yoga lineage live on Zoom—including Yoga TTC, Live Online Pranayama Classes, Online Kundalini Awakening Course tracks, Meditation, and Spiritual Energy Healing. Use any course dropdown below to compare hours and levels. Tuition is clearly listed in USD ($) with live INR conversion (₹{rate}/$1 USD) and PayPal, Card, or Wise checkout.
+          </p>
+          <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-on-surface-variant">
+            <span className="inline-flex items-center gap-1.5 text-secondary font-semibold">
+              <Award className="w-4 h-4" />
+              <span>AtmaSaadhaan Certified Teacher Credentials</span>
+            </span>
+            <span>·</span>
+            <span>Live Online (EST · GMT · CET · AEST) &amp; Kolkata</span>
+            <span>·</span>
+            <span>100hr – 500hr &amp; Level 1 – Grand Master</span>
+          </div>
+        </div>
+        <div className="lg:col-span-4 rounded-2xl overflow-hidden border border-primary/25 shadow-lg">
+          <MasterPracticeVisual
+            variant="yoga-ttc"
+            className="h-56 w-full"
+            caption="11 Certified Disciplines · Chandra P Kediya"
+          />
+        </div>
+      </section>
+
+      {/* 11 TTC Courses Grid with Interactive Drop Box Selector for Every Course */}
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {liveCourses.map((course) => {
+          const activeTierId =
+            selectedTierByCourse[course.id] || course.tiers[0].id;
+          const activeTier =
+            course.tiers.find((t) => t.id === activeTierId) || course.tiers[0];
+
+          const accentText =
+            course.accent === 'primary'
+              ? 'text-primary'
+              : course.accent === 'secondary'
+              ? 'text-secondary'
+              : 'text-tertiary';
+
+          const selectId = `ttc-tier-select-${course.id}`;
+
+          return (
+            <article
+              key={course.id}
+              className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-md transition-colors hover:border-primary/40"
+            >
+              <button
+                type="button"
+                onClick={() => onNavigate(course.path)}
+                aria-label={`View ${course.title} details and syllabus`}
+                className="relative w-full block text-left group"
+              >
+                <MasterPracticeVisual
+                  variant={getCourseVisualVariant(course.id)}
+                  compact
+                  className="h-44 w-full"
+                />
+                <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-1 rounded bg-surface-container-lowest/90 text-[10px] font-bold uppercase tracking-wider text-primary">
+                    {course.shortTitle}
+                  </span>
+                  <span className="px-2.5 py-1 rounded bg-surface-container-lowest/90 text-[10px] font-semibold text-secondary">
+                    {course.kicker}
+                  </span>
+                </div>
+              </button>
+
+              <div className="p-6 flex flex-col flex-1 justify-between gap-5">
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                    <span className={`font-bold uppercase tracking-wide ${accentText}`}>
+                      {course.kicker}
+                    </span>
+                    <span className="flex items-center gap-1 text-on-surface-variant font-medium whitespace-nowrap shrink-0">
+                      <MapPin className="w-3.5 h-3.5 text-secondary" />
+                      <span>{course.locationOrMode}</span>
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(course.path)}
+                    className="text-left group"
+                  >
+                    <h2 className="font-serif text-2xl font-semibold text-on-surface group-hover:text-primary transition-colors">
+                      {course.title}
+                    </h2>
+                  </button>
+
+                  <p className="text-sm text-on-surface-variant leading-relaxed">
+                    {course.description}
+                  </p>
+
+                  {/* Interactive Certification Drop Box */}
+                  <div className="pt-1 flex flex-col gap-1.5">
+                    <label
+                      htmlFor={selectId}
+                      className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant"
+                    >
+                      Select Level / Hours ({activeTier.duration})
+                    </label>
+                    <div className="relative">
+                      <select
+                        id={selectId}
+                        aria-label={`Select level or hours for ${course.title}`}
+                        value={activeTier.id}
+                        onChange={(e) =>
+                          setSelectedTierByCourse((prev) => ({
+                            ...prev,
+                            [course.id]: e.target.value,
+                          }))
+                        }
+                        className="w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/30 text-xs font-semibold text-on-surface focus:outline-none focus:border-primary cursor-pointer"
+                      >
+                        {course.tiers.map((tier) => (
+                          <option key={tier.id} value={tier.id}>
+                            {tier.label} — {formatUsd(tier.priceUsd, tier.billingPeriod)} ({formatInr(tier.priceInr, tier.billingPeriod)})
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-primary pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                    </div>
+                  </div>
+
+                  <div className="pt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-on-surface-variant">
+                    {course.highlights.map((h) => (
+                      <span key={h} className="inline-flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3 text-tertiary" />
+                        <span>{h}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-surface-variant/30 flex items-end justify-between gap-3">
+                  <div>
+                    <span className="text-[11px] text-on-surface-variant block">
+                      {activeTier.label}
+                    </span>
+                    <span className="font-serif text-xl font-semibold text-primary tabular-nums block leading-tight mt-0.5">
+                      {formatUsd(activeTier.priceUsd, activeTier.billingPeriod)}
+                    </span>
+                    <span className="text-xs text-secondary font-semibold tabular-nums block">
+                      {formatInr(activeTier.priceInr, activeTier.billingPeriod)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(course.path)}
+                      className="px-3 py-2 rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface-variant hover:text-primary transition-colors inline-flex items-center gap-1"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span>Details</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNavigate(
+                          'course-registration',
+                          `${course.id}:${activeTier.id}`
+                        )
+                      }
+                      className="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1 whitespace-nowrap"
+                    >
+                      <span>Enroll</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    </div>
+  );
+};

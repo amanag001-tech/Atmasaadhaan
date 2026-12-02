@@ -1,0 +1,792 @@
+import { useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
+import { AboutPage } from './components/AboutPage';
+import { AiHelpChatbox } from './components/AiHelpChatbox';
+import { BlessingBanner } from './components/BlessingBanner';
+import { BlogsPage } from './components/BlogsPage';
+import { BooksPage } from './components/BooksPage';
+import { ContactPage } from './components/ContactPage';
+import { CourseDetailPage } from './components/CourseDetailPage';
+import { DonationSevaPage } from './components/DonationSevaPage';
+import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { HomePage } from './components/HomePage';
+import { LegalPolicyPage } from './components/LegalPolicyPage';
+import { PersonalSessionDetailPage } from './components/PersonalSessionDetailPage';
+import { PersonalSessionsPage } from './components/PersonalSessionsPage';
+import { PaymentPage } from './components/PaymentPage';
+import { ProgramsSevaPage } from './components/ProgramsSevaPage';
+import { CorporateRegistrationPage } from './components/CorporateRegistrationPage';
+import { RegistrationPage } from './components/RegistrationPage';
+import { CorporateProgramConfig } from './utils/corporateProgram';
+import { DrawerTab, SeekerDrawer } from './components/SeekerDrawer';
+import { TestimonialsPage } from './components/TestimonialsPage';
+import { TtcCoursesPage } from './components/TtcCoursesPage';
+import {
+  BLOG_POSTS,
+  BOOKS,
+  DEFAULT_PROGRAMS_AND_SEVA,
+  OFFICIAL_LINKS,
+} from './data/atmasaadhaanData';
+import { ExchangeRateProvider, useExchangeRate } from './context/ExchangeRateContext';
+import { getGmailAuthState } from './utils/gmailAuth';
+import { submitNotificationEvent } from './utils/notificationClient';
+import {
+  applyExchangeRateToBooks,
+  applyExchangeRateToPrograms,
+  convertUsdToInr,
+  normalizeGatewaySelection,
+} from './utils/pricing';
+import {
+  convertUsdToCurrency,
+  normalizeCurrencyCode,
+} from './utils/currencies';
+import { applyRouteSeoToDocument } from './utils/seo';
+import {
+  BloggerPartner,
+  BlogPost,
+  BookItem,
+  PagePath,
+  PaymentCheckoutContext,
+  PaymentGateway,
+  ProgramItem,
+  SeekerRegistration,
+} from './types';
+
+const REGISTRATIONS_KEY = 'atmasaadhaan_seeker_registrations_v1';
+const PROGRAMS_KEY = 'atmasaadhaan_programs_v3';
+
+const VALID_PATHS: PagePath[] = [
+  'home',
+  'about-us',
+  'introduction-institute',
+  'about-institute',
+  'about-founder',
+  'ttc-courses',
+  'yoga-ttc',
+  'pranayama',
+  'meditation',
+  'reiki',
+  'chakra-healing',
+  'sound-healing',
+  'kundalini-activation',
+  'yoga-nidra',
+  'kundalini-yoga',
+  'mindfulness',
+  'swar-vigyan',
+  'programs-and-sunday-seva',
+  'personal-sessions',
+  'personal-yoga',
+  'personal-pranayama',
+  'personal-meditation',
+  'personal-reiki',
+  'personal-chakra-healing',
+  'personal-sound-healing',
+  'personal-yoga-nidra',
+  'personal-kundalini-awakening',
+  'personal-astrology',
+  'blog',
+  'blogs',
+  'books',
+  'donation-seva',
+  'testimonials',
+  'contact-us',
+  'course-registration',
+  'program-registration',
+  'corporate-programs',
+  'session-booking',
+  'payment',
+  'privacy-policy',
+  'refund-policy',
+  'terms-and-conditions',
+];
+
+function parseRouteLocation(): { path: PagePath; preselect?: string } {
+  const hashRaw = window.location.hash.replace(/^#\/?/, '');
+  const useHash = Boolean(hashRaw);
+  const raw = useHash
+    ? hashRaw
+    : `${window.location.pathname.replace(/^\/+|\/+$/g, '')}${window.location.search}`;
+  const [pathOnly, queryString] = raw.split('?');
+  const searchParams = queryString ? new URLSearchParams(queryString) : null;
+  const queryItem = searchParams?.get('item') || undefined;
+
+  if (pathOnly.startsWith('course-registration/')) {
+    const rest = pathOnly.slice('course-registration/'.length);
+    const [courseSlug, tierSlug] = rest.split('/');
+    const preselect = courseSlug
+      ? tierSlug
+        ? `${courseSlug}:${tierSlug}`
+        : courseSlug
+      : queryItem;
+    return {
+      path: 'course-registration',
+      preselect,
+    };
+  }
+  if (pathOnly === 'blog' || pathOnly === 'blogs') {
+    return {
+      path: 'blog',
+      preselect: queryItem,
+    };
+  }
+  if (pathOnly.startsWith('blog/') || pathOnly.startsWith('blogs/')) {
+    const slug = pathOnly
+      .replace(/^blogs?\//, '')
+      .replace(/\/+$/, '');
+    return {
+      path: 'blog',
+      preselect: slug ? decodeURIComponent(slug) : queryItem,
+    };
+  }
+  const normalized = (pathOnly || 'home') as PagePath;
+  return {
+    path: VALID_PATHS.includes(normalized) ? normalized : 'home',
+    preselect: queryItem,
+  };
+}
+
+function AppContent() {
+  const { rate, rates, liveCourses, liveSessions } = useExchangeRate();
+  const initialRoute = parseRouteLocation();
+  const [currentPath, setCurrentPath] = useState<PagePath>(initialRoute.path);
+  const [preselectId, setPreselectId] = useState<string | undefined>(
+    initialRoute.preselect
+  );
+  const [paymentCheckout, setPaymentCheckout] =
+    useState<PaymentCheckoutContext | null>(null);
+  const [blessingClaimed, setBlessingClaimed] = useState(false);
+  const [sanctuaryOpen, setSanctuaryOpen] = useState(false);
+  const [sanctuaryInitialTab, setSanctuaryInitialTab] = useState<DrawerTab>('records');
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+  const [notificationRefreshTick, setNotificationRefreshTick] = useState(0);
+  const [corporateDraftConfig, setCorporateDraftConfig] =
+    useState<CorporateProgramConfig | null>(null);
+
+  const openSanctuary = (tab: DrawerTab = 'records') => {
+    setSanctuaryInitialTab(tab);
+    setSanctuaryOpen(true);
+  };
+
+  useEffect(() => {
+    const onQuotaExceeded = () => setMapsQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    return () =>
+      window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+  }, []);
+
+  const [registrations, setRegistrations] = useState<SeekerRegistration[]>(() => {
+    try {
+      const saved = localStorage.getItem(REGISTRATIONS_KEY);
+      return saved ? (JSON.parse(saved) as SeekerRegistration[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [programs, setPrograms] = useState<ProgramItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(PROGRAMS_KEY);
+      if (!saved) return DEFAULT_PROGRAMS_AND_SEVA;
+      const parsed = JSON.parse(saved) as ProgramItem[];
+      const seedById = new Map(DEFAULT_PROGRAMS_AND_SEVA.map((p) => [p.id, p]));
+      return parsed.map((p) => {
+        const canonical = seedById.get(p.id);
+        if (canonical && p.id === '51-day-sadhana-program' && p.priceUsd !== canonical.priceUsd) {
+          return canonical;
+        }
+        return p;
+      });
+    } catch {
+      return DEFAULT_PROGRAMS_AND_SEVA;
+    }
+  });
+
+  const [blogs, setBlogs] = useState<BlogPost[]>(BLOG_POSTS);
+  const [bloggers, setBloggers] = useState<BloggerPartner[]>([
+    {
+      id: 'founder-blogger',
+      name: 'Chandra Prakash Kediya',
+      role: 'Founder & Lead Author · AtmaSaadhaan',
+      websiteUrl: OFFICIAL_LINKS.amazonBooks,
+      addedAt: 'November 2026',
+    },
+  ]);
+
+  const [books, setBooks] = useState<BookItem[]>(BOOKS);
+  const [bookFeedUrl, setBookFeedUrl] = useState<string>('');
+  const [lastBookSyncAt, setLastBookSyncAt] = useState<string>(
+    new Date().toISOString()
+  );
+
+  // Hydrate live Blogs, Books (auto-checked monthly on server), and Programs from Express API
+  useEffect(() => {
+    let active = true;
+
+    fetch('/api/blogs')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.blogs) && data.blogs.length > 0) {
+          setBlogs(data.blogs);
+        }
+        if (Array.isArray(data.bloggers)) {
+          setBloggers(data.bloggers);
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/books')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.books) && data.books.length > 0) {
+          setBooks(data.books);
+        }
+        if (typeof data.bookFeedUrl === 'string') {
+          setBookFeedUrl(data.bookFeedUrl);
+        }
+        if (typeof data.lastBookSyncAt === 'string') {
+          setLastBookSyncAt(data.lastBookSyncAt);
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/programs')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.programs) && data.programs.length > 0) {
+          setPrograms(data.programs);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(REGISTRATIONS_KEY, JSON.stringify(registrations));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [registrations]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PROGRAMS_KEY, JSON.stringify(programs));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [programs]);
+
+  const activeBlogPost = useMemo(() => {
+    if ((currentPath !== 'blog' && currentPath !== 'blogs') || !preselectId) {
+      return null;
+    }
+    return (
+      blogs.find((b) => b.slug === preselectId || b.id === preselectId) || null
+    );
+  }, [blogs, currentPath, preselectId]);
+
+  useEffect(() => {
+    applyRouteSeoToDocument(currentPath, activeBlogPost);
+  }, [currentPath, activeBlogPost]);
+
+  useEffect(() => {
+    const syncRoute = () => {
+      const parsed = parseRouteLocation();
+      setCurrentPath(parsed.path);
+      setPreselectId(parsed.preselect);
+    };
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
+    };
+  }, []);
+
+  const navigate = (path: PagePath, targetPreselectId?: string) => {
+    const normalizedPath: PagePath = path === 'blogs' ? 'blog' : path;
+    setPreselectId(targetPreselectId);
+    setCurrentPath(normalizedPath);
+    let targetUrl = normalizedPath === 'home' ? '/' : `/${normalizedPath}`;
+    if (normalizedPath === 'course-registration' && targetPreselectId) {
+      const [courseSlug, tierSlug] = targetPreselectId.split(':');
+      targetUrl = tierSlug
+        ? `/course-registration/${courseSlug}/${tierSlug}`
+        : `/course-registration/${courseSlug}`;
+    } else if (normalizedPath === 'blog' && targetPreselectId) {
+      targetUrl = `/blog/${encodeURIComponent(targetPreselectId)}`;
+    } else if (targetPreselectId) {
+      targetUrl = `/${normalizedPath}?item=${encodeURIComponent(targetPreselectId)}`;
+    }
+    window.history.pushState({}, '', targetUrl);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleProceedToPayment = (checkout: PaymentCheckoutContext) => {
+    const normalizedCurrency = normalizeCurrencyCode(checkout.currency || 'INR');
+    const normalizedGateway = normalizeGatewaySelection(checkout.gateway, {
+      currency: normalizedCurrency,
+      kind: checkout.kind,
+      isDonation: checkout.isDonation,
+      amountUsd: checkout.amountUsd,
+      amountInr: checkout.amountInr,
+      rate,
+      rates,
+    });
+    setPaymentCheckout({
+      ...checkout,
+      currency: normalizedCurrency,
+      gateway: normalizedGateway,
+    });
+    navigate('payment');
+  };
+
+  const handleChangePaymentGateway = (gateway: PaymentGateway) => {
+    setPaymentCheckout((prev) => {
+      if (!prev) return prev;
+      const nextGateway = normalizeGatewaySelection(gateway, {
+        currency: prev.currency,
+        kind: prev.kind,
+        isDonation: prev.isDonation,
+        amountUsd: prev.amountUsd,
+        amountInr: prev.amountInr,
+        rate,
+        rates,
+      });
+      return { ...prev, gateway: nextGateway };
+    });
+  };
+
+  const handleChangePaymentCurrency = (nextCurrency: string) => {
+    setPaymentCheckout((prev) => {
+      if (!prev) return prev;
+      const code = normalizeCurrencyCode(nextCurrency);
+      const nextInr =
+        prev.amountInr > 0 ? prev.amountInr : convertUsdToInr(prev.amountUsd, rate);
+      const nextLocal =
+        code === 'INR'
+          ? nextInr
+          : code === 'USD'
+          ? prev.amountUsd
+          : convertUsdToCurrency(prev.amountUsd, code, rates, rate);
+      const nextGateway = normalizeGatewaySelection(prev.gateway, {
+        currency: code,
+        kind: prev.kind,
+        isDonation: prev.isDonation,
+        amountUsd: prev.amountUsd,
+        amountInr: nextInr,
+        rate,
+        rates,
+      });
+      return {
+        ...prev,
+        currency: code,
+        amountInr: nextInr,
+        amountLocal: nextLocal,
+        gateway: nextGateway,
+      };
+    });
+  };
+
+  const handleSaveRegistration = (record: SeekerRegistration) => {
+    setRegistrations((prev) => [record, ...prev]);
+
+    submitNotificationEvent(
+      {
+        category: record.kind,
+        fullName: record.fullName,
+        email: record.email,
+        phone: record.phone,
+        itemTitle: record.itemTitle,
+        preferredMode: record.preferredMode,
+        preferredSlot: record.preferredSlot,
+        countryCity: record.countryCity,
+        experienceLevel: record.experienceLevel,
+        notes: record.intentionNotes,
+        uploadedDocuments: record.uploadedDocuments,
+        currency: record.currency,
+        amountInr: record.amountInr,
+        amountUsd: record.amountUsd,
+        amountPaid: record.amountPaid,
+        discountApplied: record.discountApplied,
+        gateway: record.gatewaySelected,
+        referenceCode: record.referenceCode,
+      },
+      getGmailAuthState().accessToken
+    )
+      .then(() => setNotificationRefreshTick((n) => n + 1))
+      .catch(() => {});
+  };
+
+  const handleClaimBlessing = () => {
+    setBlessingClaimed(true);
+    if (
+      currentPath === 'personal-sessions' ||
+      currentPath.startsWith('personal-')
+    ) {
+      navigate('session-booking');
+    } else if (currentPath === 'programs-and-sunday-seva') {
+      navigate('program-registration');
+    } else {
+      navigate('course-registration');
+    }
+  };
+
+  const handleUpdatePrograms = (next: ProgramItem[]) => {
+    setPrograms(next);
+    fetch('/api/programs', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ programs: next }),
+    }).catch(() => {});
+  };
+
+  const handleResetPrograms = () => {
+    handleUpdatePrograms(DEFAULT_PROGRAMS_AND_SEVA);
+  };
+
+  const handlePublishBlog = async (payload: {
+    title: string;
+    category: string;
+    author: string;
+    summary: string;
+    keyTakeaway: string;
+    content: string[];
+  }) => {
+    const resp = await fetch('/api/blogs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data.blogs)) setBlogs(data.blogs);
+    }
+  };
+
+  const handleDeleteBlog = async (id: string) => {
+    const resp = await fetch(`/api/blogs/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data.blogs)) setBlogs(data.blogs);
+    }
+  };
+
+  const handleConnectBlogger = async (payload: {
+    name: string;
+    role: string;
+    feedUrl?: string;
+    websiteUrl?: string;
+  }) => {
+    const resp = await fetch('/api/bloggers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data.bloggers)) setBloggers(data.bloggers);
+      if (Array.isArray(data.blogs)) setBlogs(data.blogs);
+    }
+  };
+
+  const handleSyncBloggerFeeds = async (): Promise<number> => {
+    const resp = await fetch('/api/blogs/sync-feeds', { method: 'POST' });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data.blogs)) setBlogs(data.blogs);
+      return Number(data.importedCount) || 0;
+    }
+    return 0;
+  };
+
+  const handleSyncAmazonBooks = async (
+    feedUrl?: string
+  ): Promise<{ message: string }> => {
+    const resp = await fetch('/api/books/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ feedUrl }),
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data.books)) setBooks(data.books);
+      if (typeof data.bookFeedUrl === 'string') setBookFeedUrl(data.bookFeedUrl);
+      if (typeof data.lastBookSyncAt === 'string') {
+        setLastBookSyncAt(data.lastBookSyncAt);
+      }
+      return { message: String(data.message || 'Amazon catalog checked.') };
+    }
+    return { message: 'Unable to contact sync endpoint right now.' };
+  };
+
+  const handleAddMonthlyBook = async (payload: {
+    title: string;
+    subtitle: string;
+    description: string;
+    priceInr: number;
+    priceUsd: number;
+    amazonUrl: string;
+    coverImage: string;
+    pages: number;
+    publishedMonth: string;
+  }) => {
+    const resp = await fetch('/api/books', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data.books)) setBooks(data.books);
+    }
+  };
+
+  const handleDeleteBook = async (id: string) => {
+    const resp = await fetch(`/api/books/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data.books)) setBooks(data.books);
+    }
+  };
+
+  const matchedCourse = liveCourses.find((c) => c.path === currentPath);
+  const matchedSession = liveSessions.find((s) => s.path === currentPath);
+  const livePrograms = useMemo(
+    () => applyExchangeRateToPrograms(programs, rate),
+    [programs, rate]
+  );
+  const liveBooks = useMemo(
+    () => applyExchangeRateToBooks(books, rate),
+    [books, rate]
+  );
+
+  const renderMainContent = () => {
+    if (matchedCourse) {
+      return (
+        <CourseDetailPage
+          course={matchedCourse}
+          onNavigate={navigate}
+        />
+      );
+    }
+
+    if (matchedSession) {
+      return (
+        <PersonalSessionDetailPage
+          session={matchedSession}
+          onNavigate={navigate}
+        />
+      );
+    }
+
+    switch (currentPath) {
+      case 'about-us':
+        return <AboutPage initialSection="overview" onNavigate={navigate} />;
+      case 'introduction-institute':
+        return <AboutPage initialSection="introduction" onNavigate={navigate} />;
+      case 'about-institute':
+        return <AboutPage initialSection="institute" onNavigate={navigate} />;
+      case 'about-founder':
+        return <AboutPage initialSection="founder" onNavigate={navigate} />;
+      case 'ttc-courses':
+        return <TtcCoursesPage onNavigate={navigate} />;
+      case 'programs-and-sunday-seva':
+        return (
+          <ProgramsSevaPage
+            programs={livePrograms}
+            onUpdatePrograms={handleUpdatePrograms}
+            onResetPrograms={handleResetPrograms}
+            onNavigate={navigate}
+            onOpenCorporateProgram={(cfg) => {
+              setCorporateDraftConfig(cfg);
+              navigate('corporate-programs');
+            }}
+          />
+        );
+      case 'corporate-programs':
+        return (
+          <CorporateRegistrationPage
+            initialConfig={corporateDraftConfig}
+            onNavigate={navigate}
+            onSaveRegistration={handleSaveRegistration}
+            onProceedToPayment={handleProceedToPayment}
+          />
+        );
+      case 'personal-sessions':
+        return (
+          <PersonalSessionsPage
+            selectedSessionId={preselectId}
+            onNavigate={navigate}
+          />
+        );
+      case 'blog':
+      case 'blogs':
+        return (
+          <BlogsPage
+            blogs={blogs}
+            bloggers={bloggers}
+            selectedSlug={preselectId}
+            onSelectArticle={(slug) => navigate('blog', slug)}
+            onNavigate={navigate}
+            onPublishBlog={handlePublishBlog}
+            onDeleteBlog={handleDeleteBlog}
+            onConnectBlogger={handleConnectBlogger}
+            onSyncBloggerFeeds={handleSyncBloggerFeeds}
+          />
+        );
+      case 'books':
+        return (
+          <BooksPage
+            books={liveBooks}
+            bookFeedUrl={bookFeedUrl}
+            lastBookSyncAt={lastBookSyncAt}
+            onSyncAmazonBooks={handleSyncAmazonBooks}
+            onAddMonthlyBook={handleAddMonthlyBook}
+            onDeleteBook={handleDeleteBook}
+          />
+        );
+      case 'donation-seva':
+        return <DonationSevaPage onSaveRegistration={handleSaveRegistration} />;
+      case 'testimonials':
+        return (
+          <TestimonialsPage
+            onNavigate={navigate}
+            onTestimonialSubmitted={() => setNotificationRefreshTick((n) => n + 1)}
+          />
+        );
+      case 'contact-us':
+        return (
+          <ContactPage
+            onEnquiryLogged={() => setNotificationRefreshTick((n) => n + 1)}
+          />
+        );
+      case 'course-registration':
+      case 'program-registration':
+      case 'session-booking':
+        return (
+          <RegistrationPage
+            mode={currentPath}
+            programs={livePrograms}
+            preselectId={preselectId}
+            autoApplyBlessing={blessingClaimed}
+            onNavigate={navigate}
+            onSaveRegistration={handleSaveRegistration}
+            onProceedToPayment={handleProceedToPayment}
+          />
+        );
+      case 'payment':
+        return (
+          <PaymentPage
+            checkout={paymentCheckout}
+            onChangeGateway={handleChangePaymentGateway}
+            onChangeCurrency={handleChangePaymentCurrency}
+            onNavigate={navigate}
+            onPaymentConfirmedLogged={() =>
+              setNotificationRefreshTick((n) => n + 1)
+            }
+          />
+        );
+      case 'privacy-policy':
+      case 'refund-policy':
+      case 'terms-and-conditions':
+        return <LegalPolicyPage policy={currentPath} onNavigate={navigate} />;
+      case 'home':
+      default:
+        return (
+          <HomePage
+            onNavigate={navigate}
+            programs={livePrograms}
+            books={liveBooks}
+            blogs={blogs}
+            onEnquiryLogged={() => setNotificationRefreshTick((n) => n + 1)}
+          />
+        );
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+      {mapsQuotaExceeded && (
+        <div
+          role="status"
+          className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm flex items-center justify-center gap-3"
+        >
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+          <button
+            type="button"
+            onClick={() => setMapsQuotaExceeded(false)}
+            aria-label="Dismiss Google Maps notice"
+            className="text-amber-900 hover:text-amber-950"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      <Header
+        currentPath={currentPath}
+        onNavigate={navigate}
+        onOpenSanctuary={() => openSanctuary('records')}
+        registrationsCount={registrations.length}
+      />
+
+      <main className="flex-1 w-full pt-20 bg-surface">
+        {renderMainContent()}
+      </main>
+
+      <Footer onNavigate={navigate} />
+
+      <BlessingBanner
+        currentPath={currentPath}
+        onClaimBlessing={handleClaimBlessing}
+      />
+
+      <AiHelpChatbox currentPath={currentPath} onNavigate={navigate} />
+
+      <FloatingWhatsAppButton />
+
+      <SeekerDrawer
+        open={sanctuaryOpen}
+        onClose={() => setSanctuaryOpen(false)}
+        registrations={registrations}
+        blessingActive={blessingClaimed}
+        onClearRegistrations={() => setRegistrations([])}
+        onNavigate={navigate}
+        refreshTick={notificationRefreshTick}
+        initialTab={sanctuaryInitialTab}
+      />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ExchangeRateProvider>
+      <AppContent />
+    </ExchangeRateProvider>
+  );
+}
