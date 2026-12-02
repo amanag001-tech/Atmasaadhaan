@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { X } from 'lucide-react';
 import { AboutPage } from './components/AboutPage';
 import { AiHelpChatbox } from './components/AiHelpChatbox';
@@ -787,6 +788,7 @@ export default function App() {
   return (
     <ExchangeRateProvider>
       <AppContent />
+      <SpeedInsights />
     </ExchangeRateProvider>
   );
 }
