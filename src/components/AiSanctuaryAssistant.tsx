@@ -106,9 +106,17 @@ export const AiSanctuaryAssistant: React.FC<AiSanctuaryAssistantProps> = ({
         data = {};
       }
       if (!resp.ok) {
+        const plainFallback =
+          rawText && !rawText.trim().startsWith('<') && rawText.trim().length <= 220
+            ? rawText.trim()
+            : '';
         throw new Error(
           typeof data?.error === 'string' && data.error.trim()
             ? data.error.trim()
+            : plainFallback
+            ? plainFallback
+            : resp.status === 504
+            ? 'The AI recommender timed out on the server. Please tap Retry.'
             : `Unable to generate pathway recommendation (HTTP ${resp.status}).`
         );
       }
@@ -170,9 +178,17 @@ export const AiSanctuaryAssistant: React.FC<AiSanctuaryAssistantProps> = ({
         data = {};
       }
       if (!resp.ok) {
+        const plainFallback =
+          rawText && !rawText.trim().startsWith('<') && rawText.trim().length <= 220
+            ? rawText.trim()
+            : '';
         throw new Error(
           typeof data?.error === 'string' && data.error.trim()
             ? data.error.trim()
+            : plainFallback
+            ? plainFallback
+            : resp.status === 504
+            ? 'Guided meditation audio timed out on the server. Please tap Try Again.'
             : `Unable to synthesize guided meditation audio (HTTP ${resp.status}).`
         );
       }

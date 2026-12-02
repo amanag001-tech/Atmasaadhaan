@@ -6,8 +6,8 @@ import {
   HOME_FAQS,
   OFFICIAL_LINKS,
   PERSONAL_SESSIONS,
-} from '../data/atmasaadhaanData';
-import { BlogPost, PagePath } from '../types';
+} from '../data/atmasaadhaanData.js';
+import { BlogPost, PagePath } from '../types.js';
 
 export const DEFAULT_PUBLIC_SITE_URL = 'https://atmasaadhaan.com';
 

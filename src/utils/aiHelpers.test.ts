@@ -233,3 +233,33 @@ test('runWithGeminiModelFallback advances immediately to next model when primary
   assert.deepEqual(calls, [PRIMARY_GEMINI_TEXT_MODEL, SECONDARY_GEMINI_TEXT_MODEL]);
 });
 
+test('parseGeminiJsonResponse extracts JSON from preamble/epilogue and rejects invalid text with SyntaxError', () => {
+  const parsed = parseGeminiJsonResponse<{ coursePath: string }>(
+    'Here is your guidance:\n```json\n{"coursePath":"yoga-ttc"}\n```\nNamaste!'
+  );
+  assert.equal(parsed.coursePath, 'yoga-ttc');
+
+  assert.throws(
+    () => parseGeminiJsonResponse('Not valid JSON at all'),
+    SyntaxError
+  );
+});
+
+test('runWithGeminiModelFallback falls back cleanly when primary returns malformed JSON or empty text', async () => {
+  const calls: string[] = [];
+  const result = await runWithGeminiModelFallback(
+    [PRIMARY_GEMINI_TEXT_MODEL, SECONDARY_GEMINI_TEXT_MODEL],
+    async (model) => {
+      calls.push(model);
+      if (model === PRIMARY_GEMINI_TEXT_MODEL) {
+        return parseGeminiJsonResponse<{ ok: boolean }>('corrupted output');
+      }
+      return { ok: true };
+    },
+    { attemptsPerModel: 2, baseDelayMs: 0 }
+  );
+
+  assert.deepEqual(result, { ok: true });
+  assert.deepEqual(calls, [PRIMARY_GEMINI_TEXT_MODEL, SECONDARY_GEMINI_TEXT_MODEL]);
+});
+

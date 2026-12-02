@@ -3,7 +3,7 @@ import {
   NotificationCategory,
   NotificationEvent,
   NotificationSubmissionPayload,
-} from '../types';
+} from '../types.js';
 
 export const OWNER_NOTIFICATION_EMAIL = 'atmasaadhaan@gmail.com';
 export const DEFAULT_RESEND_FROM = 'AtmaSaadhaan Alerts <onboarding@resend.dev>';

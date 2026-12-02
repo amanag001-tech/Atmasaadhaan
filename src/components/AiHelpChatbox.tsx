@@ -121,9 +121,15 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
       }
 
       if (!resp.ok) {
+        const plainFallback =
+          rawText && !rawText.trim().startsWith('<') && rawText.trim().length <= 220
+            ? rawText.trim()
+            : '';
         const errMsg =
           typeof data?.error === 'string' && data.error.trim()
             ? data.error.trim()
+            : plainFallback
+            ? plainFallback
             : resp.status === 504
             ? 'AI response timed out on the server. Please tap Retry.'
             : `Unable to reach AtmaSaadhaan AI right now (HTTP ${resp.status}).`;

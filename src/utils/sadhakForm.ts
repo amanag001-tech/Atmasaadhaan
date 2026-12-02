@@ -2,7 +2,7 @@ import {
   SadhakFormQuestion,
   SadhakFormSchema,
   SadhakUploadedFile,
-} from '../types';
+} from '../types.js';
 
 export const SADHAK_GOOGLE_FORM_ID =
   '1EfubmHFIKIQhpUkz2y-aUVnpfFy437sk1H299MvVquE';

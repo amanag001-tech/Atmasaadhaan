@@ -7,8 +7,8 @@ import {
   ProgramItem,
   SessionItem,
   TestimonialItem,
-} from '../types';
-import { convertUsdToInr } from '../utils/pricing';
+} from '../types.js';
+import { convertUsdToInr } from '../utils/pricing.js';
 
 export const ASSETS = {
   logo: 'https://lh3.googleusercontent.com/aida/ALJJyrDRnMpILjE4XdKBq-lmlrgIAyYLMvyN7RHBVpsm8O61huWMuW9zqxjSqPyLzLfr1fPJUc7nn0Sqh9L6ltuKMWmM1o-RzglguZuNwfQhwWDtwslTKEG6P88c2p6QCyJf05d0apRp6_8Ufis1PKt6ikBIKQUpaaesbHnDZVZHFL6oEfkjMCVDlA2gtQa5_8oMDl_1I0ci1pyTwB_DC8lefgFMQRawQfxuBqUrskRmceMdhYWfYFr1in6xzqEM',

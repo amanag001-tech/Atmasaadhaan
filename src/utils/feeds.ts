@@ -1,4 +1,4 @@
-import { BlogPost, BookItem } from '../types';
+import { BlogPost, BookItem } from '../types.js';
 
 export interface ParsedFeedItem {
   title: string;

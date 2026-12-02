@@ -13,7 +13,7 @@ import {
   BOOKS,
   DEFAULT_PROGRAMS_AND_SEVA,
   OFFICIAL_LINKS,
-} from '../src/data/atmasaadhaanData';
+} from '../src/data/atmasaadhaanData.js';
 import {
   BloggerPartner,
   BlogPost,
@@ -23,7 +23,7 @@ import {
   ProgramItem,
   SadhakFormSchema,
   SadhakUploadedFile,
-} from '../src/types';
+} from '../src/types.js';
 import {
   buildGeminiModelChain,
   buildSanctuarySystemInstruction,
@@ -41,7 +41,7 @@ import {
   SECONDARY_GEMINI_TEXT_MODEL,
   SECONDARY_GEMINI_TTS_MODEL,
   TERTIARY_GEMINI_TEXT_MODEL,
-} from '../src/utils/aiHelpers';
+} from '../src/utils/aiHelpers.js';
 import {
   buildRawGmailMimeMessage,
   DEFAULT_RESEND_FROM,
@@ -51,23 +51,23 @@ import {
   resolveResendFromAddress,
   sanitizeEmailHeader,
   validateNotificationPayload,
-} from '../src/utils/emailNotifications';
+} from '../src/utils/emailNotifications.js';
 import {
   feedItemsToBlogPosts,
   isMonthlySyncDue,
   mergeUniqueBooks,
   parseRssOrAtomFeed,
-} from '../src/utils/feeds';
+} from '../src/utils/feeds.js';
 import {
   buildRobotsTxt,
   buildSitemapXml,
   resolveSiteBaseUrl,
-} from '../src/utils/seo';
+} from '../src/utils/seo.js';
 import {
   DEFAULT_USD_FX_RATES,
   normalizeCurrencyCode,
   resolvePayPalChargeDetails,
-} from '../src/utils/currencies';
+} from '../src/utils/currencies.js';
 import {
   BirthPlaceResult,
   mergeBirthPlaceResults,
@@ -75,18 +75,18 @@ import {
   normalizeOpenMeteoResults,
   normalizePhotonResults,
   searchLocalBirthPlaces,
-} from '../src/utils/birthPlaceSearch';
+} from '../src/utils/birthPlaceSearch.js';
 import {
   ALLOWED_SADHAK_MIME_TYPES,
   DEFAULT_SADHAK_FORM_SCHEMA,
   MAX_SADHAK_UPLOAD_BYTES,
-} from '../src/utils/sadhakForm';
+} from '../src/utils/sadhakForm.js';
 import {
   EmailValidationResult,
   KNOWN_VALID_EMAIL_DOMAINS,
   normalizeEmailInput,
   validateEmailAddressStrict,
-} from '../src/utils/emailValidation';
+} from '../src/utils/emailValidation.js';
 
 const IS_SERVERLESS = Boolean(
   process.env.VERCEL ||
@@ -928,7 +928,7 @@ export function createApiApp(): express.Express {
       const ai = getGeminiClient();
       const validHistory = normalizeGeminiChatHistory(history, 10);
 
-      const response = await withTextModelFallback((modelName) => {
+      const parsed = await withTextModelFallback(async (modelName) => {
         const chat = ai.chats.create({
           model: modelName,
           history: validHistory,
@@ -957,19 +957,18 @@ export function createApiApp(): express.Express {
               : {}),
           },
         });
-        return chat.sendMessage({ message: userMessage });
+        const resp = await chat.sendMessage({ message: userMessage });
+        const json = parseGeminiJsonResponse<{
+          reply?: string;
+          suggestedRoutePaths?: string[];
+        }>(resp.text);
+        if (!String(json.reply || '').trim()) {
+          throw new Error('Empty response returned from Gemini.');
+        }
+        return json;
       });
 
-      const parsed = parseGeminiJsonResponse<{
-        reply?: string;
-        suggestedRoutePaths?: string[];
-      }>(response.text);
-
       const replyText = String(parsed.reply || '').trim();
-      if (!replyText) {
-        throw new Error('Empty response returned from Gemini.');
-      }
-
       const suggestedRoutes = resolveRouteChips(
         Array.isArray(parsed.suggestedRoutePaths)
           ? parsed.suggestedRoutePaths.map(String)
@@ -996,8 +995,8 @@ export function createApiApp(): express.Express {
       }
 
       const ai = getGeminiClient();
-      const response = await withTextModelFallback((modelName) =>
-        ai.models.generateContent({
+      const raw = await withTextModelFallback(async (modelName) => {
+        const resp = await ai.models.generateContent({
           model: modelName,
           contents: `Seeker profile:\n- Primary Intention: ${cleanIntention}\n- Experience Level: ${String(experience || 'Beginner')}\n- Daily Time Available: ${String(dailyMinutes || '20 minutes')}\n\nRecommend the single best AtmaSaadhaan TTC course (exact route slug + best matching tier label), the single best 1-on-1 Personal Session (exact route slug), a short reason, a practical daily habit, and a Pranayama technique focus.`,
           config: {
@@ -1049,10 +1048,14 @@ export function createApiApp(): express.Express {
               ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
               : {}),
           },
-        })
-      );
+        });
+        const json = parseGeminiJsonResponse<Record<string, unknown>>(resp.text);
+        if (!json || typeof json !== 'object' || Object.keys(json).length === 0) {
+          throw new Error('Empty response returned from Gemini.');
+        }
+        return json;
+      });
 
-      const raw = parseGeminiJsonResponse<Record<string, unknown>>(response.text);
       const recommendation = sanitizeRecommendationPayload(raw);
       res.json({ recommendation });
     } catch (err) {
@@ -1081,8 +1084,8 @@ export function createApiApp(): express.Express {
       const ai = getGeminiClient();
 
       // Step 1: Craft serene meditation script
-      const scriptResp = await withTextModelFallback((modelName) =>
-        ai.models.generateContent({
+      const parsedScript = await withTextModelFallback(async (modelName) => {
+        const resp = await ai.models.generateContent({
           model: modelName,
           contents: `Create a calm, soothing ${cleanPractice} guided script focused on "${cleanFocus}" in the gentle yogic spirit of AtmaSaadhaan. Keep it between ${wordTarget}. Write pure spoken words with gentle commas and pauses—no headings, no stage brackets, no markdown, and no bullet points.`,
           config: {
@@ -1101,25 +1104,26 @@ export function createApiApp(): express.Express {
               ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
               : {}),
           },
-        })
-      );
-
-      const parsedScript = parseGeminiJsonResponse<{
-        title?: string;
-        script?: string;
-      }>(scriptResp.text);
+        });
+        const json = parseGeminiJsonResponse<{
+          title?: string;
+          script?: string;
+        }>(resp.text);
+        if (!String(json.script || '').trim()) {
+          throw new Error(
+            'Empty response returned from Gemini while composing meditation script.'
+          );
+        }
+        return json;
+      });
       const title =
         String(parsedScript.title || '').trim() ||
         `${cleanPractice} — ${cleanFocus}`;
       const script = String(parsedScript.script || '').trim();
 
-      if (!script) {
-        throw new Error('Unable to compose meditation script.');
-      }
-
       // Step 2: Synthesize WAV audio via TTS model chain
-      const ttsResp = await withTtsModelFallback((modelName) =>
-        ai.models.generateContent({
+      const normalizedAudio = await withTtsModelFallback(async (modelName) => {
+        const ttsResp = await ai.models.generateContent({
           model: modelName,
           contents: [
             {
@@ -1146,19 +1150,18 @@ export function createApiApp(): express.Express {
               },
             },
           },
-        })
-      );
+        });
 
-      const inlineData = ttsResp.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-      const rawAudioBase64 = inlineData?.data;
-      if (!rawAudioBase64) {
-        throw new Error('Audio synthesis did not return audio data.');
-      }
-
-      const normalizedAudio = ensureWavAudioBase64(
-        rawAudioBase64,
-        inlineData?.mimeType
-      );
+        const inlineData =
+          ttsResp.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        const rawAudioBase64 = inlineData?.data;
+        if (!rawAudioBase64) {
+          throw new Error(
+            'Empty response returned from Gemini audio synthesis.'
+          );
+        }
+        return ensureWavAudioBase64(rawAudioBase64, inlineData?.mimeType);
+      });
 
       res.json({
         title,
@@ -1188,8 +1191,8 @@ export function createApiApp(): express.Express {
         : 'Kore';
 
       const ai = getGeminiClient();
-      const ttsResp = await withTtsModelFallback((modelName) =>
-        ai.models.generateContent({
+      const normalizedAudio = await withTtsModelFallback(async (modelName) => {
+        const ttsResp = await ai.models.generateContent({
           model: modelName,
           contents: [
             {
@@ -1216,19 +1219,18 @@ export function createApiApp(): express.Express {
               },
             },
           },
-        })
-      );
+        });
 
-      const inlineData = ttsResp.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-      const rawAudioBase64 = inlineData?.data;
-      if (!rawAudioBase64) {
-        throw new Error('Audio synthesis did not return audio data.');
-      }
-
-      const normalizedAudio = ensureWavAudioBase64(
-        rawAudioBase64,
-        inlineData?.mimeType
-      );
+        const inlineData =
+          ttsResp.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        const rawAudioBase64 = inlineData?.data;
+        if (!rawAudioBase64) {
+          throw new Error(
+            'Empty response returned from Gemini audio synthesis.'
+          );
+        }
+        return ensureWavAudioBase64(rawAudioBase64, inlineData?.mimeType);
+      });
 
       res.json({
         audioBase64: normalizedAudio.audioBase64,

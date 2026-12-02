@@ -7,7 +7,7 @@ import {
   PaymentGateway,
   ProgramItem,
   SessionItem,
-} from '../types';
+} from '../types.js';
 import {
   convertCurrencyToUsd,
   convertUsdToCurrency,
@@ -16,7 +16,7 @@ import {
   normalizeCurrencyCode,
   resolvePayPalChargeDetails,
   resolveWiseTransferDetails,
-} from './currencies';
+} from './currencies.js';
 
 export const BLESSING_CODE = 'BLISS90';
 export const BLESSING_DISCOUNT_RATE = 0.20;

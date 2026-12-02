@@ -5,8 +5,8 @@ import {
   OFFICIAL_LINKS,
   PERSONAL_SESSIONS,
   SACRED_CENTERS,
-} from '../data/atmasaadhaanData';
-import { PagePath } from '../types';
+} from '../data/atmasaadhaanData.js';
+import { PagePath } from '../types.js';
 
 export interface SuggestedPortalRoute {
   path: PagePath;
@@ -282,11 +282,20 @@ export function parseGeminiJsonResponse<T = Record<string, unknown>>(
   rawText: string | undefined
 ): T {
   let cleaned = String(rawText || '{}').trim();
-  const fencedMatch = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(cleaned);
+  const fencedMatch = /```(?:json)?\s*([\s\S]*?)\s*```/i.exec(cleaned);
   if (fencedMatch && fencedMatch[1]) {
     cleaned = fencedMatch[1].trim();
   }
-  return JSON.parse(cleaned || '{}') as T;
+  try {
+    return JSON.parse(cleaned || '{}') as T;
+  } catch {
+    const firstBrace = cleaned.indexOf('{');
+    const lastBrace = cleaned.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1)) as T;
+    }
+    throw new SyntaxError('Malformed JSON response returned from Gemini.');
+  }
 }
 
 export function ensureWavAudioBase64(
@@ -466,6 +475,7 @@ export function shouldFallbackGeminiModel(error: unknown): boolean {
   }
 
   return (
+    error instanceof SyntaxError ||
     isTransientGeminiError(error) ||
     code === 404 ||
     code === 400 ||
@@ -473,6 +483,8 @@ export function shouldFallbackGeminiModel(error: unknown): boolean {
     combined.includes('NOT_FOUND') ||
     combined.includes('INVALID_ARGUMENT') ||
     combined.includes('RESOURCE_EXHAUSTED') ||
+    combined.includes('EMPTY RESPONSE RETURNED FROM GEMINI') ||
+    combined.includes('MALFORMED JSON') ||
     /\b(400|404|429)\b/.test(combined)
   );
 }
