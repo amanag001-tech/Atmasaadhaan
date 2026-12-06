@@ -61,7 +61,7 @@ export interface GoogleListingSnapshot {
   displayName: string;
   rating: number;
   userRatingCount: number;
-  reviewsUri: string;
+  reviewsFeedUrl: 'https://githubusercontent.com',
   writeAReviewUri: string;
   placeUri: string;
   lastSyncedAt: string;
