@@ -25,6 +25,7 @@ import {
 interface BlogsPageProps {
   blogs: BlogPost[];
   bloggers: BloggerPartner[];
+  lastBlogSyncAt?: string;
   selectedSlug?: string;
   onSelectArticle?: (slug?: string) => void;
   onNavigate?: (path: PagePath, preselectId?: string) => void;
@@ -45,6 +46,32 @@ interface BlogsPageProps {
   }) => Promise<void>;
   onSyncBloggerFeeds: () => Promise<number>;
 }
+
+const BlogArticleCover: React.FC<{
+  post: BlogPost;
+  className?: string;
+}> = ({ post, className = '' }) => {
+  const [failed, setFailed] = useState(false);
+
+  if (post.coverImage && !failed) {
+    return (
+      <img
+        src={post.coverImage}
+        alt={`${post.title} — ${post.author}`}
+        onError={() => setFailed(true)}
+        className={`w-full object-cover ${className}`}
+      />
+    );
+  }
+
+  return (
+    <MasterPracticeVisual
+      variant={getBlogCategoryVisualVariant(post.category)}
+      compact
+      className={className}
+    />
+  );
+};
 
 const renderMarkdownOrParagraph = (line: string, idx: number) => {
   const trimmed = line.trim();
@@ -78,6 +105,7 @@ const renderMarkdownOrParagraph = (line: string, idx: number) => {
 export const BlogsPage: React.FC<BlogsPageProps> = ({
   blogs,
   bloggers,
+  lastBlogSyncAt,
   selectedSlug,
   onSelectArticle,
   onNavigate,
@@ -283,11 +311,7 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({
           </header>
 
           <div className="rounded-2xl overflow-hidden border border-outline-variant/20 shadow-lg">
-            <MasterPracticeVisual
-              variant={getBlogCategoryVisualVariant(selectedPost.category)}
-              compact
-              className="h-56 md:h-72 w-full"
-            />
+            <BlogArticleCover post={selectedPost} className="h-56 md:h-72 w-full" />
           </div>
 
           <div className="rounded-2xl bg-surface-container-low p-5 md:p-6 border border-primary/25 flex items-start gap-3.5 max-w-[70ch]">
@@ -705,28 +729,28 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="blogger-feed" className="text-xs font-semibold text-on-surface">
-                Blogger / WordPress / Substack RSS Feed URL (Optional)
+                Blogger / Blogspot URL or RSS/Atom Feed (Optional)
               </label>
               <input
                 id="blogger-feed"
                 type="url"
                 value={feedUrl}
                 onChange={(e) => setFeedUrl(e.target.value)}
-                placeholder="https://example.blogspot.com/feeds/posts/default"
+                placeholder="https://atmasaadhaan.blogspot.com or .../feeds/posts/default"
                 className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="blogger-site" className="text-xs font-semibold text-on-surface">
-                Blogger Website / Profile Link (Optional)
+                Blogger Profile / Website URL (Optional)
               </label>
               <input
                 id="blogger-site"
                 type="url"
                 value={websiteUrl}
                 onChange={(e) => setWebsiteUrl(e.target.value)}
-                placeholder="https://..."
+                placeholder="https://www.blogger.com/profile/..."
                 className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
               />
             </div>
@@ -748,29 +772,66 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({
 
       {/* Connected Bloggers Strip & Category Filter */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-y border-outline-variant/15 py-4">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-secondary mr-1">
-            <Users className="w-3.5 h-3.5" /> Authors &amp; Faculty:
-          </span>
-          {bloggers.map((b) => (
-            <span
-              key={b.id}
-              className="px-3 py-1 rounded-lg bg-surface-container border border-outline-variant/20 text-on-surface inline-flex items-center gap-1.5"
-            >
-              <span>{b.name}</span>
-              {b.websiteUrl && (
-                <a
-                  href={b.websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Visit ${b.name} profile`}
-                  className="text-primary hover:text-secondary"
-                >
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              )}
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-secondary mr-1">
+              <Users className="w-3.5 h-3.5" /> Connected Bloggers:
             </span>
-          ))}
+            {bloggers.map((b) => (
+              <span
+                key={b.id}
+                className="px-3 py-1 rounded-lg bg-surface-container border border-outline-variant/20 text-on-surface inline-flex items-center gap-1.5"
+              >
+                <span>{b.name}</span>
+                {b.websiteUrl && (
+                  <a
+                    href={b.websiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit ${b.name} profile`}
+                    className="text-primary hover:text-secondary"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              </span>
+            ))}
+          </div>
+          <p className="text-[11px] text-on-surface-variant flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>
+              Auto-syncing live from{' '}
+              <a
+                href={OFFICIAL_LINKS.bloggerBlog}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline font-medium"
+              >
+                atmasaadhaan.blogspot.com
+              </a>
+            </span>
+            <span aria-hidden="true">·</span>
+            <a
+              href={OFFICIAL_LINKS.bloggerProfile}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-secondary hover:underline font-medium inline-flex items-center gap-1"
+            >
+              <span>Blogger Profile</span>
+              <ExternalLink className="w-2.5 h-2.5" />
+            </a>
+            {lastBlogSyncAt && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  Synced{' '}
+                  {new Date(lastBlogSyncAt).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </span>
+              </>
+            )}
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 p-1 bg-surface-container rounded-xl border border-outline-variant/20 self-start">
@@ -799,11 +860,7 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({
             className="bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 flex flex-col justify-between hover:border-primary/40 transition-colors shadow-md"
           >
             <div>
-              <MasterPracticeVisual
-                variant={getBlogCategoryVisualVariant(post.category)}
-                compact
-                className="h-44 w-full"
-              />
+              <BlogArticleCover post={post} className="h-44 w-full" />
 
               <div className="p-6 pb-4 flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2 text-xs text-on-surface-variant">

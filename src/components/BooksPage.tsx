@@ -153,7 +153,7 @@ export const BooksPage: React.FC<BooksPageProps> = ({
             className="px-4 py-2.5 rounded-full bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-variant transition-colors inline-flex items-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5 text-tertiary" />
-            <span>Monthly Auto-Sync</span>
+            <span>Auto-Sync Amazon</span>
           </button>
           <button
             type="button"
@@ -192,7 +192,7 @@ export const BooksPage: React.FC<BooksPageProps> = ({
         </div>
       )}
 
-      {/* Monthly Auto-Sync Feed Settings */}
+      {/* Live Amazon Auto-Sync Settings */}
       {panelMode === 'sync' && (
         <form
           onSubmit={handleSync}
@@ -201,10 +201,10 @@ export const BooksPage: React.FC<BooksPageProps> = ({
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-serif text-2xl font-semibold text-on-surface">
-                Monthly Amazon Feed Auto-Update
+                Live Amazon Books Auto-Sync
               </h2>
               <p className="text-xs text-on-surface-variant mt-0.5">
-                Last monthly verification: {formattedSyncDate}. Connect your author RSS, Goodreads Books RSS, or JSON catalog URL for automatic 30-day updates.
+                Last auto-sync: {formattedSyncDate}. Automatically monitors your Amazon catalog ({OFFICIAL_LINKS.amazonBooks}) and adds newly uploaded titles as soon as they appear—or connect a custom RSS/Atom/JSON author feed URL below.
               </p>
             </div>
             <button
@@ -222,7 +222,7 @@ export const BooksPage: React.FC<BooksPageProps> = ({
               type="url"
               value={feedInput}
               onChange={(e) => setFeedInput(e.target.value)}
-              placeholder="Optional RSS/Atom/JSON Author Book Feed URL"
+              placeholder={OFFICIAL_LINKS.amazonBooks}
               className="flex-1 px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
             />
             <button

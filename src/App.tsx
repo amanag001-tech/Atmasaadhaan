@@ -27,6 +27,7 @@ import {
   BLOG_POSTS,
   BOOKS,
   DEFAULT_PROGRAMS_AND_SEVA,
+  OFFICIAL_BLOGGER_PARTNER,
   OFFICIAL_LINKS,
 } from './data/atmasaadhaanData';
 import { ExchangeRateProvider, useExchangeRate } from './context/ExchangeRateContext';
@@ -205,26 +206,21 @@ function AppContent() {
 
   const [blogs, setBlogs] = useState<BlogPost[]>(BLOG_POSTS);
   const [bloggers, setBloggers] = useState<BloggerPartner[]>([
-    {
-      id: 'founder-blogger',
-      name: 'Chandra Prakash Kediya',
-      role: 'Founder & Lead Author · AtmaSaadhaan',
-      websiteUrl: OFFICIAL_LINKS.amazonBooks,
-      addedAt: 'November 2026',
-    },
+    OFFICIAL_BLOGGER_PARTNER,
   ]);
+  const [lastBlogSyncAt, setLastBlogSyncAt] = useState<string>('');
 
   const [books, setBooks] = useState<BookItem[]>(BOOKS);
-  const [bookFeedUrl, setBookFeedUrl] = useState<string>('');
-  const [lastBookSyncAt, setLastBookSyncAt] = useState<string>(
-    new Date().toISOString()
+  const [bookFeedUrl, setBookFeedUrl] = useState<string>(
+    OFFICIAL_LINKS.amazonBooks
   );
+  const [lastBookSyncAt, setLastBookSyncAt] = useState<string>('');
 
-  // Hydrate live Blogs, Books (auto-checked monthly on server), and Programs from Express API
+  // Hydrate live Blogs (auto-synced with atmasaadhaan.blogspot.com), Books (auto-synced with Amazon), and Programs
   useEffect(() => {
     let active = true;
 
-    fetch('/api/blogs')
+    fetch('/api/blogs?refresh=1')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data) return;
@@ -234,17 +230,20 @@ function AppContent() {
         if (Array.isArray(data.bloggers)) {
           setBloggers(data.bloggers);
         }
+        if (typeof data.lastBlogSyncAt === 'string') {
+          setLastBlogSyncAt(data.lastBlogSyncAt);
+        }
       })
       .catch(() => {});
 
-    fetch('/api/books')
+    fetch('/api/books?refresh=1')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data) return;
         if (Array.isArray(data.books) && data.books.length > 0) {
           setBooks(data.books);
         }
-        if (typeof data.bookFeedUrl === 'string') {
+        if (typeof data.bookFeedUrl === 'string' && data.bookFeedUrl) {
           setBookFeedUrl(data.bookFeedUrl);
         }
         if (typeof data.lastBookSyncAt === 'string') {
@@ -267,6 +266,78 @@ function AppContent() {
       active = false;
     };
   }, []);
+
+  // Auto-refresh Blogger posts & Amazon books whenever viewing /blog or /books, returning to tab, or on interval
+  useEffect(() => {
+    const isBlogView = currentPath === 'blog' || currentPath === 'blogs';
+    const isBooksView = currentPath === 'books';
+    if (!isBlogView && !isBooksView) return;
+
+    let active = true;
+    const pullBlogs = () => {
+      fetch('/api/blogs?refresh=1')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!active || !data) return;
+          if (Array.isArray(data.blogs) && data.blogs.length > 0) {
+            setBlogs(data.blogs);
+          }
+          if (Array.isArray(data.bloggers)) {
+            setBloggers(data.bloggers);
+          }
+          if (typeof data.lastBlogSyncAt === 'string') {
+            setLastBlogSyncAt(data.lastBlogSyncAt);
+          }
+        })
+        .catch(() => {});
+    };
+
+    const pullBooks = () => {
+      fetch('/api/books?refresh=1')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!active || !data) return;
+          if (Array.isArray(data.books) && data.books.length > 0) {
+            setBooks(data.books);
+          }
+          if (typeof data.bookFeedUrl === 'string' && data.bookFeedUrl) {
+            setBookFeedUrl(data.bookFeedUrl);
+          }
+          if (typeof data.lastBookSyncAt === 'string') {
+            setLastBookSyncAt(data.lastBookSyncAt);
+          }
+        })
+        .catch(() => {});
+    };
+
+    if (isBlogView) pullBlogs();
+    if (isBooksView) pullBooks();
+
+    const onFocusOrVisible = () => {
+      if (document.visibilityState && document.visibilityState !== 'visible') {
+        return;
+      }
+      if (isBlogView) pullBlogs();
+      if (isBooksView) pullBooks();
+    };
+
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+    const intervalId = window.setInterval(
+      () => {
+        if (isBlogView) pullBlogs();
+        if (isBooksView) pullBooks();
+      },
+      isBlogView ? 60000 : 180000
+    );
+
+    return () => {
+      active = false;
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+      window.clearInterval(intervalId);
+    };
+  }, [currentPath]);
 
   useEffect(() => {
     try {
@@ -497,6 +568,9 @@ function AppContent() {
       const data = await resp.json();
       if (Array.isArray(data.bloggers)) setBloggers(data.bloggers);
       if (Array.isArray(data.blogs)) setBlogs(data.blogs);
+      if (typeof data.lastBlogSyncAt === 'string') {
+        setLastBlogSyncAt(data.lastBlogSyncAt);
+      }
     }
   };
 
@@ -505,6 +579,10 @@ function AppContent() {
     if (resp.ok) {
       const data = await resp.json();
       if (Array.isArray(data.blogs)) setBlogs(data.blogs);
+      if (Array.isArray(data.bloggers)) setBloggers(data.bloggers);
+      if (typeof data.lastBlogSyncAt === 'string') {
+        setLastBlogSyncAt(data.lastBlogSyncAt);
+      }
       return Number(data.importedCount) || 0;
     }
     return 0;
@@ -638,6 +716,7 @@ function AppContent() {
           <BlogsPage
             blogs={blogs}
             bloggers={bloggers}
+            lastBlogSyncAt={lastBlogSyncAt}
             selectedSlug={preselectId}
             onSelectArticle={(slug) => navigate('blog', slug)}
             onNavigate={navigate}

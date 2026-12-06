@@ -212,6 +212,7 @@ export interface BlogPost {
   sections?: BlogSection[];
   keyTakeaway: string;
   sourceUrl?: string;
+  coverImage?: string;
 }
 
 export interface TestimonialItem {

@@ -54,6 +54,19 @@ export const OFFICIAL_LINKS = {
   phonePrimary: '+91 99032 96390',
   phoneSecondary: '+91 88983 40161',
   email: 'atmasaadhaan@gmail.com',
+  bloggerBlog: 'https://atmasaadhaan.blogspot.com',
+  bloggerFeed:
+    'https://atmasaadhaan.blogspot.com/feeds/posts/default?alt=json&max-results=50',
+  bloggerProfile: 'https://www.blogger.com/profile/10851782748948254258',
+};
+
+export const OFFICIAL_BLOGGER_PARTNER = {
+  id: 'founder-blogger',
+  name: 'AtmaSaadhaan Blog (Chandra Prakash Kediya)',
+  role: 'Official Blogger Journal · atmasaadhaan.blogspot.com',
+  feedUrl: OFFICIAL_LINKS.bloggerFeed,
+  websiteUrl: OFFICIAL_LINKS.bloggerProfile,
+  addedAt: 'Connected Live',
 };
 
 export const SOCIAL_CHANNELS = [

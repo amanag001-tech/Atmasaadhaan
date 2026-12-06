@@ -12,6 +12,7 @@ import {
   BLOG_POSTS,
   BOOKS,
   DEFAULT_PROGRAMS_AND_SEVA,
+  OFFICIAL_BLOGGER_PARTNER,
   OFFICIAL_LINKS,
 } from '../src/data/atmasaadhaanData.js';
 import {
@@ -53,9 +54,13 @@ import {
   validateNotificationPayload,
 } from '../src/utils/emailNotifications.js';
 import {
-  feedItemsToBlogPosts,
-  isMonthlySyncDue,
+  extractBlogspotUrlsFromProfileHtml,
+  isAutoSyncDue,
+  mergeLiveBlogPosts,
   mergeUniqueBooks,
+  normalizeBloggerFeedUrl,
+  parseAmazonAuthorBooksHtml,
+  parseBlogFeedPayload,
   parseRssOrAtomFeed,
 } from '../src/utils/feeds.js';
 import {
@@ -108,6 +113,7 @@ const STORE_PATH = path.join(WRITABLE_DATA_DIR, 'portal-store.json');
 interface PortalStore {
   blogs: BlogPost[];
   bloggers: BloggerPartner[];
+  lastBlogSyncAt?: string;
   books: BookItem[];
   bookFeedUrl: string;
   lastBookSyncAt: string;
@@ -118,22 +124,16 @@ interface PortalStore {
 }
 
 let inMemoryStoreCache: PortalStore | null = null;
+let lastBlogSyncCheckMs = 0;
 
 function buildInitialStore(): PortalStore {
   return {
     blogs: BLOG_POSTS,
-    bloggers: [
-      {
-        id: 'founder-blogger',
-        name: 'Chandra Prakash Kediya',
-        role: 'Founder & Lead Author · AtmaSaadhaan',
-        websiteUrl: OFFICIAL_LINKS.amazonBooks,
-        addedAt: 'November 2026',
-      },
-    ],
+    bloggers: [OFFICIAL_BLOGGER_PARTNER],
+    lastBlogSyncAt: '',
     books: BOOKS,
-    bookFeedUrl: '',
-    lastBookSyncAt: new Date().toISOString(),
+    bookFeedUrl: OFFICIAL_LINKS.amazonBooks,
+    lastBookSyncAt: '',
     programs: DEFAULT_PROGRAMS_AND_SEVA,
     notifications: [],
     emailLogs: [],
@@ -187,16 +187,38 @@ function hydrateStoreFromParsed(parsed: Partial<PortalStore>): PortalStore {
       )
     : [];
 
+  const hydratedBloggers: BloggerPartner[] = Array.isArray(parsed.bloggers)
+    ? parsed.bloggers.map((b) =>
+        b.id === 'founder-blogger'
+          ? {
+              ...OFFICIAL_BLOGGER_PARTNER,
+              ...b,
+              feedUrl: b.feedUrl || OFFICIAL_BLOGGER_PARTNER.feedUrl,
+              websiteUrl:
+                b.websiteUrl && b.websiteUrl.includes('blogger.com')
+                  ? b.websiteUrl
+                  : OFFICIAL_BLOGGER_PARTNER.websiteUrl,
+            }
+          : b
+      )
+    : seed.bloggers;
+
+  if (!hydratedBloggers.some((b) => b.feedUrl?.includes('atmasaadhaan.blogspot.com'))) {
+    hydratedBloggers.unshift(OFFICIAL_BLOGGER_PARTNER);
+  }
+
   return {
     blogs: [...customOrRssBlogs, ...seed.blogs],
-    bloggers: Array.isArray(parsed.bloggers) ? parsed.bloggers : seed.bloggers,
+    bloggers: hydratedBloggers,
+    lastBlogSyncAt:
+      typeof parsed.lastBlogSyncAt === 'string' ? parsed.lastBlogSyncAt : '',
     books: mergedBooks,
     bookFeedUrl:
-      typeof parsed.bookFeedUrl === 'string' ? parsed.bookFeedUrl : '',
+      typeof parsed.bookFeedUrl === 'string' && parsed.bookFeedUrl.trim()
+        ? parsed.bookFeedUrl.trim()
+        : OFFICIAL_LINKS.amazonBooks,
     lastBookSyncAt:
-      typeof parsed.lastBookSyncAt === 'string'
-        ? parsed.lastBookSyncAt
-        : seed.lastBookSyncAt,
+      typeof parsed.lastBookSyncAt === 'string' ? parsed.lastBookSyncAt : '',
     programs: mergedPrograms,
     notifications: Array.isArray(parsed.notifications)
       ? parsed.notifications.slice(0, 200)
@@ -287,21 +309,134 @@ function isSafePublicHttpUrl(rawUrl: string): boolean {
   }
 }
 
-async function syncBooksFromFeed(store: PortalStore, overrideFeedUrl?: string) {
-  const feedUrl = (overrideFeedUrl ?? store.bookFeedUrl).trim();
-  const checkedAt = new Date().toISOString();
+const BLOG_AUTO_SYNC_TTL_MS = 45 * 1000;
+const BOOK_AUTO_SYNC_TTL_MS = 3 * 60 * 1000;
 
-  if (!feedUrl) {
-    store.lastBookSyncAt = checkedAt;
-    writeStore(store);
+async function resolveFeedUrlsForPartner(
+  partner: Pick<BloggerPartner, 'feedUrl' | 'websiteUrl'>
+): Promise<string[]> {
+  const candidates: string[] = [];
+
+  if (partner.feedUrl && partner.feedUrl.trim()) {
+    const normalized = normalizeBloggerFeedUrl(partner.feedUrl);
+    if (normalized) candidates.push(normalized);
+  }
+
+  const website = (partner.websiteUrl || '').trim();
+  if (website && isSafePublicHttpUrl(website)) {
+    if (website.includes('blogspot.')) {
+      const normalized = normalizeBloggerFeedUrl(website);
+      if (normalized && !candidates.includes(normalized)) {
+        candidates.push(normalized);
+      }
+    } else if (website.includes('blogger.com/profile/')) {
+      try {
+        const profileResp = await fetch(website, {
+          headers: { 'User-Agent': 'AtmaSaadhaanPortal/1.0' },
+          signal: AbortSignal.timeout(7000),
+        });
+        if (profileResp.ok) {
+          const profileHtml = await profileResp.text();
+          for (const blogUrl of extractBlogspotUrlsFromProfileHtml(profileHtml)) {
+            const feed = normalizeBloggerFeedUrl(blogUrl);
+            if (feed && !candidates.includes(feed)) {
+              candidates.push(feed);
+            }
+          }
+        }
+      } catch {
+        // Profile lookup best-effort
+      }
+    }
+  }
+
+  return candidates.filter((u) => isSafePublicHttpUrl(u));
+}
+
+async function syncAllBloggerFeeds(
+  store: PortalStore,
+  force = false
+): Promise<{
+  blogs: BlogPost[];
+  bloggers: BloggerPartner[];
+  importedCount: number;
+  updatedCount: number;
+  lastBlogSyncAt: string;
+}> {
+  const now = Date.now();
+  if (
+    !force &&
+    lastBlogSyncCheckMs > 0 &&
+    now - lastBlogSyncCheckMs < BLOG_AUTO_SYNC_TTL_MS
+  ) {
     return {
-      books: store.books,
-      lastBookSyncAt: checkedAt,
-      addedCount: 0,
-      message:
-        'Monthly catalog verified. Add an RSS/Atom or JSON author feed URL or publish a monthly Amazon edition below.',
+      blogs: store.blogs,
+      bloggers: store.bloggers,
+      importedCount: 0,
+      updatedCount: 0,
+      lastBlogSyncAt: store.lastBlogSyncAt || new Date(lastBlogSyncCheckMs).toISOString(),
     };
   }
+
+  lastBlogSyncCheckMs = now;
+  const checkedAt = new Date(now).toISOString();
+  let importedCount = 0;
+  let updatedCount = 0;
+
+  for (const blogger of store.bloggers) {
+    const feedUrls = await resolveFeedUrlsForPartner(blogger);
+    if (feedUrls.length === 0) continue;
+
+    if (!blogger.feedUrl && feedUrls[0]) {
+      blogger.feedUrl = feedUrls[0];
+    }
+
+    for (const targetFeedUrl of feedUrls) {
+      try {
+        const resp = await fetch(targetFeedUrl, {
+          headers: {
+            'User-Agent': 'AtmaSaadhaanPortal/1.0',
+            Accept: 'application/json, application/atom+xml, application/rss+xml, application/xml, text/xml',
+          },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!resp.ok) continue;
+        const payload = await resp.text();
+        const imported = parseBlogFeedPayload(
+          payload,
+          blogger.name.includes('Chandra Prakash Kediya')
+            ? 'Chandra Prakash Kediya'
+            : blogger.name,
+          'AtmaSaadhaan Blogger'
+        );
+        if (imported.length === 0) continue;
+
+        const merged = mergeLiveBlogPosts(store.blogs, imported);
+        store.blogs = merged.blogs;
+        importedCount += merged.addedCount;
+        updatedCount += merged.updatedCount;
+      } catch {
+        // Skip unreachable feed
+      }
+    }
+  }
+
+  store.lastBlogSyncAt = checkedAt;
+  writeStore(store);
+
+  return {
+    blogs: store.blogs,
+    bloggers: store.bloggers,
+    importedCount,
+    updatedCount,
+    lastBlogSyncAt: checkedAt,
+  };
+}
+
+async function syncBooksFromFeed(store: PortalStore, overrideFeedUrl?: string) {
+  const feedUrl =
+    (overrideFeedUrl ?? store.bookFeedUrl).trim() || OFFICIAL_LINKS.amazonBooks;
+  const checkedAt = new Date().toISOString();
 
   if (!isSafePublicHttpUrl(feedUrl)) {
     return {
@@ -314,8 +449,13 @@ async function syncBooksFromFeed(store: PortalStore, overrideFeedUrl?: string) {
 
   try {
     const response = await fetch(feedUrl, {
-      headers: { 'User-Agent': 'AtmaSaadhaanPortal/1.0' },
-      signal: AbortSignal.timeout(8000),
+      headers: {
+        'User-Agent': 'AtmaSaadhaanPortal/1.0',
+        Accept: 'text/html,application/xhtml+xml,application/xml,application/json;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+      },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(9000),
     });
 
     if (!response.ok) {
@@ -330,10 +470,11 @@ async function syncBooksFromFeed(store: PortalStore, overrideFeedUrl?: string) {
     }
 
     const body = await response.text();
+    const trimmed = body.trim();
     let incomingBooks: BookItem[] = [];
 
-    if (body.trim().startsWith('{') || body.trim().startsWith('[')) {
-      const jsonData = JSON.parse(body);
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      const jsonData = JSON.parse(trimmed);
       const rows = Array.isArray(jsonData) ? jsonData : jsonData.books || [];
       incomingBooks = rows
         .filter((item: Record<string, unknown>) => typeof item?.title === 'string')
@@ -367,6 +508,12 @@ async function syncBooksFromFeed(store: PortalStore, overrideFeedUrl?: string) {
           ],
           chapters: ['Ch 1. Opening Teachings', 'Ch 2. Daily Sadhana Guide'],
         }));
+    } else if (
+      feedUrl.includes('amoz.onl') ||
+      feedUrl.includes('amazon.') ||
+      body.includes('s-search-result')
+    ) {
+      incomingBooks = parseAmazonAuthorBooksHtml(body, 'kediya');
     } else {
       const parsed = parseRssOrAtomFeed(body, 'Chandra Prakash Kediya');
       incomingBooks = parsed.map((item, idx) => ({
@@ -383,7 +530,7 @@ async function syncBooksFromFeed(store: PortalStore, overrideFeedUrl?: string) {
         priceDisplay: '₹499',
         usdDisplay: '$6.99 USD',
         formatLabel: 'Paperback / Kindle',
-        coverImage: ASSETS.bookBliss,
+        coverImage: item.coverImage || ASSETS.bookBliss,
         amazonUrl: item.link || OFFICIAL_LINKS.amazonBooks,
         pages: 220,
         language: 'Amazon Store',
@@ -406,8 +553,8 @@ async function syncBooksFromFeed(store: PortalStore, overrideFeedUrl?: string) {
       addedCount,
       message:
         addedCount > 0
-          ? `Synced ${addedCount} new Amazon book(s).`
-          : 'Amazon catalog is up to date.',
+          ? `Synced ${addedCount} new Amazon book(s) automatically from Amazon Store.`
+          : `Amazon catalog verified (${merged.length} titles live and up to date).`,
     };
   } catch {
     store.lastBookSyncAt = checkedAt;
@@ -469,10 +616,19 @@ export function createApiApp(): express.Express {
     });
   });
 
-  // BLOGS & CONNECTED BLOGGERS API
-  app.get('/api/blogs', (_req, res) => {
+  // BLOGS & CONNECTED BLOGGERS API (auto-syncs live with atmasaadhaan.blogspot.com)
+  app.get('/api/blogs', async (req, res) => {
     const store = readStore();
-    res.json({ blogs: store.blogs, bloggers: store.bloggers });
+    const force = req.query.refresh === '1' || req.query.refresh === 'true';
+    const result = await syncAllBloggerFeeds(store, force);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      blogs: result.blogs,
+      bloggers: result.bloggers,
+      lastBlogSyncAt: result.lastBlogSyncAt,
+      importedCount: result.importedCount,
+      updatedCount: result.updatedCount,
+    });
   });
 
   app.post('/api/blogs', (req, res) => {
@@ -543,91 +699,74 @@ export function createApiApp(): express.Express {
       return;
     }
 
-    const cleanFeedUrl = feedUrl ? String(feedUrl).trim() : undefined;
+    const rawFeed = feedUrl ? String(feedUrl).trim() : '';
+    const rawSite = websiteUrl ? String(websiteUrl).trim() : '';
+    const inferredFeed =
+      normalizeBloggerFeedUrl(rawFeed) ||
+      (rawSite.includes('blogspot.') ? normalizeBloggerFeedUrl(rawSite) : '');
+
     const store = readStore();
     const partner: BloggerPartner = {
       id: `blogger-${Date.now()}`,
       name: String(name).trim(),
       role: String(role || 'Guest Spiritual Writer').trim(),
-      feedUrl: cleanFeedUrl,
-      websiteUrl: websiteUrl ? String(websiteUrl).trim() : undefined,
+      feedUrl: inferredFeed || undefined,
+      websiteUrl: rawSite || undefined,
       addedAt: new Date().toLocaleDateString('en-US', {
         month: 'short',
         year: 'numeric',
       }),
     };
 
-    store.bloggers = [partner, ...store.bloggers];
-
-    if (partner.feedUrl && isSafePublicHttpUrl(partner.feedUrl)) {
-      try {
-        const resp = await fetch(partner.feedUrl, {
-          headers: { 'User-Agent': 'AtmaSaadhaanPortal/1.0' },
-          signal: AbortSignal.timeout(7000),
-        });
-        if (resp.ok) {
-          const xml = await resp.text();
-          const parsed = parseRssOrAtomFeed(xml, partner.name);
-          const imported = feedItemsToBlogPosts(parsed, 'Guest Bloggers');
-          const seen = new Set(store.blogs.map((b) => b.title.toLowerCase()));
-          const fresh = imported.filter((p) => !seen.has(p.title.toLowerCase()));
-          store.blogs = [...fresh, ...store.blogs];
-        }
-      } catch {
-        // Blogger still connected; feed can be synced anytime
-      }
+    const resolvedFeeds = await resolveFeedUrlsForPartner(partner);
+    if (!partner.feedUrl && resolvedFeeds[0]) {
+      partner.feedUrl = resolvedFeeds[0];
     }
 
-    writeStore(store);
-    res.status(201).json({ bloggers: store.bloggers, blogs: store.blogs });
+    store.bloggers = [partner, ...store.bloggers];
+    const synced = await syncAllBloggerFeeds(store, true);
+
+    res.status(201).json({
+      bloggers: synced.bloggers,
+      blogs: synced.blogs,
+      lastBlogSyncAt: synced.lastBlogSyncAt,
+      importedCount: synced.importedCount,
+    });
   });
 
   app.post('/api/blogs/sync-feeds', async (_req, res) => {
     const store = readStore();
-    let importedCount = 0;
-
-    for (const blogger of store.bloggers) {
-      if (!blogger.feedUrl || !isSafePublicHttpUrl(blogger.feedUrl)) continue;
-      try {
-        const resp = await fetch(blogger.feedUrl, {
-          headers: { 'User-Agent': 'AtmaSaadhaanPortal/1.0' },
-          signal: AbortSignal.timeout(7000),
-        });
-        if (!resp.ok) continue;
-        const xml = await resp.text();
-        const parsed = parseRssOrAtomFeed(xml, blogger.name);
-        const imported = feedItemsToBlogPosts(parsed, 'Guest Bloggers');
-        const seen = new Set(store.blogs.map((b) => b.title.toLowerCase()));
-        const fresh = imported.filter((p) => !seen.has(p.title.toLowerCase()));
-        if (fresh.length > 0) {
-          store.blogs = [...fresh, ...store.blogs];
-          importedCount += fresh.length;
-        }
-      } catch {
-        // Skip unreachable feed
-      }
-    }
-
-    writeStore(store);
-    res.json({ blogs: store.blogs, importedCount });
+    const result = await syncAllBloggerFeeds(store, true);
+    res.json({
+      blogs: result.blogs,
+      bloggers: result.bloggers,
+      importedCount: result.importedCount,
+      updatedCount: result.updatedCount,
+      lastBlogSyncAt: result.lastBlogSyncAt,
+    });
   });
 
-  // AMAZON BOOKS & MONTHLY AUTO-SYNC API
-  app.get('/api/books', async (_req, res) => {
+  // AMAZON BOOKS & LIVE AUTO-SYNC API
+  app.get('/api/books', async (req, res) => {
     const store = readStore();
-    if (store.bookFeedUrl && isMonthlySyncDue(store.lastBookSyncAt)) {
+    const force = req.query.refresh === '1' || req.query.refresh === 'true';
+    if (force || isAutoSyncDue(store.lastBookSyncAt, BOOK_AUTO_SYNC_TTL_MS)) {
       const synced = await syncBooksFromFeed(store);
+      res.setHeader('Cache-Control', 'no-store');
       res.json({
         books: synced.books,
         bookFeedUrl: store.bookFeedUrl,
         lastBookSyncAt: synced.lastBookSyncAt,
+        addedCount: synced.addedCount,
       });
       return;
     }
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
       books: store.books,
       bookFeedUrl: store.bookFeedUrl,
       lastBookSyncAt: store.lastBookSyncAt,
+      addedCount: 0,
     });
   });
 
