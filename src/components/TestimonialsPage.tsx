@@ -394,14 +394,18 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
               <span>{syncingGoogle ? 'Syncing Google...' : 'Sync Google Reviews'}</span>
             </button>
           )}
-
-          <a
-            href="#share-testimonial-form"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors whitespace-nowrap shrink-0"
+          <button
+            type="button"
+            onClick={() => {
+              document
+                .getElementById('share-testimonial-form')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <MessageSquarePlus className="w-4 h-4" />
             <span>Share Your Story</span>
-          </a>
+          </button>
         </div>
       </section>
 
