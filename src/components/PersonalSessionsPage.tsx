@@ -12,6 +12,9 @@ import {
   getCourseVisualVariant,
   MasterPracticeVisual,
 } from './MasterPracticeVisual';
+import { AppLink } from './AppLink';
+import { Breadcrumbs } from './Breadcrumbs';
+import { MedicalDisclaimer } from './MedicalDisclaimer';
 
 interface PersonalSessionsPageProps {
   selectedSessionId?: string;
@@ -25,26 +28,30 @@ export const PersonalSessionsPage: React.FC<PersonalSessionsPageProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-16 flex flex-col gap-10">
+      <Breadcrumbs
+        items={[{ label: '1-on-1 Healing Sessions' }]}
+        onNavigate={onNavigate}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={() => onNavigate('home')}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors"
+        <AppLink
+          to="home"
+          onNavigate={onNavigate}
+          className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors min-h-[44px]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Awakening Portal</span>
-        </button>
+        </AppLink>
 
-        <button
-          type="button"
-          onClick={() =>
-            onNavigate('session-booking', liveSessions[0].id)
-          }
-          className="px-5 py-2.5 rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+        <AppLink
+          to="session-booking"
+          preselectId={liveSessions[0].id}
+          onNavigate={onNavigate}
+          className="px-5 py-2.5 min-h-[44px] rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-2 whitespace-nowrap"
         >
           <span>Open 1-on-1 Session Booking</span>
           <ArrowRight className="w-3.5 h-3.5" />
-        </button>
+        </AppLink>
       </div>
 
       {/* Header with Visual */}
@@ -163,22 +170,23 @@ export const PersonalSessionsPage: React.FC<PersonalSessionsPageProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(session.path)}
-                      className="px-3 py-2 rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface-variant hover:text-primary transition-colors"
+                    <AppLink
+                      to={session.path}
+                      onNavigate={onNavigate}
+                      className="px-3 py-2 min-h-[44px] rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface-variant hover:text-primary transition-colors inline-flex items-center"
                     >
                       Details
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('session-booking', session.id)}
-                      className="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1 whitespace-nowrap"
+                    </AppLink>
+                    <AppLink
+                      to="session-booking"
+                      preselectId={session.id}
+                      onNavigate={onNavigate}
+                      className="px-3.5 py-2 min-h-[44px] rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1 whitespace-nowrap"
                     >
                       <Calendar className="w-3.5 h-3.5" />
                       <span>Book</span>
                       <ArrowRight className="w-3 h-3" />
-                    </button>
+                    </AppLink>
                   </div>
                 </div>
               </div>
@@ -186,6 +194,8 @@ export const PersonalSessionsPage: React.FC<PersonalSessionsPageProps> = ({
           );
         })}
       </div>
+
+      <MedicalDisclaimer />
     </div>
   );
 };

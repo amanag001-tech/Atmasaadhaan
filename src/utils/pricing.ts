@@ -18,7 +18,9 @@ import {
   resolveWiseTransferDetails,
 } from './currencies.js';
 
-export const BLESSING_CODE = 'BLISS90';
+export const TTC_DISCOUNT_CODE = 'BLISS90';
+export const BLESSING_CODE = TTC_DISCOUNT_CODE;
+export const SESSION_DISCOUNT_CODE = 'SHANTI10';
 export const BLESSING_DISCOUNT_RATE = 0.20;
 export const SESSION_DISCOUNT_RATE = 0.10;
 export const USD_TO_INR_RATE = 94;
@@ -89,6 +91,10 @@ export const COURSE_PAGE_PATHS: readonly PagePath[] = [
   'kundalini-yoga',
   'mindfulness',
   'swar-vigyan',
+  'online-yoga-teacher-training-in-india',
+  'live-online-pranayama-classes',
+  'online-kundalini-awakening-course',
+  'spiritual-energy-healing',
 ];
 
 export const SESSION_PAGE_PATHS: readonly PagePath[] = [
@@ -119,6 +125,23 @@ export function getSegmentDiscountPercent(path: PagePath): number {
     return 10;
   }
   return 0;
+}
+
+export function getDiscountCodeForRate(discountRate?: number): string {
+  if (
+    typeof discountRate === 'number' &&
+    Math.abs(discountRate - SESSION_DISCOUNT_RATE) < 0.01
+  ) {
+    return SESSION_DISCOUNT_CODE;
+  }
+  return TTC_DISCOUNT_CODE;
+}
+
+export function getSegmentDiscountCode(path: PagePath): string {
+  const pct = getSegmentDiscountPercent(path);
+  if (pct === 20) return TTC_DISCOUNT_CODE;
+  if (pct === 10) return SESSION_DISCOUNT_CODE;
+  return '';
 }
 
 export function getSegmentKindLabel(path: PagePath): string {
@@ -260,6 +283,16 @@ export function applyExchangeRateToPrograms(
         priceInr: nextInr,
         priceDisplay: `${formattedInr} / $${program.priceUsd} USD`,
         usdDisplay: `$${program.priceUsd} USD (${formattedInr} · Ongoing Program)`,
+      };
+    }
+    if (program.id.startsWith('7-days-')) {
+      const nextInr = convertUsdToInr(program.priceUsd, rate);
+      const formattedInr = formatInr(nextInr);
+      return {
+        ...program,
+        priceInr: nextInr,
+        priceDisplay: `${formatUsd(program.priceUsd)} (${formattedInr} INR)`,
+        usdDisplay: `${formatUsd(program.priceUsd)} · Complete 7-Day Program`,
       };
     }
     const nextInr =
@@ -535,8 +568,12 @@ export function parseCoursePreselect(
   return { course: matchedCourse, tier: matchedTier };
 }
 
-export function isBlessingCodeValid(code: string): boolean {
-  return code.trim().toUpperCase() === BLESSING_CODE;
+export function isBlessingCodeValid(
+  code: string,
+  discountRate: number = BLESSING_DISCOUNT_RATE
+): boolean {
+  const expectedCode = getDiscountCodeForRate(discountRate);
+  return code.trim().toUpperCase() === expectedCode;
 }
 
 export function calculateDiscountedPricing(args: {
@@ -558,7 +595,9 @@ export function calculateDiscountedPricing(args: {
     rates = activeUsdFxRates,
   } = args;
   const code = normalizeCurrencyCode(currency);
-  const applied = eligible && baseInr > 0 && isBlessingCodeValid(promoCode);
+  const expectedCode = getDiscountCodeForRate(discountRate);
+  const applied =
+    eligible && baseInr > 0 && isBlessingCodeValid(promoCode, discountRate);
   const discountInr = applied ? Math.round(baseInr * discountRate) : 0;
   const discountUsd = applied ? Math.round(baseUsd * discountRate) : 0;
 
@@ -580,6 +619,7 @@ export function calculateDiscountedPricing(args: {
 
   return {
     applied,
+    discountCode: applied ? expectedCode : '',
     discountPercent: applied ? Math.round(discountRate * 100) : 0,
     discountInr,
     discountUsd,
@@ -598,7 +638,11 @@ export function formatInr(amount: number, suffix?: string): string {
 }
 
 export function formatUsd(amount: number, suffix?: string): string {
-  const formatted = `$${amount.toLocaleString('en-US')} USD`;
+  const hasCents = !Number.isInteger(amount);
+  const formatted = `$${amount.toLocaleString('en-US', {
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: 2,
+  })} USD`;
   return suffix ? `${formatted} ${suffix}` : formatted;
 }
 
@@ -614,7 +658,7 @@ export function createCustomProgram(input: {
   highlightsText: string;
 }): ProgramItem {
   const cleanInr = Math.max(0, Math.round(input.priceInr));
-  const cleanUsd = Math.max(0, Math.round(input.priceUsd));
+  const cleanUsd = Math.max(0, Math.round(input.priceUsd * 100) / 100);
   const isFree = cleanInr === 0 && cleanUsd === 0;
   const highlights = input.highlightsText
     .split('\n')

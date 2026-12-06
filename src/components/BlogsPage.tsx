@@ -77,14 +77,20 @@ const BlogArticleCover: React.FC<{
   );
 };
 
-const renderRichInlineContent = (text: string, keyPrefix: string) =>
+const renderRichInlineContent = (
+  text: string,
+  keyPrefix: string,
+  depth = 0
+): React.ReactNode =>
   tokenizeRichInlineText(text).map((token, idx) => {
-    const key = `${keyPrefix}-${idx}`;
+    const key = `${keyPrefix}-${depth}-${idx}`;
     switch (token.type) {
       case 'bold':
         return (
           <strong key={key} className="font-semibold text-on-surface">
-            {token.text}
+            {depth < 2
+              ? renderRichInlineContent(token.text, key, depth + 1)
+              : token.text}
           </strong>
         );
       case 'highlight':
@@ -93,13 +99,17 @@ const renderRichInlineContent = (text: string, keyPrefix: string) =>
             key={key}
             className="bg-primary/20 text-on-surface border-b border-primary/50 px-1.5 py-0.5 rounded-sm font-medium"
           >
-            {token.text}
+            {depth < 2
+              ? renderRichInlineContent(token.text, key, depth + 1)
+              : token.text}
           </mark>
         );
       case 'italic':
         return (
           <em key={key} className="italic text-on-surface">
-            {token.text}
+            {depth < 2
+              ? renderRichInlineContent(token.text, key, depth + 1)
+              : token.text}
           </em>
         );
       case 'link':
@@ -129,14 +139,14 @@ const renderBlogContentBlocks = (lines: string[]) => {
         return (
           <hr
             key={key}
-            className="border-t border-outline-variant/20 my-2"
+            className="border-t border-outline-variant/20 my-3"
           />
         );
       case 'h2':
         return (
           <h2
             key={key}
-            className="font-serif text-2xl md:text-3xl font-semibold text-primary leading-snug pt-5 border-t border-outline-variant/15 first:border-t-0 first:pt-0"
+            className="font-serif text-2xl md:text-3xl font-semibold text-primary leading-snug pt-6 border-t border-outline-variant/15 first:border-t-0 first:pt-0 text-left"
           >
             {renderRichInlineContent(block.text, key)}
           </h2>
@@ -145,7 +155,7 @@ const renderBlogContentBlocks = (lines: string[]) => {
         return (
           <h3
             key={key}
-            className="font-serif text-xl md:text-2xl font-semibold text-on-surface leading-snug pt-3"
+            className="font-serif text-xl md:text-2xl font-semibold text-on-surface leading-snug pt-3 text-left"
           >
             {renderRichInlineContent(block.text, key)}
           </h3>
@@ -154,7 +164,7 @@ const renderBlogContentBlocks = (lines: string[]) => {
         return (
           <ul
             key={key}
-            className="flex flex-col gap-2.5 pl-6 list-disc marker:text-primary text-base md:text-[17px] text-on-surface-variant leading-relaxed"
+            className="flex flex-col gap-3 pl-6 list-disc marker:text-primary text-[18px] text-on-surface-variant leading-[1.8] text-left"
           >
             {block.items.map((item, itemIdx) => (
               <li key={`${key}-li-${itemIdx}`} className="pl-1">
@@ -167,7 +177,7 @@ const renderBlogContentBlocks = (lines: string[]) => {
         return (
           <ol
             key={key}
-            className="flex flex-col gap-2.5 pl-6 list-decimal marker:text-primary marker:font-semibold text-base md:text-[17px] text-on-surface-variant leading-relaxed"
+            className="flex flex-col gap-3 pl-6 list-decimal marker:text-primary marker:font-semibold text-[18px] text-on-surface-variant leading-[1.8] text-left"
           >
             {block.items.map((item, itemIdx) => (
               <li key={`${key}-oli-${itemIdx}`} className="pl-1">
@@ -180,7 +190,7 @@ const renderBlogContentBlocks = (lines: string[]) => {
         return (
           <blockquote
             key={key}
-            className="border-l-2 border-primary/60 pl-4 py-1 text-base md:text-[17px] italic text-on-surface leading-relaxed"
+            className="border-l-2 border-primary/60 pl-5 py-1.5 text-[18px] italic text-on-surface leading-[1.8] text-left bg-surface-container-low/50 rounded-r-xl"
           >
             {renderRichInlineContent(block.text, key)}
           </blockquote>
@@ -190,7 +200,7 @@ const renderBlogContentBlocks = (lines: string[]) => {
         return (
           <p
             key={key}
-            className="text-base md:text-[17px] text-on-surface-variant leading-relaxed"
+            className="text-[18px] text-on-surface-variant leading-[1.8] text-left"
           >
             {renderRichInlineContent(block.text, key)}
           </p>
@@ -362,23 +372,26 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({
 
     return (
       <div className="max-w-4xl mx-auto px-5 lg:px-10 py-10 lg:py-16 flex flex-col gap-10">
-        <div className="flex items-center justify-between gap-4 border-b border-outline-variant/15 pb-4">
-          <button
-            type="button"
-            onClick={closeArticle}
-            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary transition-colors"
+        <div className="max-w-3xl mx-auto w-full flex items-center justify-between gap-4 border-b border-outline-variant/15 pb-4">
+          <a
+            href="/blog"
+            onClick={(e) => {
+              e.preventDefault();
+              closeArticle();
+            }}
+            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary transition-colors min-h-[44px]"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to All Blog Articles</span>
-          </button>
+          </a>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant">
             <Clock className="w-3.5 h-3.5 text-primary" />
             <span>{selectedPost.readTime}</span>
           </span>
         </div>
 
-        <article className="flex flex-col gap-8">
-          <header className="flex flex-col gap-4 max-w-[70ch]">
+        <article className="max-w-3xl mx-auto w-full flex flex-col gap-8">
+          <header className="flex flex-col gap-4 w-full text-left">
             <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-secondary">
               <span>{selectedPost.category}</span>
               <span aria-hidden="true">·</span>
@@ -391,8 +404,8 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({
               {selectedPost.title}
             </h1>
 
-            <p className="text-base md:text-lg text-on-surface-variant leading-relaxed">
-              {selectedPost.summary}
+            <p className="text-[18px] text-on-surface-variant leading-[1.75]">
+              {renderRichInlineContent(selectedPost.summary, 'article-summary')}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-on-surface-variant">
@@ -407,77 +420,72 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({
             </div>
           </header>
 
-          <div className="rounded-2xl overflow-hidden border border-outline-variant/20 shadow-lg">
+          <div className="rounded-2xl overflow-hidden border border-outline-variant/20 shadow-lg w-full">
             <BlogArticleCover post={selectedPost} className="h-56 md:h-72 w-full" />
           </div>
 
-          <div className="rounded-2xl bg-surface-container-low p-5 md:p-6 border border-primary/25 flex items-start gap-3.5 max-w-[70ch]">
-            <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-            <p className="text-sm md:text-base text-on-surface leading-relaxed">
+          <div className="rounded-2xl bg-surface-container-low p-5 md:p-6 border border-primary/25 flex items-start gap-3.5 w-full text-left">
+            <Sparkles className="w-5 h-5 text-primary shrink-0 mt-1" />
+            <p className="text-[17px] text-on-surface leading-relaxed">
               <strong className="text-primary font-semibold">Core Essence:</strong>{' '}
-              {selectedPost.keyTakeaway}
+              {renderRichInlineContent(selectedPost.keyTakeaway, 'article-takeaway')}
             </p>
           </div>
 
           {/* Intro & Structured H2 / H3 Sections */}
-          <div className="flex flex-col gap-6 max-w-[70ch]">
+          <div className="flex flex-col gap-6 w-full text-left">
             {selectedPost.sections && selectedPost.sections.length > 0 ? (
               <>
                 <div className="flex flex-col gap-4">
-                  {selectedPost.content.map((para, i) => (
-                    <p
-                      key={`intro-${i}`}
-                      className="text-base md:text-[17px] text-on-surface-variant leading-relaxed"
-                    >
-                      {para}
-                    </p>
-                  ))}
+                  {renderBlogContentBlocks(selectedPost.content)}
                 </div>
 
                 {selectedPost.sections.map((section, secIdx) => (
                   <section
                     key={section.heading}
-                    className="flex flex-col gap-4 pt-4 border-t border-outline-variant/15"
+                    className="flex flex-col gap-4 pt-5 border-t border-outline-variant/15"
                   >
                     <h2 className="font-serif text-2xl md:text-3xl font-semibold text-primary leading-snug">
-                      {section.heading}
+                      {renderRichInlineContent(section.heading, `sec-${secIdx}-h2`)}
                     </h2>
 
                     {section.paragraphs.map((p, pIdx) => (
                       <p
                         key={`sec-${secIdx}-p-${pIdx}`}
-                        className="text-base md:text-[17px] text-on-surface-variant leading-relaxed"
+                        className="text-[18px] text-on-surface-variant leading-[1.8]"
                       >
-                        {p}
+                        {renderRichInlineContent(p, `sec-${secIdx}-p-${pIdx}`)}
                       </p>
                     ))}
 
                     {section.bullets && section.bullets.length > 0 && (
-                      <ul className="flex flex-col gap-2 pl-5 list-disc text-base text-on-surface-variant leading-relaxed">
+                      <ul className="flex flex-col gap-2.5 pl-6 list-disc marker:text-primary text-[18px] text-on-surface-variant leading-[1.8]">
                         {section.bullets.map((bullet, bIdx) => (
-                          <li key={`sec-${secIdx}-b-${bIdx}`}>{bullet}</li>
+                          <li key={`sec-${secIdx}-b-${bIdx}`} className="pl-1">
+                            {renderRichInlineContent(bullet, `sec-${secIdx}-b-${bIdx}`)}
+                          </li>
                         ))}
                       </ul>
                     )}
 
                     {section.subheadings?.map((sub, subIdx) => (
-                      <div key={sub.title} className="flex flex-col gap-2.5 pt-2">
+                      <div key={sub.title} className="flex flex-col gap-3 pt-2">
                         <h3 className="font-serif text-xl md:text-2xl font-semibold text-on-surface leading-snug">
-                          {sub.title}
+                          {renderRichInlineContent(sub.title, `sub-${secIdx}-${subIdx}-h3`)}
                         </h3>
                         {sub.paragraphs.map((sp, spIdx) => (
                           <p
                             key={`sub-${secIdx}-${subIdx}-p-${spIdx}`}
-                            className="text-base md:text-[17px] text-on-surface-variant leading-relaxed"
+                            className="text-[18px] text-on-surface-variant leading-[1.8]"
                           >
-                            {sp}
+                            {renderRichInlineContent(sp, `sub-${secIdx}-${subIdx}-p-${spIdx}`)}
                           </p>
                         ))}
                         {sub.bullets && sub.bullets.length > 0 && (
-                          <ul className="flex flex-col gap-2 pl-5 list-disc text-base text-on-surface-variant leading-relaxed pt-1">
+                          <ul className="flex flex-col gap-2.5 pl-6 list-disc marker:text-primary text-[18px] text-on-surface-variant leading-[1.8] pt-1">
                             {sub.bullets.map((bullet, sbIdx) => (
-                              <li key={`sub-${secIdx}-${subIdx}-b-${sbIdx}`}>
-                                {bullet}
+                              <li key={`sub-${secIdx}-${subIdx}-b-${sbIdx}`} className="pl-1">
+                                {renderRichInlineContent(bullet, `sub-${secIdx}-${subIdx}-b-${sbIdx}`)}
                               </li>
                             ))}
                           </ul>
@@ -497,7 +505,7 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({
           {/* Mandatory End-of-Article Discovery Call Banner */}
           <aside
             aria-label="Book a Free Discovery Call"
-            className="mt-4 rounded-3xl bg-gradient-to-br from-surface-container-high via-surface-container to-surface-container-low border border-primary/35 p-7 md:p-9 shadow-xl flex flex-col gap-5"
+            className="mt-4 rounded-3xl bg-gradient-to-br from-surface-container-high via-surface-container to-surface-container-low border border-primary/35 p-7 md:p-9 shadow-xl flex flex-col gap-5 w-full"
           >
             <div className="flex flex-col gap-2">
               <span className="text-[11px] font-bold uppercase tracking-widest text-secondary">
@@ -506,79 +514,106 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({
               <h2 className="font-serif text-2xl md:text-3xl font-semibold text-primary leading-tight">
                 Book a Free Discovery Call
               </h2>
-              <p className="text-sm md:text-base text-on-surface-variant leading-relaxed max-w-2xl">
+              <p className="text-base text-on-surface-variant leading-relaxed max-w-2xl">
                 Unsure whether to begin with an Online Yoga Teacher Training cohort, Live Online Pranayama Classes, or a 1-on-1 Spiritual Energy Healing session? Speak directly with Chandra Prakash Kediya across EST, GMT, CET, AEST, or IST before enrolling.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => onNavigate?.('contact-us')}
-                className="px-6 py-3 rounded-full bg-primary-container text-on-primary text-xs font-bold uppercase tracking-wider hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+              <a
+                href="/contact-us"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('contact-us');
+                  }
+                }}
+                className="px-6 py-3 min-h-[44px] rounded-full bg-primary-container text-on-primary text-xs font-bold uppercase tracking-wider hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-2 whitespace-nowrap"
               >
                 <CalendarCheck className="w-4 h-4" />
                 <span>Book a Free Discovery Call</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </a>
 
               <a
                 href={OFFICIAL_LINKS.whatsappInternationalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-5 py-3 rounded-full bg-surface-container-lowest border border-tertiary/35 text-tertiary text-xs font-semibold hover:bg-surface-variant transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                className="px-5 py-3 min-h-[44px] rounded-full bg-surface-container-lowest border border-tertiary/35 text-tertiary text-xs font-semibold hover:bg-surface-variant transition-colors inline-flex items-center gap-2 whitespace-nowrap"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>WhatsApp Discovery Inquiry</span>
               </a>
 
-              <button
-                type="button"
-                onClick={() => onNavigate?.('session-booking')}
-                className="px-4 py-3 rounded-full text-secondary text-xs font-semibold hover:text-primary transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+              <a
+                href="/session-booking"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('session-booking');
+                  }
+                }}
+                className="px-4 py-3 min-h-[44px] rounded-full text-secondary text-xs font-semibold hover:text-primary transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <span>Or Book a $32 Healing Session</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </a>
             </div>
           </aside>
         </article>
 
         {/* Continue Reading Related Articles */}
         {relatedPosts.length > 0 && (
-          <section className="pt-6 border-t border-outline-variant/15 flex flex-col gap-5">
+          <section className="max-w-3xl mx-auto w-full pt-6 border-t border-outline-variant/15 flex flex-col gap-5">
             <h2 className="font-serif text-2xl font-semibold text-on-surface">
               Continue Reading
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {relatedPosts.map((related) => (
-                <article
-                  key={related.id}
-                  className="bg-surface-container rounded-2xl p-5 border border-outline-variant/20 hover:border-primary/40 transition-colors flex flex-col justify-between gap-4"
-                >
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2 text-[11px] font-semibold text-secondary uppercase tracking-wider">
-                      <span>{related.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{related.readTime}</span>
-                    </div>
-                    <h3 className="font-serif text-xl font-semibold text-on-surface leading-snug">
-                      {related.title}
-                    </h3>
-                    <p className="text-xs text-on-surface-variant leading-relaxed line-clamp-2">
-                      {related.summary}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => openArticle(related)}
-                    className="self-start inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-secondary transition-colors"
+              {relatedPosts.map((related) => {
+                const relatedHref = `/blog/${encodeURIComponent(
+                  related.slug || related.id
+                )}`;
+                return (
+                  <article
+                    key={related.id}
+                    className="bg-surface-container rounded-2xl p-5 border border-outline-variant/20 hover:border-primary/40 transition-colors flex flex-col justify-between gap-4"
                   >
-                    <span>Read Article</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </article>
-              ))}
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-2 text-[11px] font-semibold text-secondary uppercase tracking-wider">
+                        <span>{related.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{related.readTime}</span>
+                      </div>
+                      <h3 className="font-serif text-xl font-semibold text-on-surface leading-snug">
+                        <a
+                          href={relatedHref}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            openArticle(related);
+                          }}
+                          className="hover:text-primary transition-colors"
+                        >
+                          {related.title}
+                        </a>
+                      </h3>
+                      <p className="text-xs text-on-surface-variant leading-relaxed line-clamp-2">
+                        {related.summary}
+                      </p>
+                    </div>
+                    <a
+                      href={relatedHref}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        openArticle(related);
+                      }}
+                      className="self-start inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-secondary transition-colors py-1"
+                    >
+                      <span>Read Article</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                  </article>
+                );
+              })}
             </div>
           </section>
         )}
@@ -949,85 +984,104 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({
 
       {/* Articles Directory Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {visiblePosts.map((post) => (
-          <article
-            key={post.id}
-            className="bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 flex flex-col justify-between hover:border-primary/40 transition-colors shadow-md"
-          >
-            <div>
-              <BlogArticleCover post={post} className="h-44 w-full" />
-
-              <div className="p-6 pb-4 flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2 text-xs text-on-surface-variant">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-secondary">
-                      {post.category}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{post.publishedAt}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-primary" />
-                      {post.readTime}
-                    </span>
-                  </div>
-                  {post.id.startsWith('blog-') && (
-                    <button
-                      type="button"
-                      aria-label={`Delete '${post.title}'`}
-                      onClick={() => onDeleteBlog(post.id)}
-                      className="p-1.5 rounded bg-surface-container-low text-on-surface-variant hover:text-error transition-colors"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                <h2 className="font-serif text-2xl font-semibold text-on-surface leading-snug">
-                  <button
-                    type="button"
-                    onClick={() => openArticle(post)}
-                    className="text-left hover:text-primary transition-colors"
-                  >
-                    {post.title}
-                  </button>
-                </h2>
-
-                <p className="text-sm text-on-surface-variant leading-relaxed">
-                  {post.summary}
-                </p>
-              </div>
-            </div>
-
-            <div className="px-6 py-4 border-t border-outline-variant/20 flex items-center justify-between gap-3">
-              <span className="text-xs text-on-surface-variant font-medium">
-                By {post.author}
-              </span>
-              <div className="flex items-center gap-2">
-                {post.sourceUrl && (
-                  <a
-                    href={post.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container-low text-xs font-semibold text-secondary hover:text-primary transition-colors"
-                  >
-                    <span>Source</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => openArticle(post)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-high hover:bg-primary-container hover:text-on-primary text-on-surface text-xs font-semibold transition-colors whitespace-nowrap"
+        {visiblePosts.map((post) => {
+          const postHref = `/blog/${encodeURIComponent(post.slug || post.id)}`;
+          return (
+            <article
+              key={post.id}
+              className="bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 flex flex-col justify-between hover:border-primary/40 transition-colors shadow-md"
+            >
+              <div>
+                <a
+                  href={postHref}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openArticle(post);
+                  }}
+                  aria-label={`Open article ${post.title}`}
+                  className="block"
                 >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>Read Article</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                  <BlogArticleCover post={post} className="h-44 w-full" />
+                </a>
+
+                <div className="p-6 pb-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2 text-xs text-on-surface-variant">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-secondary">
+                        {post.category}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{post.publishedAt}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3 h-3 text-primary" />
+                        {post.readTime}
+                      </span>
+                    </div>
+                    {post.id.startsWith('blog-') && (
+                      <button
+                        type="button"
+                        aria-label={`Delete '${post.title}'`}
+                        onClick={() => onDeleteBlog(post.id)}
+                        className="p-1.5 rounded bg-surface-container-low text-on-surface-variant hover:text-error transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <h2 className="font-serif text-2xl font-semibold text-on-surface leading-snug">
+                    <a
+                      href={postHref}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        openArticle(post);
+                      }}
+                      className="text-left hover:text-primary transition-colors"
+                    >
+                      {post.title}
+                    </a>
+                  </h2>
+
+                  <p className="text-sm text-on-surface-variant leading-relaxed">
+                    {renderRichInlineContent(post.summary, `card-summary-${post.id}`)}
+                  </p>
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
+
+              <div className="px-6 py-4 border-t border-outline-variant/20 flex items-center justify-between gap-3">
+                <span className="text-xs text-on-surface-variant font-medium">
+                  By {post.author}
+                </span>
+                <div className="flex items-center gap-2">
+                  {post.sourceUrl && (
+                    <a
+                      href={post.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container-low text-xs font-semibold text-secondary hover:text-primary transition-colors"
+                    >
+                      <span>Source</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  <a
+                    href={postHref}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      openArticle(post);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-lg bg-surface-container-high hover:bg-primary-container hover:text-on-primary text-on-surface text-xs font-semibold transition-colors whitespace-nowrap"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Read Article</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   );

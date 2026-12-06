@@ -55,19 +55,22 @@ export const ExchangeRateProvider: React.FC<{ children: React.ReactNode }> = ({
   const [rates, setRates] = useState<Record<string, number>>({
     ...DEFAULT_USD_FX_RATES,
   });
-  const [selectedCurrency, setSelectedCurrencyState] = useState<CurrencyMode>(
-    () => {
-      try {
-        const stored = localStorage.getItem(SELECTED_CURRENCY_STORAGE_KEY);
-        return stored ? normalizeCurrencyCode(stored) : 'USD';
-      } catch {
-        return 'USD';
-      }
-    }
-  );
+  const [selectedCurrency, setSelectedCurrencyState] =
+    useState<CurrencyMode>('USD');
   const [source, setSource] = useState<string>('AtmaSaadhaan Reference');
   const [updatedAt, setUpdatedAt] = useState<string>('');
   const [isLive, setIsLive] = useState<boolean>(false);
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(SELECTED_CURRENCY_STORAGE_KEY);
+      if (stored) {
+        setSelectedCurrencyState(normalizeCurrencyCode(stored));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   const setSelectedCurrency = useCallback((nextCurrency: CurrencyMode) => {
     const code = normalizeCurrencyCode(nextCurrency);

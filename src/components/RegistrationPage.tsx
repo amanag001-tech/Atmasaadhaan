@@ -55,7 +55,9 @@ import {
   normalizeGatewaySelection,
   normalizeMultiCurrencyAmount,
   parseCoursePreselect,
+  SESSION_DISCOUNT_CODE,
   SESSION_DISCOUNT_RATE,
+  TTC_DISCOUNT_CODE,
   WISE_MIN_USD,
 } from '../utils/pricing';
 import {
@@ -182,9 +184,12 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
   const [preferredSlot, setPreferredSlot] = useState('');
   const [experienceLevel, setExperienceLevel] = useState('');
   const [intentionNotes, setIntentionNotes] = useState('');
+  const [botcheck, setBotcheck] = useState(false);
   const [promoCode, setPromoCode] = useState(
-    mode === 'course-registration' || mode === 'session-booking' || autoApplyBlessing
-      ? 'BLISS90'
+    mode === 'session-booking'
+      ? SESSION_DISCOUNT_CODE
+      : mode === 'course-registration' || autoApplyBlessing
+      ? TTC_DISCOUNT_CODE
       : ''
   );
   const [error, setError] = useState('');
@@ -345,14 +350,14 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
       const parsed = parseCoursePreselect(preselectId, liveCourses);
       setSelectedCourseId(parsed.course.id);
       setSelectedTierId(parsed.tier.id);
-      setPromoCode('BLISS90');
+      setPromoCode(TTC_DISCOUNT_CODE);
     } else if (mode === 'session-booking') {
       setSelectedOtherId(
         preselectId && liveSessions.some((s) => s.id === preselectId)
           ? preselectId
           : liveSessions[0].id
       );
-      setPromoCode('BLISS90');
+      setPromoCode(SESSION_DISCOUNT_CODE);
     } else {
       setSelectedOtherId(
         preselectId && selectablePrograms.some((p) => p.id === preselectId)
@@ -390,8 +395,10 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
   useEffect(() => {
     if (mode === 'program-registration') {
       setPromoCode('');
-    } else if (autoApplyBlessing || mode === 'course-registration' || mode === 'session-booking') {
-      setPromoCode('BLISS90');
+    } else if (mode === 'session-booking') {
+      setPromoCode(SESSION_DISCOUNT_CODE);
+    } else if (autoApplyBlessing || mode === 'course-registration') {
+      setPromoCode(TTC_DISCOUNT_CODE);
     }
   }, [autoApplyBlessing, mode]);
 
@@ -863,6 +870,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
           : undefined,
       gatewaySelected: effectiveGateway,
       discountApplied: pricing.applied,
+      discountCode: pricing.discountCode || undefined,
       currency: activeCurrency,
       amountPaid: displayFinalLocal,
       amountLocal: displayFinalLocal,
@@ -883,6 +891,10 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (botcheck) {
+      setError('Submission blocked by automated spam protection.');
+      return;
+    }
     let overrideForm: AstrologyConsultationIntakeInput | undefined;
     let overrideChart: ReturnType<typeof generateBirthChart> | undefined;
 
@@ -1384,6 +1396,16 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
           noValidate
           className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
         >
+          <input
+            type="checkbox"
+            name="botcheck"
+            tabIndex={-1}
+            autoComplete="off"
+            checked={botcheck}
+            onChange={(e) => setBotcheck(e.target.checked)}
+            className="hidden"
+            aria-hidden="true"
+          />
           {/* Left Individual Course / Offering Form Fields */}
           <div className="lg:col-span-7 bg-surface-container rounded-3xl p-6 lg:p-8 border border-outline-variant/20 flex flex-col gap-5">
             {mode === 'course-registration' && (
@@ -1526,6 +1548,41 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                       </strong>{' '}
                       at live rate ₹{rate.toFixed(2)}/$1 USD). Complete enrollment via UPI QR, PayPal, Wise, or Card Payment.
                     </p>
+                  </div>
+                )}
+
+                {currentProgram?.id.startsWith('7-days-') && (
+                  <div className="rounded-2xl bg-surface-container-low border border-primary/35 p-4 flex flex-col gap-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                        {currentProgram.badgeText} · Worldwide Live
+                      </span>
+                      <span className="text-[11px] font-semibold text-secondary tabular-nums">
+                        {currentProgram.dailyDuration || '60 Minutes Daily'}
+                      </span>
+                    </div>
+                    {currentProgram.subtitleTag && (
+                      <p className="text-xs font-semibold text-on-surface">
+                        “{currentProgram.subtitleTag}”
+                      </p>
+                    )}
+                    <p className="text-xs text-on-surface-variant leading-relaxed">
+                      Global Fee:{' '}
+                      <strong className="text-primary tabular-nums">
+                        {formatUsd(currentProgram.priceUsd)}
+                      </strong>{' '}
+                      ({formatInr(currentProgram.priceInr)} at live ₹{rate.toFixed(2)}/$1 USD). Schedule: {currentProgram.scheduleLabel}.
+                    </p>
+                    {currentProgram.benefits && currentProgram.benefits.length > 0 && (
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-on-surface-variant pt-1">
+                        {currentProgram.benefits.map((b) => (
+                          <li key={b} className="inline-flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-tertiary shrink-0" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 )}
 
@@ -3064,23 +3121,32 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
             )}
           </div>
 
-          {/* Right Summary, 20% Discount & Pay Now Card */}
+          {/* Right Summary, Promo Code & Pay Now Card */}
           <div className="lg:col-span-5 bg-surface-container-low rounded-3xl p-6 lg:p-8 border border-outline-variant/20 flex flex-col gap-5">
             <div className="rounded-2xl overflow-hidden border border-outline-variant/20">
-              <MasterPracticeVisual
-                variant={
-                  mode === 'course-registration'
-                    ? getCourseVisualVariant(currentCourse.id)
-                    : mode === 'session-booking'
-                    ? getCourseVisualVariant(currentSession.visualVariant)
-                    : getProgramVisualVariant(
-                        currentProgram?.id || 'sunday-seva',
-                        currentProgram?.title || ''
-                      )
-                }
-                compact
-                className="h-40 w-full"
-              />
+              {mode === 'program-registration' && currentProgram?.posterImage ? (
+                <img
+                  src={currentProgram.posterImage}
+                  alt={`${currentProgram.title} — AtmaSaadhaan 7-Day Meditation Program`}
+                  className="w-full h-56 object-cover object-top"
+                  loading="lazy"
+                />
+              ) : (
+                <MasterPracticeVisual
+                  variant={
+                    mode === 'course-registration'
+                      ? getCourseVisualVariant(currentCourse.id)
+                      : mode === 'session-booking'
+                      ? getCourseVisualVariant(currentSession.visualVariant)
+                      : getProgramVisualVariant(
+                          currentProgram?.id || 'sunday-seva',
+                          currentProgram?.title || ''
+                        )
+                  }
+                  compact
+                  className="h-40 w-full"
+                />
+              )}
             </div>
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
@@ -3112,8 +3178,8 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                   <Tag className="w-3.5 h-3.5 text-secondary" />
                   <span>
                     {mode === 'session-booking'
-                      ? '1-on-1 Session Blessing Code (10% Off Only)'
-                      : 'TTC Seeker Blessing Code (20% Off)'}
+                      ? `1-on-1 Session Promo Code: ${SESSION_DISCOUNT_CODE} (10% Off Only)`
+                      : `TTC Seeker Promo Code: ${TTC_DISCOUNT_CODE} (20% Off)`}
                   </span>
                 </label>
                 <div className="flex gap-2">
@@ -3122,27 +3188,42 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                     type="text"
                     value={promoCode}
                     onChange={(e) => setPromoCode(e.target.value)}
-                    placeholder="Enter BLISS90"
+                    placeholder={
+                      mode === 'session-booking'
+                        ? `Enter ${SESSION_DISCOUNT_CODE}`
+                        : `Enter ${TTC_DISCOUNT_CODE}`
+                    }
                     className="flex-1 px-3.5 py-2.5 rounded-lg bg-surface-container border border-outline-variant/25 font-mono text-xs uppercase text-secondary focus:outline-none focus:border-primary"
                   />
                   <button
                     type="button"
-                    onClick={() => setPromoCode('BLISS90')}
+                    onClick={() =>
+                      setPromoCode(
+                        mode === 'session-booking'
+                          ? SESSION_DISCOUNT_CODE
+                          : TTC_DISCOUNT_CODE
+                      )
+                    }
                     className="px-3.5 py-2.5 rounded-lg bg-surface-container-high text-xs font-semibold text-primary hover:bg-surface-variant transition-colors whitespace-nowrap"
                   >
-                    Apply BLISS90
+                    Apply{' '}
+                    {mode === 'session-booking'
+                      ? SESSION_DISCOUNT_CODE
+                      : TTC_DISCOUNT_CODE}
                   </button>
                 </div>
                 {pricing.applied && (
                   <p className="text-xs text-tertiary font-medium">
-                    BLISS90 applied — {pricing.discountPercent}% discount active
-                    {mode === 'session-booking' ? ' (10% max for 1-on-1 sessions).' : '.'}
+                    {pricing.discountCode} applied — {pricing.discountPercent}% discount active
+                    {mode === 'session-booking'
+                      ? ` (10% max for 1-on-1 sessions; use ${TTC_DISCOUNT_CODE} for 20% off TTC courses).`
+                      : '.'}
                   </p>
                 )}
               </div>
             ) : (
               <div className="rounded-xl bg-surface-container border border-outline-variant/20 px-3.5 py-2.5 text-xs text-on-surface-variant">
-                Donation / Energy Exchange sessions carry no promotional discount, no EMI options, and cannot be attended free.
+                Donation, Sunday Community Meditation, 7-Day Mantra Programs, and 51-Day Sadhana carry fixed transparent pricing without promotional discounts.
               </div>
             )}
 
@@ -3161,7 +3242,9 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
               </div>
               {pricing.applied && (
                 <div className="flex justify-between text-tertiary">
-                  <span>BLISS90 Blessing ({pricing.discountPercent}%)</span>
+                  <span>
+                    {pricing.discountCode} Blessing ({pricing.discountPercent}%)
+                  </span>
                   <span className="tabular-nums">
                     -{formatCurrencyAmount(pricing.discountLocal, activeCurrency, billingPeriod)}
                   </span>

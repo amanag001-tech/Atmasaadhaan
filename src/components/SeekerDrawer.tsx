@@ -69,14 +69,14 @@ export const SeekerDrawer: React.FC<SeekerDrawerProps> = ({
               <div className="flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-primary uppercase tracking-wider">
-                    Code BLISS90
+                    BLISS90 &amp; SHANTI10
                   </span>
                   <span className="text-xs font-semibold text-tertiary">
                     20% TTC · 10% 1-on-1 Active
                   </span>
                 </div>
                 <p className="text-xs text-on-surface-variant mt-1">
-                  Your claimed <span className="font-mono text-secondary">BLISS90</span> blessing gives 20% off TTC Courses and 10% off 1-on-1 Sessions (no discount on donations).
+                  Active seeker blessings: <span className="font-mono text-secondary">BLISS90</span> for 20% off TTC Courses and <span className="font-mono text-secondary">SHANTI10</span> for 10% off 1-on-1 Sessions (no discount on donations or group programs).
                 </p>
               </div>
             </div>
@@ -191,7 +191,9 @@ export const SeekerDrawer: React.FC<SeekerDrawerProps> = ({
                       {reg.amountPaid === 0
                         ? 'Energy Exchange'
                         : `${formatCurrencyAmount(reg.amountPaid, reg.currency)}${
-                            reg.discountApplied ? ' (BLISS90)' : ''
+                            reg.discountApplied
+                              ? ` (${reg.discountCode || (reg.kind === 'session' ? 'SHANTI10' : 'BLISS90')})`
+                              : ''
                           }`}
                     </span>
                   </div>

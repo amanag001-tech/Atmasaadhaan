@@ -44,6 +44,7 @@ import {
   StudentStoryItem,
 } from '../utils/testimonials';
 import { AiSanctuaryAssistant } from './AiSanctuaryAssistant';
+import { AppLink } from './AppLink';
 import { BookCoverArt } from './BookCoverArt';
 import { BookExcerptModal } from './BookExcerptModal';
 import { BookFormatsGrid } from './BookFormatsGrid';
@@ -56,6 +57,7 @@ import {
   getProgramVisualVariant,
   MasterPracticeVisual,
 } from './MasterPracticeVisual';
+import { MedicalDisclaimer } from './MedicalDisclaimer';
 import { QuickPaymentPanel } from './QuickPaymentPanel';
 import {
   ClientGooglePlaceSnapshot,
@@ -123,10 +125,10 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div className="flex flex-col w-full">
-      <div className="relative w-full overflow-hidden">
+      <div className="relative w-full overflow-hidden bg-sacred-mandala">
         {/* Ambient Cosmic & Saffron Background Glows */}
         <div
-          className="absolute -top-44 right-[8%] w-[680px] h-[680px] bg-indigo-500/15 rounded-full blur-[150px] pointer-events-none"
+          className="absolute -top-44 right-[8%] w-[680px] h-[680px] bg-indigo-500/10 rounded-full blur-[150px] pointer-events-none"
           aria-hidden="true"
         />
         <div
@@ -148,14 +150,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                 Sunday Community Meditation: 8:00 AM EST · 1:00 PM GMT · 2:00 PM CET · 11:00 PM AEST · 6:30 PM IST (Energy Exchange Required)
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('program-registration', 'sunday-seva')}
-              className="inline-flex items-center gap-1.5 text-secondary hover:text-primary transition-colors font-bold uppercase tracking-wider whitespace-nowrap shrink-0"
+            <AppLink
+              to="program-registration"
+              preselectId="sunday-seva"
+              onNavigate={onNavigate}
+              className="inline-flex items-center gap-1.5 text-secondary hover:text-primary transition-colors font-bold uppercase tracking-wider whitespace-nowrap shrink-0 py-1"
             >
               <span>Sunday Registration</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            </AppLink>
           </div>
         </div>
 
@@ -177,19 +180,39 @@ export const HomePage: React.FC<HomePageProps> = ({
                 Guided live from Kolkata, India by Himalayan practitioner <strong className="text-on-surface font-semibold">Chandra Prakash Kediya</strong>, AtmaSaadhaan brings classical <strong className="text-on-surface font-semibold">Online Yoga Teacher Training from India</strong>, <strong className="text-on-surface font-semibold">Live Online Pranayama Classes</strong>, a grounded <strong className="text-on-surface font-semibold">Online Kundalini Awakening Course</strong>, and compassionate <strong className="text-on-surface font-semibold">Spiritual Energy Healing</strong> directly to students across the USA, UK, Europe, and Australia—transparently priced in USD ($).
               </p>
 
-              {/* Prominent Enquiries & Course Booking Row */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('course-registration')}
-                  className="px-5 py-3 rounded-full bg-primary-container text-on-primary font-semibold text-xs sm:text-sm shadow-lg shadow-primary-container/20 hover:bg-secondary-container hover:text-on-secondary-container transition-all inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+              {/* Primary Discovery Call & Course Exploration Row */}
+              <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                <AppLink
+                  to="contact-us"
+                  onNavigate={onNavigate}
+                  className="px-6 py-3.5 min-h-[44px] rounded-full bg-primary-container text-on-primary font-semibold text-sm shadow-lg shadow-primary-container/20 hover:bg-secondary-container hover:text-on-secondary-container transition-all inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                 >
-                  <Sparkles className="w-4 h-4" />
+                  <Calendar className="w-4 h-4" />
+                  <span>Book a Free Discovery Call</span>
+                </AppLink>
+                <AppLink
+                  to="ttc-courses"
+                  onNavigate={onNavigate}
+                  className="px-6 py-3.5 min-h-[44px] rounded-full bg-surface-container-high border border-outline-variant/35 text-on-surface font-semibold text-sm hover:border-primary/50 hover:text-primary transition-all inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                >
+                  <span>Explore Courses</span>
+                  <ArrowRight className="w-4 h-4" />
+                </AppLink>
+              </div>
+
+              {/* Direct Enrollment, Phone & WhatsApp Quick Access */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <AppLink
+                  to="course-registration"
+                  onNavigate={onNavigate}
+                  className="px-4 py-2.5 min-h-[44px] rounded-full bg-surface-container border border-primary/30 text-primary font-semibold text-xs hover:bg-primary-container hover:text-on-primary transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
                   <span>Enroll Live in USD ($)</span>
-                </button>
+                </AppLink>
                 <a
                   href={`tel:${OFFICIAL_LINKS.phonePrimary.replace(/\s+/g, '')}`}
-                  className="px-4 py-3 rounded-full bg-surface-container-high border border-outline-variant/25 text-on-surface font-semibold text-xs sm:text-sm hover:border-primary/50 hover:text-primary transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="px-4 py-2.5 min-h-[44px] rounded-full bg-surface-container-high border border-outline-variant/25 text-on-surface font-semibold text-xs hover:border-primary/50 hover:text-primary transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <Phone className="w-3.5 h-3.5 text-primary" />
                   <span>Call {OFFICIAL_LINKS.phonePrimary}</span>
@@ -198,7 +221,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   href={OFFICIAL_LINKS.whatsappPrimary}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-3 rounded-full bg-tertiary text-on-tertiary font-semibold text-xs sm:text-sm hover:bg-tertiary-fixed transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="px-4 py-2.5 min-h-[44px] rounded-full bg-tertiary text-on-tertiary font-semibold text-xs hover:bg-tertiary-fixed transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   <span>WhatsApp Global</span>
@@ -206,23 +229,23 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-on-surface-variant">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('ttc-courses')}
-                  className="hover:text-primary transition-colors inline-flex items-center gap-1"
+                <AppLink
+                  to="programs-and-sunday-seva"
+                  onNavigate={onNavigate}
+                  className="hover:text-primary transition-colors inline-flex items-center gap-1 py-1"
                 >
-                  <span>Explore All 11 TTC Courses</span>
+                  <span>New 7-Day Mantra Programs ($49.99 USD)</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </AppLink>
                 <span aria-hidden="true" className="text-outline-variant">·</span>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('session-booking')}
-                  className="hover:text-secondary transition-colors inline-flex items-center gap-1"
+                <AppLink
+                  to="session-booking"
+                  onNavigate={onNavigate}
+                  className="hover:text-secondary transition-colors inline-flex items-center gap-1 py-1"
                 >
                   <Calendar className="w-3.5 h-3.5 text-secondary" />
                   <span>Book 1-on-1 Healing ($32+ USD)</span>
-                </button>
+                </AppLink>
               </div>
 
               {/* Qualifications, Global Time Zones & USD Trust Strip */}
@@ -300,13 +323,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                       Himalayan Guide · Awakened Kundalini Shakti
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('about-founder')}
-                    className="px-3.5 py-2 rounded-lg bg-surface-container-high text-xs font-semibold text-secondary hover:text-primary border border-outline-variant/25 transition-colors whitespace-nowrap shrink-0"
+                  <AppLink
+                    to="about-founder"
+                    onNavigate={onNavigate}
+                    className="px-3.5 py-2 min-h-[44px] rounded-lg bg-surface-container-high text-xs font-semibold text-secondary hover:text-primary border border-outline-variant/25 transition-colors whitespace-nowrap shrink-0 inline-flex items-center"
                   >
                     Lineage →
-                  </button>
+                  </AppLink>
                 </div>
               </div>
             </div>
@@ -329,25 +352,221 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => onNavigate('introduction-institute')}
-                className="px-4 py-2.5 rounded-xl bg-surface-container-high text-on-surface text-xs font-semibold border border-outline-variant/25 hover:border-primary/50 hover:text-primary transition-colors whitespace-nowrap"
+              <AppLink
+                to="introduction-institute"
+                onNavigate={onNavigate}
+                className="px-4 py-2.5 min-h-[44px] rounded-xl bg-surface-container-high text-on-surface text-xs font-semibold border border-outline-variant/25 hover:border-primary/50 hover:text-primary transition-colors whitespace-nowrap inline-flex items-center"
               >
                 Introduction of Institute
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('donation-seva')}
-                className="px-4 py-2.5 rounded-xl bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors whitespace-nowrap"
+              </AppLink>
+              <AppLink
+                to="donation-seva"
+                onNavigate={onNavigate}
+                className="px-4 py-2.5 min-h-[44px] rounded-xl bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors whitespace-nowrap inline-flex items-center"
               >
                 Donate &amp; Support
-              </button>
+              </AppLink>
             </div>
           </div>
         </section>
 
-        {/* SECTION 2: ALL 9 COURSES, 1-ON-1 SESSIONS & SUNDAY PROGRAMS DIRECTORY */}
+        {/* SECTION 1B: PROMOTED UPCOMING 7-DAY MANTRA MEDITATION PROGRAMS ($49.99 USD WORLDWIDE) */}
+        {(() => {
+          const sevenDayPrograms = programs.filter((p) =>
+            p.id.startsWith('7-days-')
+          );
+          if (sevenDayPrograms.length === 0) return null;
+          return (
+            <section
+              aria-labelledby="seven-day-mantra-heading"
+              className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-16"
+            >
+              <div className="bg-surface-container rounded-3xl p-6 sm:p-8 lg:p-12 border border-primary/25 shadow-xl flex flex-col gap-8">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                  <div className="flex flex-col gap-2 max-w-3xl">
+                    <span className="text-xs font-bold uppercase tracking-widest text-primary">
+                      Open for Global Registrations · 60 Minutes Daily · $49.99 USD Each
+                    </span>
+                    <h2
+                      id="seven-day-mantra-heading"
+                      className="font-serif text-3xl lg:text-[40px] font-semibold text-on-surface leading-tight"
+                    >
+                      3 New Upcoming 7-Day Mantra Meditation Programs Worldwide
+                    </h2>
+                    <p className="text-base text-on-surface-variant leading-relaxed">
+                      Join live online from the USA, UK, Europe, Australia, Canada, Singapore, or India for 60 minutes daily over 7 consecutive days—with lifetime HD replays included for $49.99 USD per immersion.
+                    </p>
+                  </div>
+                  <AppLink
+                    to="programs-and-sunday-seva"
+                    onNavigate={onNavigate}
+                    className="px-5 py-3 min-h-[44px] rounded-full bg-surface-container-high border border-outline-variant/30 text-on-surface text-xs font-semibold hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-2 self-start shrink-0"
+                  >
+                    <span>Explore All Group Programs</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </AppLink>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  {sevenDayPrograms.map((prog) => (
+                    <article
+                      key={prog.id}
+                      data-testid={`home-promo-${prog.id}`}
+                      className="bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant/25 shadow-md flex flex-col justify-between"
+                    >
+                      <div>
+                        {prog.posterImage && (
+                          <div className="relative aspect-square w-full overflow-hidden bg-surface-container-high">
+                            <img
+                              src={prog.posterImage}
+                              alt={`${prog.title} — 60 Minutes Meditation Program by AtmaSaadhaan`}
+                              loading="lazy"
+                              className="w-full h-full object-cover object-center"
+                            />
+                            <span className="absolute top-3 left-3 px-3 py-1 rounded bg-surface-container-lowest/95 text-[11px] font-bold uppercase tracking-wider text-primary shadow">
+                              7 Days · 60 Mins Daily
+                            </span>
+                            <span className="absolute top-3 right-3 px-3 py-1 rounded bg-primary-container text-on-primary text-xs font-bold tabular-nums shadow">
+                              $49.99 USD
+                            </span>
+                          </div>
+                        )}
+                        <div className="p-6 flex flex-col gap-3">
+                          <span className="text-xs font-bold uppercase tracking-wider text-secondary">
+                            {prog.subtitleTag || prog.badgeText}
+                          </span>
+                          <h3 className="font-serif text-2xl font-semibold text-on-surface leading-snug">
+                            {prog.title}
+                          </h3>
+                          <p className="text-sm text-on-surface-variant leading-relaxed">
+                            {prog.description}
+                          </p>
+                          {prog.mantraText && (
+                            <p className="p-3 rounded-xl bg-surface-container-low border border-outline-variant/20 text-xs font-serif text-primary leading-relaxed">
+                              {prog.mantraText}
+                            </p>
+                          )}
+                          {prog.benefits && prog.benefits.length > 0 && (
+                            <ul className="grid grid-cols-2 gap-1.5 text-xs text-on-surface-variant pt-1">
+                              {prog.benefits.slice(0, 4).map((b) => (
+                                <li key={b} className="flex items-start gap-1.5">
+                                  <span
+                                    aria-hidden="true"
+                                    className="w-1.5 h-1.5 rounded-full bg-tertiary mt-1.5 shrink-0"
+                                  />
+                                  <span>{b}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                          <p className="text-xs text-on-surface-variant pt-1 tabular-nums">
+                            {prog.scheduleLabel}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="px-6 py-4 border-t border-outline-variant/20 bg-surface-container-low flex items-center justify-between gap-3">
+                        <div>
+                          <span className="font-serif text-xl font-semibold text-primary block tabular-nums">
+                            $49.99 USD
+                          </span>
+                          <span className="text-xs text-on-surface-variant block tabular-nums">
+                            {prog.priceDisplay}
+                          </span>
+                        </div>
+                        <AppLink
+                          to="program-registration"
+                          preselectId={prog.id}
+                          onNavigate={onNavigate}
+                          className="px-5 py-3 min-h-[44px] rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                        >
+                          <span>Join 7-Day Journey</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </AppLink>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+          );
+        })()}
+
+        {/* SECTION 1C: WHO IT IS FOR — INCLUSIVE WORLDWIDE PATHWAYS */}
+        <section
+          aria-labelledby="who-it-is-for-heading"
+          className="max-w-7xl mx-auto px-5 lg:px-12 pb-14 lg:pb-20"
+        >
+          <div className="flex flex-col gap-8">
+            <div className="max-w-2xl flex flex-col gap-2">
+              <span className="text-xs font-bold uppercase tracking-widest text-secondary">
+                Inclusive Practices Across Ages 16 to 80+
+              </span>
+              <h2
+                id="who-it-is-for-heading"
+                className="font-serif text-3xl lg:text-[40px] font-medium text-on-surface leading-tight"
+              >
+                Who AtmaSaadhaan Is Designed For
+              </h2>
+              <p className="text-base text-on-surface-variant leading-relaxed">
+                Whether you are beginning yoga from a chair, balancing home and family care, dissolving work burnout, or seeking deep study focus, live sessions adapt to your body and local time zone.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[
+                {
+                  to: 'yoga-for-beginners-and-seniors' as PagePath,
+                  tag: 'Chair & Joint Safe · Ages 18–80+',
+                  title: 'Beginners & Seniors',
+                  desc: 'Gentle mobility, chair-supported postures, safe nasal Pranayama, and large A+ readability without floor strain.',
+                },
+                {
+                  to: 'yoga-for-women-and-housewives' as PagePath,
+                  tag: 'Flexible Home Windows',
+                  title: 'Women & Housewives',
+                  desc: 'Mid-morning & evening Sadhana supporting vitality, emotional lightness, hormone balance, and restful Yoga Nidra.',
+                },
+                {
+                  to: 'yoga-for-working-professionals' as PagePath,
+                  tag: 'EST · GMT · CET · AEST',
+                  title: 'Working Professionals',
+                  desc: 'Release desk stiffness, soothe high-pressure stress, and restore executive sleep in 20–60 minute live slots.',
+                },
+                {
+                  to: 'yoga-for-students-and-gen-z' as PagePath,
+                  tag: 'Focus & Anxiety Relief',
+                  title: 'Students & Gen Z',
+                  desc: 'Sharpen study concentration, steady digital overwhelm, and build calm breath habits with Trataka & Mantras.',
+                },
+              ].map((card) => (
+                <AppLink
+                  key={card.to}
+                  to={card.to}
+                  onNavigate={onNavigate}
+                  className="bg-surface-container rounded-2xl p-6 border border-outline-variant/25 hover:border-primary/50 shadow-sm flex flex-col justify-between gap-4 transition-all group"
+                >
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-tertiary">
+                      {card.tag}
+                    </span>
+                    <h3 className="font-serif text-2xl font-semibold text-on-surface group-hover:text-primary transition-colors">
+                      {card.title}
+                    </h3>
+                    <p className="text-sm text-on-surface-variant leading-relaxed">
+                      {card.desc}
+                    </p>
+                  </div>
+                  <span className="text-xs font-semibold text-primary inline-flex items-center gap-1 pt-2">
+                    <span>Explore Dedicated Guide</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </AppLink>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 2: ALL 11 COURSES, 1-ON-1 SESSIONS & SUNDAY PROGRAMS DIRECTORY */}
         <section
           className="w-full bg-surface-container-lowest py-16 lg:py-24 border-y border-outline-variant/15"
           id="offerings-ttc"
@@ -437,9 +656,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                         key={course.id}
                         className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-md hover:-translate-y-1 transition-transform duration-200 relative"
                       >
-                        <button
-                          type="button"
-                          onClick={() => onNavigate(course.path)}
+                        <AppLink
+                          to={course.path}
+                          onNavigate={onNavigate}
                           className="relative w-full block text-left group"
                         >
                           <MasterPracticeVisual
@@ -455,7 +674,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                               {course.kicker}
                             </span>
                           </div>
-                        </button>
+                        </AppLink>
 
                         <div className="p-6 flex flex-col flex-1 justify-between gap-5">
                           <div className="flex flex-col gap-2.5">
@@ -469,15 +688,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                               </span>
                             </div>
 
-                            <button
-                              type="button"
-                              onClick={() => onNavigate(course.path)}
-                              className="text-left group"
+                            <AppLink
+                              to={course.path}
+                              onNavigate={onNavigate}
+                              className="text-left group block"
                             >
                               <h3 className="font-serif text-2xl font-semibold text-on-surface group-hover:text-primary transition-colors">
                                 {course.title}
                               </h3>
-                            </button>
+                            </AppLink>
 
                             <p className="text-sm text-on-surface-variant leading-relaxed">
                               {course.description}
@@ -537,26 +756,22 @@ export const HomePage: React.FC<HomePageProps> = ({
                               </span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => onNavigate(course.path)}
-                                className="px-3 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors"
+                              <AppLink
+                                to={course.path}
+                                onNavigate={onNavigate}
+                                className="px-3 py-2 min-h-[44px] rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors inline-flex items-center"
                               >
                                 Details
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onNavigate(
-                                    'course-registration',
-                                    `${course.id}:${activeTier.id}`
-                                  )
-                                }
-                                className="px-3.5 py-2 rounded-lg bg-surface-container-high hover:bg-primary-container hover:text-on-primary text-on-surface text-xs font-semibold transition-colors inline-flex items-center gap-1 whitespace-nowrap"
+                              </AppLink>
+                              <AppLink
+                                to="course-registration"
+                                preselectId={`${course.id}:${activeTier.id}`}
+                                onNavigate={onNavigate}
+                                className="px-3.5 py-2 min-h-[44px] rounded-lg bg-surface-container-high hover:bg-primary-container hover:text-on-primary text-on-surface text-xs font-semibold transition-colors inline-flex items-center gap-1 whitespace-nowrap"
                               >
                                 <span>Register</span>
                                 <ArrowRight className="w-3 h-3" />
-                              </button>
+                              </AppLink>
                             </div>
                           </div>
                         </div>
@@ -565,14 +780,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                   })}
                 </div>
                 <div className="flex justify-center">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('ttc-courses')}
-                    className="px-6 py-3 rounded-full bg-surface-container-high border border-outline-variant/25 text-primary text-xs font-semibold hover:border-primary transition-colors inline-flex items-center gap-2"
+                  <AppLink
+                    to="ttc-courses"
+                    onNavigate={onNavigate}
+                    className="px-6 py-3 min-h-[44px] rounded-full bg-surface-container-high border border-outline-variant/25 text-primary text-xs font-semibold hover:border-primary transition-colors inline-flex items-center gap-2"
                   >
                     <span>Compare All TTC Hours, Levels &amp; Curricula</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  </AppLink>
                 </div>
               </div>
             )}
@@ -827,32 +1042,123 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </blockquote>
 
                 <div className="pt-2 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('introduction-institute')}
-                    className="px-5 py-3 rounded-full bg-surface-container-low border border-primary/25 text-primary text-xs font-semibold hover:bg-surface-container-high transition-all inline-flex items-center gap-2"
+                  <AppLink
+                    to="introduction-institute"
+                    onNavigate={onNavigate}
+                    className="px-5 py-3 min-h-[44px] rounded-full bg-surface-container-low border border-primary/25 text-primary text-xs font-semibold hover:bg-surface-container-high transition-all inline-flex items-center gap-2"
                   >
                     <span>Introduction of the Institute</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('about-institute')}
-                    className="px-6 py-3 rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-all inline-flex items-center gap-2"
+                  </AppLink>
+                  <AppLink
+                    to="about-institute"
+                    onNavigate={onNavigate}
+                    className="px-6 py-3 min-h-[44px] rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-all inline-flex items-center gap-2"
                   >
                     <span>Learn More: Institute</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('about-founder')}
-                    className="px-6 py-3 rounded-full bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-variant transition-all inline-flex items-center gap-2"
+                  </AppLink>
+                  <AppLink
+                    to="about-founder"
+                    onNavigate={onNavigate}
+                    className="px-6 py-3 min-h-[44px] rounded-full bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-variant transition-all inline-flex items-center gap-2"
                   >
                     <span>Learn More: Founder</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  </AppLink>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 3B: WHY ATMASAADHAAN & HOW IT WORKS (3 SIMPLE STEPS) */}
+        <section
+          aria-labelledby="why-atmasaadhaan-heading"
+          className="max-w-7xl mx-auto px-5 lg:px-12 pb-16 lg:pb-20 flex flex-col gap-10"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-6 bg-surface-container rounded-3xl p-8 border border-outline-variant/25 flex flex-col gap-5">
+              <span className="text-xs font-bold uppercase tracking-widest text-secondary">
+                Why Seekers Choose AtmaSaadhaan
+              </span>
+              <h2
+                id="why-atmasaadhaan-heading"
+                className="font-serif text-3xl font-medium text-on-surface leading-tight"
+              >
+                Why AtmaSaadhaan
+              </h2>
+              <ul className="flex flex-col gap-3.5 text-sm text-on-surface-variant leading-relaxed">
+                <li className="flex items-start gap-2.5">
+                  <span aria-hidden="true" className="w-2 h-2 rounded-full bg-primary mt-2 shrink-0" />
+                  <span>
+                    <strong className="text-on-surface">Authentic Indian Lineage Directly from Kolkata:</strong>{' '}
+                    Classical Hatha, Pranayama, Mudrashastra, and Kundalini safety guided live by Chandra Prakash Kediya—never pre-recorded app automation.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span aria-hidden="true" className="w-2 h-2 rounded-full bg-secondary mt-2 shrink-0" />
+                  <span>
+                    <strong className="text-on-surface">Interactive Alignment in Global Time Zones:</strong>{' '}
+                    Small two-way Zoom cohorts scheduled cleanly for EST, GMT, CET, AEST, and IST with full HD video replays.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span aria-hidden="true" className="w-2 h-2 rounded-full bg-tertiary mt-2 shrink-0" />
+                  <span>
+                    <strong className="text-on-surface">Transparent USD Pricing &amp; Ethical Clarity:</strong>{' '}
+                    Clear fees across TTC courses (BLISS90 20% off), 1-on-1 healing (SHANTI10 10% off), and 7-Day Mantra immersions ($49.99 USD).
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="lg:col-span-6 bg-surface-container rounded-3xl p-8 border border-outline-variant/25 flex flex-col gap-5">
+              <span className="text-xs font-bold uppercase tracking-widest text-tertiary">
+                How It Works · 3 Simple Steps
+              </span>
+              <h2 className="font-serif text-3xl font-medium text-on-surface leading-tight">
+                Begin in Three Simple Steps
+              </h2>
+              <ol className="flex flex-col gap-4">
+                {[
+                  {
+                    step: '01',
+                    title: 'Book a Free Discovery Call or Select Your Program',
+                    detail:
+                      'Clarify your health background, schedule window, and goals—or enroll directly in TTC, 1-on-1 Healing, 7-Day Mantra, or 51-Day Sadhana.',
+                  },
+                  {
+                    step: '02',
+                    title: 'Join Live on Zoom in Your Local Time Zone',
+                    detail:
+                      'Receive direct WhatsApp/email onboarding with your private Zoom classroom link and bilingual practice support.',
+                  },
+                  {
+                    step: '03',
+                    title: 'Integrate Daily with Replays & Certification',
+                    detail:
+                      'Practice with lifetime HD replays, direct Q&A, and earn verified AtmaSaadhaan certification upon completing your TTC practicum.',
+                  },
+                ].map((s) => (
+                  <li
+                    key={s.step}
+                    className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/20 flex items-start gap-3.5"
+                  >
+                    <span className="font-mono text-sm font-bold text-primary bg-primary/15 px-2.5 py-1 rounded-lg shrink-0">
+                      {s.step}
+                    </span>
+                    <div>
+                      <h3 className="font-serif text-lg font-semibold text-on-surface">
+                        {s.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed mt-0.5">
+                        {s.detail}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </section>
@@ -1018,21 +1324,21 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                 </div>
                 <div className="px-7 py-5 flex flex-wrap gap-2 border-t border-outline-variant/15">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('session-booking')}
-                    className="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container transition-colors inline-flex items-center gap-1.5"
+                  <AppLink
+                    to="session-booking"
+                    onNavigate={onNavigate}
+                    className="px-4 py-2 min-h-[44px] rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container transition-colors inline-flex items-center gap-1.5"
                   >
                     <span>Book Personal Session</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('personal-sessions')}
-                    className="px-4 py-2 rounded-lg bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-variant transition-colors"
+                  </AppLink>
+                  <AppLink
+                    to="personal-sessions"
+                    onNavigate={onNavigate}
+                    className="px-4 py-2 min-h-[44px] rounded-lg bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-variant transition-colors inline-flex items-center"
                   >
                     View All Sessions
-                  </button>
+                  </AppLink>
                 </div>
               </article>
 
@@ -1052,26 +1358,27 @@ export const HomePage: React.FC<HomePageProps> = ({
                       Sunday Community Meditation
                     </h3>
                     <p className="text-sm text-on-surface-variant leading-relaxed">
-                      Join seekers across New York, London, Berlin, Sydney &amp; Kolkata for weekly meditation. Suggested energy exchange from <strong className="text-tertiary font-semibold">$11 USD</strong> (not free)—or join the ongoing <strong className="text-secondary font-semibold">51-Day Sadhana ($249 USD)</strong> anytime.
+                      Weekly live session with <strong className="text-on-surface font-medium">Basic Pranayama, Meditation, Shaktipaath &amp; personal queries for everyone</strong>. Suggested energy exchange from <strong className="text-tertiary font-semibold">$11 USD</strong> (not free)—or join the ongoing <strong className="text-secondary font-semibold">51-Day Chakra &amp; Kundalini Sadhana ($249 USD)</strong> anytime.
                     </p>
                   </div>
                 </div>
                 <div className="px-7 py-5 flex flex-wrap gap-2 border-t border-outline-variant/15">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('program-registration', 'sunday-seva')}
-                    className="px-4 py-2 rounded-lg bg-tertiary text-on-tertiary text-xs font-semibold hover:bg-tertiary-fixed transition-colors inline-flex items-center gap-1.5"
+                  <AppLink
+                    to="program-registration"
+                    preselectId="sunday-seva"
+                    onNavigate={onNavigate}
+                    className="px-4 py-2 min-h-[44px] rounded-lg bg-tertiary text-on-tertiary text-xs font-semibold hover:bg-tertiary-fixed transition-colors inline-flex items-center gap-1.5"
                   >
                     <span>Sunday Session Registration</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('programs-and-sunday-seva')}
-                    className="px-4 py-2 rounded-lg bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-variant transition-colors"
+                  </AppLink>
+                  <AppLink
+                    to="programs-and-sunday-seva"
+                    onNavigate={onNavigate}
+                    className="px-4 py-2 min-h-[44px] rounded-lg bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-variant transition-colors inline-flex items-center"
                   >
                     View Programs
-                  </button>
+                  </AppLink>
                 </div>
               </article>
 
@@ -1093,27 +1400,28 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <ul className="flex flex-col gap-2 text-xs text-on-surface-variant">
                       {blogs.slice(0, 3).map((post) => (
                         <li key={post.id}>
-                          <button
-                            type="button"
-                            onClick={() => onNavigate('blog', post.slug || post.id)}
-                            className="text-left hover:text-primary transition-colors line-clamp-1"
+                          <AppLink
+                            to="blog"
+                            preselectId={post.slug || post.id}
+                            onNavigate={onNavigate}
+                            className="text-left hover:text-primary transition-colors line-clamp-1 block py-0.5"
                           >
                             · {post.title} ({post.readTime})
-                          </button>
+                          </AppLink>
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
                 <div className="px-7 py-5 border-t border-outline-variant/15">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('blog')}
-                    className="px-4 py-2 rounded-lg bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-primary-container hover:text-on-primary transition-colors inline-flex items-center gap-1.5"
+                  <AppLink
+                    to="blog"
+                    onNavigate={onNavigate}
+                    className="px-4 py-2 min-h-[44px] rounded-lg bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-primary-container hover:text-on-primary transition-colors inline-flex items-center gap-1.5"
                   >
                     <span>Explore All Blog Articles</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  </AppLink>
                 </div>
               </article>
             </div>
@@ -1574,6 +1882,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           <img
                             src={item.authorPhotoUri}
                             alt={item.name}
+                            loading="lazy"
                             referrerPolicy="no-referrer"
                             className="w-10 h-10 rounded-full object-cover shrink-0 border border-outline-variant/30"
                           />
@@ -1610,20 +1919,57 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
 
             <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => onNavigate('testimonials')}
-                className="px-6 py-3 rounded-full bg-surface-container-high border border-outline-variant/25 text-primary text-xs font-semibold hover:border-primary hover:bg-primary-container hover:text-on-primary transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+              <AppLink
+                to="testimonials"
+                onNavigate={onNavigate}
+                className="px-6 py-3 min-h-[44px] rounded-full bg-surface-container-high border border-outline-variant/25 text-primary text-xs font-semibold hover:border-primary hover:bg-primary-container hover:text-on-primary transition-colors inline-flex items-center gap-2 whitespace-nowrap"
               >
                 <span>Read All Student Stories &amp; Share Your Story Live</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </AppLink>
             </div>
           </div>
         </section>
 
         {/* SECTION 8: FREQUENTLY ASKED QUESTIONS */}
         <FaqSection onNavigate={onNavigate} />
+
+        {/* SECTION 9: MEDICAL DISCLAIMER & FINAL CALL TO ACTION */}
+        <section className="max-w-7xl mx-auto px-5 lg:px-12 pb-16 lg:pb-24 flex flex-col gap-8">
+          <MedicalDisclaimer />
+
+          <div className="bg-surface-container rounded-3xl p-8 lg:p-12 border border-primary/25 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="max-w-2xl flex flex-col gap-2">
+              <span className="text-xs font-bold uppercase tracking-widest text-secondary">
+                Ready to Begin Your Practice?
+              </span>
+              <h2 className="font-serif text-3xl lg:text-4xl font-semibold text-on-surface leading-tight">
+                Start with a Free Discovery Call or Join an Upcoming Global Cohort
+              </h2>
+              <p className="text-base text-on-surface-variant leading-relaxed">
+                Connect live with Chandra Prakash Kediya to choose your ideal Online Yoga TTC, Live Pranayama window, 7-Day Mantra Immersion ($49.99 USD), or 1-on-1 Healing Session.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <AppLink
+                to="contact-us"
+                onNavigate={onNavigate}
+                className="px-6 py-3.5 min-h-[44px] rounded-full bg-primary-container text-on-primary text-sm font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-2"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Book a Free Discovery Call</span>
+              </AppLink>
+              <AppLink
+                to="ttc-courses"
+                onNavigate={onNavigate}
+                className="px-6 py-3.5 min-h-[44px] rounded-full bg-surface-container-high border border-outline-variant/30 text-on-surface text-sm font-semibold hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-2"
+              >
+                <span>Explore Courses</span>
+                <ArrowRight className="w-4 h-4" />
+              </AppLink>
+            </div>
+          </div>
+        </section>
       </div>
 
       <BookExcerptModal book={previewBook} onClose={() => setPreviewBook(null)} />

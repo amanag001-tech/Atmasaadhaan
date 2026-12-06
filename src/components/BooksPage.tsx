@@ -414,10 +414,10 @@ export const BooksPage: React.FC<BooksPageProps> = ({
         </div>
         <div className="bg-surface-container rounded-2xl p-5 border border-secondary/30 flex flex-col gap-1">
           <span className="font-serif text-2xl font-semibold text-secondary tabular-nums">
-            {BOOKS_CATALOG_SUMMARY.goingLiveInDecember} Live in Dec
+            5th · 14th · 23rd
           </span>
           <span className="text-xs text-on-surface-variant">
-            Scheduled Amazon release in December
+            Monthly Schedule: eBook 5th · Paperback 14th · Hardcover 23rd
           </span>
         </div>
         <div className="bg-surface-container rounded-2xl p-5 border border-outline-variant/20 flex flex-col gap-1">
@@ -545,7 +545,7 @@ export const BooksPage: React.FC<BooksPageProps> = ({
             Browse All Published Books Under Chandra Prakash Kediya
           </h3>
           <p className="text-sm text-on-surface-variant">
-            8 titles are currently live on Amazon, 1 volume goes live in December, and 4 remaining volumes of <strong className="text-on-surface">Mudrashastra: The Science of Sacred Gestures</strong> are pending future release.
+            8 titles are currently live on Amazon, Book 7 releases per AtmaSaadhaan’s monthly edition calendar (<strong className="text-on-surface">eBook: 5th</strong> / Dec 5 · <strong className="text-on-surface">Paperback: 14th</strong> / Dec 14 · <strong className="text-on-surface">Hardcover Premium: 23rd</strong> / Dec 23), and 4 remaining volumes of <strong className="text-on-surface">Mudrashastra: The Science of Sacred Gestures</strong> are pending future release.
           </p>
         </div>
         <a

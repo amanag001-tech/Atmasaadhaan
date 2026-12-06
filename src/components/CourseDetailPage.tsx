@@ -19,6 +19,9 @@ import {
   getCourseVisualVariant,
   MasterPracticeVisual,
 } from './MasterPracticeVisual';
+import { AppLink } from './AppLink';
+import { Breadcrumbs } from './Breadcrumbs';
+import { MedicalDisclaimer } from './MedicalDisclaimer';
 
 interface CourseDetailPageProps {
   course: CourseItem;
@@ -43,15 +46,23 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-16 flex flex-col gap-12">
+      <Breadcrumbs
+        items={[
+          { label: 'TTC Courses', path: 'ttc-courses' },
+          { label: course.title },
+        ]}
+        onNavigate={onNavigate}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={() => onNavigate('ttc-courses')}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors"
+        <AppLink
+          to="ttc-courses"
+          onNavigate={onNavigate}
+          className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors min-h-[44px]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to All 11 TTC Courses</span>
-        </button>
+        </AppLink>
 
         <span className="text-[11px] font-bold uppercase tracking-widest text-secondary">
           {course.title} · Dedicated Course Guide
@@ -215,16 +226,15 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              onNavigate('course-registration', `${course.id}:${activeTier.id}`)
-            }
-            className="w-full py-3.5 px-4 rounded-full bg-primary-container text-on-primary font-semibold text-xs hover:bg-secondary-container hover:text-on-secondary-container transition-colors flex items-center justify-center gap-1.5"
+          <AppLink
+            to="course-registration"
+            preselectId={`${course.id}:${activeTier.id}`}
+            onNavigate={onNavigate}
+            className="w-full py-3.5 px-4 min-h-[44px] rounded-full bg-primary-container text-on-primary font-semibold text-xs hover:bg-secondary-container hover:text-on-secondary-container transition-colors flex items-center justify-center gap-1.5"
           >
             <span>Register &amp; Enrol ({activeTier.label})</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          </AppLink>
 
           <div className="grid grid-cols-2 gap-2">
             <a
@@ -404,6 +414,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           ))}
         </div>
       </section>
+
+      <MedicalDisclaimer />
     </div>
   );
 };

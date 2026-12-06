@@ -15,6 +15,9 @@ import {
   getCourseVisualVariant,
   MasterPracticeVisual,
 } from './MasterPracticeVisual';
+import { AppLink } from './AppLink';
+import { Breadcrumbs } from './Breadcrumbs';
+import { MedicalDisclaimer } from './MedicalDisclaimer';
 
 interface TtcCoursesPageProps {
   onNavigate: (path: PagePath, preselectId?: string) => void;
@@ -39,15 +42,20 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-16 flex flex-col gap-10">
+      <Breadcrumbs
+        items={[{ label: 'All 11 TTC Courses' }]}
+        onNavigate={onNavigate}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={() => onNavigate('home')}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors"
+        <AppLink
+          to="home"
+          onNavigate={onNavigate}
+          className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors min-h-[44px]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Awakening Portal</span>
-        </button>
+        </AppLink>
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Quick Jump Dropbox to Open Any Single Course Page */}
@@ -58,7 +66,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
               onChange={(e) => {
                 if (e.target.value) handleOpenCourse(e.target.value);
               }}
-              className="appearance-none pl-4 pr-9 py-2.5 rounded-full bg-surface-container border border-outline-variant/30 text-xs font-semibold text-on-surface focus:outline-none focus:border-primary cursor-pointer"
+              className="appearance-none pl-4 pr-9 py-2.5 min-h-[44px] rounded-full bg-surface-container border border-outline-variant/30 text-xs font-semibold text-on-surface focus:outline-none focus:border-primary cursor-pointer"
             >
               <option value="">All 11 TTC Courses (Select Course)</option>
               {liveCourses.map((c) => (
@@ -70,14 +78,15 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
             <ChevronDown className="w-3.5 h-3.5 text-primary pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('course-registration', liveCourses[0].id)}
-            className="px-5 py-2.5 rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1.5"
+          <AppLink
+            to="course-registration"
+            preselectId={liveCourses[0].id}
+            onNavigate={onNavigate}
+            className="px-5 py-2.5 min-h-[44px] rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1.5"
           >
             <span>Open Course Registration Form</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          </AppLink>
         </div>
       </div>
 
@@ -237,27 +246,23 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(course.path)}
-                      className="px-3 py-2 rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface-variant hover:text-primary transition-colors inline-flex items-center gap-1"
+                    <AppLink
+                      to={course.path}
+                      onNavigate={onNavigate}
+                      className="px-3 py-2 min-h-[44px] rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface-variant hover:text-primary transition-colors inline-flex items-center gap-1"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Details</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onNavigate(
-                          'course-registration',
-                          `${course.id}:${activeTier.id}`
-                        )
-                      }
-                      className="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1 whitespace-nowrap"
+                    </AppLink>
+                    <AppLink
+                      to="course-registration"
+                      preselectId={`${course.id}:${activeTier.id}`}
+                      onNavigate={onNavigate}
+                      className="px-3.5 py-2 min-h-[44px] rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1 whitespace-nowrap"
                     >
                       <span>Enroll</span>
                       <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                    </AppLink>
                   </div>
                 </div>
               </div>
@@ -265,6 +270,8 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
           );
         })}
       </section>
+
+      <MedicalDisclaimer />
     </div>
   );
 };

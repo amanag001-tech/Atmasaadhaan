@@ -277,19 +277,30 @@ test('index.html, public/sitemap.xml, public/robots.txt, and all route descripti
   );
 });
 
-test('worldwide hreflang, AggregateRating, Blogger sameAs, llms.txt, and SSR HTML route injection work cleanly', () => {
+test('worldwide hreflang, AggregateRating (18 reviews), Blogger sameAs, llms.txt, Step 1 routes, 404 noindex, and SSR HTML route injection work cleanly', () => {
   const indexHtml = fs.readFileSync(
     path.resolve(process.cwd(), 'index.html'),
     'utf8'
   );
-  for (const lang of ['x-default', 'en', 'en-US', 'en-GB', 'en-AU', 'en-CA', 'en-IN']) {
+  for (const lang of ['x-default', 'en', 'hi', 'en-US', 'en-GB', 'en-AU', 'en-CA', 'en-IN']) {
     assert.ok(
       indexHtml.includes(`hreflang="${lang}"`),
       `index.html missing hreflang=${lang}`
     );
   }
   assert.ok(indexHtml.includes('AggregateRating'));
+  assert.ok(indexHtml.includes('"ratingCount":"18"'));
+  assert.ok(indexHtml.includes('og-atmasaadhaan.jpg'));
   assert.ok(indexHtml.includes('atmasaadhaan.blogspot.com'));
+
+  // Deprecated meta tags must NOT exist
+  assert.ok(!/<meta\s+name="keywords"/i.test(indexHtml));
+  assert.ok(!/<meta\s+name="ICBM"/i.test(indexHtml));
+  assert.ok(!/<meta\s+name="distribution"/i.test(indexHtml));
+  assert.ok(!/<meta\s+name="coverage"/i.test(indexHtml));
+
+  // Unconditional GTM tag must NOT be embedded before consent
+  assert.ok(!indexHtml.includes('gtm.js?id=GTM-'));
 
   const livePost = {
     ...BLOG_POSTS[0],
@@ -315,6 +326,11 @@ test('worldwide hreflang, AggregateRating, Blogger sameAs, llms.txt, and SSR HTM
   );
   assert.ok(dynamicSitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
   assert.ok(dynamicSitemap.includes('hreflang="en-US"'));
+  assert.ok(dynamicSitemap.includes('hreflang="hi"'));
+  assert.ok(dynamicSitemap.includes('https://atmasaadhaan.com/faq'));
+  assert.ok(dynamicSitemap.includes('https://atmasaadhaan.com/51-day-sadhana'));
+  assert.ok(dynamicSitemap.includes('https://atmasaadhaan.com/yoga-for-beginners-and-seniors'));
+  assert.ok(!dynamicSitemap.includes('/404'));
   assert.ok(dynamicSitemap.includes('https://atmasaadhaan.com/blog/science-of-auras-live'));
 
   const injectedCourseHtml = injectRouteSeoIntoHtml(
@@ -326,6 +342,20 @@ test('worldwide hreflang, AggregateRating, Blogger sameAs, llms.txt, and SSR HTM
   assert.ok(injectedCourseHtml.includes('<link rel="canonical" href="https://atmasaadhaan.com/yoga-ttc" />'));
   assert.ok(injectedCourseHtml.includes('<link rel="alternate" hreflang="en-GB" href="https://atmasaadhaan.com/yoga-ttc" />'));
   assert.ok(injectedCourseHtml.includes('BreadcrumbList'));
+
+  const injectedFaqHtml = injectRouteSeoIntoHtml(
+    indexHtml,
+    '/faq',
+    'https://atmasaadhaan.com'
+  );
+  assert.ok(injectedFaqHtml.includes('FAQPage'));
+
+  const injected404Html = injectRouteSeoIntoHtml(
+    indexHtml,
+    '/non-existent-spiritual-route',
+    'https://atmasaadhaan.com'
+  );
+  assert.ok(injected404Html.includes('noindex, nofollow'));
 
   const injectedBlogHtml = injectRouteSeoIntoHtml(
     indexHtml,

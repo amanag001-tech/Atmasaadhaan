@@ -66,7 +66,10 @@ export function subscribeToStudentStories(
       onStories(sortStudentStoriesNewestFirst(parsed));
     },
     (error) => {
-      handleFirestoreError(error, OperationType.LIST, COLLECTION_NAME);
+      console.warn(
+        '[Firestore] student_stories listener paused:',
+        error instanceof Error ? error.message : String(error)
+      );
     }
   );
 }

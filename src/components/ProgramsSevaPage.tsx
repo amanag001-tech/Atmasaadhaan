@@ -4,9 +4,11 @@ import {
   Calendar,
   CheckCircle2,
   Edit3,
+  Globe,
   HeartHandshake,
   Plus,
   RotateCcw,
+  Sparkles,
   Trash2,
   Users,
   Video,
@@ -19,10 +21,13 @@ import {
   formatInr,
   formatUsd,
 } from '../utils/pricing';
+import { AppLink } from './AppLink';
+import { Breadcrumbs } from './Breadcrumbs';
 import {
   getProgramVisualVariant,
   MasterPracticeVisual,
 } from './MasterPracticeVisual';
+import { MedicalDisclaimer } from './MedicalDisclaimer';
 import {
   CorporateDetailsAndProblemsSection,
   CorporateProgramBuilder,
@@ -165,6 +170,10 @@ export const ProgramsSevaPage: React.FC<ProgramsSevaPageProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-20 flex flex-col gap-12">
+      <Breadcrumbs
+        items={[{ label: 'Programs, 7-Day Mantra & 51-Day Sadhana' }]}
+        onNavigate={(path) => onNavigate(path)}
+      />
       {/* Header modeled around Sunday Donation-Based Community Meditation */}
       <section className="bg-surface-container rounded-3xl p-8 lg:p-10 border border-outline-variant/20 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-5 flex flex-col gap-4">
@@ -175,7 +184,7 @@ export const ProgramsSevaPage: React.FC<ProgramsSevaPageProps> = ({
             Sunday Global Community Meditation &amp; 51-Day Sadhana
           </h1>
           <p className="text-base text-on-surface-variant leading-relaxed">
-            Practice live online with Chandra Prakash Kediya every Sunday at <strong className="text-on-surface">8:00 AM EST · 1:00 PM GMT · 2:00 PM CET · 11:00 PM AEST · 6:30 PM IST</strong>, or join the ongoing <strong className="text-secondary">51-Day Sadhana Program ($249 USD)</strong> for daily guided breathwork, Spiritual Energy Healing principles, and steadiness. Community sessions require a conscious <strong className="text-tertiary">energy exchange (suggested $11 USD / ₹501)</strong>.
+            Practice live online with Chandra Prakash Kediya every Sunday at <strong className="text-on-surface">8:00 AM EST · 1:00 PM GMT · 2:00 PM CET · 11:00 PM AEST · 6:30 PM IST</strong> for <strong className="text-on-surface">Basic Pranayama, Meditation, Shaktipaath, and personal queries for everyone</strong>—or join the ongoing <strong className="text-secondary">51-Day Sadhana Program ($249 USD)</strong> for <strong className="text-on-surface">Chakra Activation &amp; Kundalini Awakening</strong> (7 Chakras by Deity, Planet, Colour, Beej Mantra &amp; Yogini Tantra: Asanas, Pranayama, dedicated Mantras, Shaktipaath &amp; personal discussions). Sunday community sessions require a conscious <strong className="text-tertiary">energy exchange (suggested $11 USD / ₹501)</strong>.
           </p>
           <div className="flex flex-wrap items-center gap-4 text-xs text-on-surface-variant pt-1">
             <span className="inline-flex items-center gap-1.5 text-tertiary font-semibold tabular-nums">
@@ -211,14 +220,15 @@ export const ProgramsSevaPage: React.FC<ProgramsSevaPageProps> = ({
           <p className="text-xs text-on-surface-variant leading-relaxed">
             Energy exchange is needed to attend (suggested $11 USD / ₹501 via PayPal, Card, Wise, or UPI).
           </p>
-          <button
-            type="button"
-            onClick={() => onNavigate('program-registration', 'sunday-seva')}
-            className="w-full py-3 rounded-full bg-tertiary text-on-tertiary text-xs font-bold hover:bg-tertiary-fixed transition-colors flex items-center justify-center gap-2"
+          <AppLink
+            to="program-registration"
+            preselectId="sunday-seva"
+            onNavigate={onNavigate}
+            className="w-full py-3 min-h-[44px] rounded-full bg-tertiary text-on-tertiary text-xs font-bold hover:bg-tertiary-fixed transition-colors flex items-center justify-center gap-2"
           >
             <span>Register &amp; Offer Energy Exchange</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          </AppLink>
           {/* SWAP SUNDAY ZOOM URL HERE: Update OFFICIAL_LINKS.sundayZoomClassroomUrl in src/data/atmasaadhaanData.ts */}
           <a
             href={OFFICIAL_LINKS.sundayZoomClassroomUrl}
@@ -522,143 +532,322 @@ export const ProgramsSevaPage: React.FC<ProgramsSevaPageProps> = ({
         </form>
       )}
 
-      {/* Programs Grid — Sunday 6:30 PM IST & Ongoing 51-Day Program */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {programs.map((program) => {
-          const isDonationSession = program.id === 'sunday-seva';
-          const isOngoing51Day = program.id === '51-day-sadhana-program';
-          return (
-            <article
-              key={program.id}
-              className="bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 flex flex-col justify-between shadow-md"
-            >
-              <div>
-                <div className="relative">
-                  <MasterPracticeVisual
-                    variant={getProgramVisualVariant(program.id, program.title)}
-                    compact
-                    className="h-44 w-full"
-                  />
-                  <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
-                    <span
-                      className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-lowest/90 ${
-                        isDonationSession
-                          ? 'text-tertiary'
-                          : program.isComingSoon || isOngoing51Day
-                          ? 'text-secondary'
-                          : 'text-primary'
-                      }`}
-                    >
-                      {program.badgeText}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        aria-label={`Edit '${program.title}'`}
-                        onClick={() => handleStartEdit(program)}
-                        className="p-1.5 rounded-md bg-surface-container-lowest/90 text-on-surface-variant hover:text-primary transition-colors"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-                      {program.id !== 'sunday-seva' && (
-                        <button
-                          type="button"
-                          aria-label={`Delete '${program.title}'`}
-                          onClick={() => handleDeleteProgram(program.id)}
-                          className="p-1.5 rounded-md bg-surface-container-lowest/90 text-on-surface-variant hover:text-error transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-6 pb-4 flex flex-col gap-3.5">
-                  <div>
-                    <h3 className="font-serif text-2xl font-semibold text-on-surface">
-                      {program.title}
-                    </h3>
-                    <div className="flex flex-wrap items-center gap-2 text-xs mt-1.5 text-secondary font-semibold">
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" />
-                        {program.nextDate}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="text-on-surface-variant">
-                        {program.scheduleLabel}
-                      </span>
-                    </div>
-                  </div>
-
-                  <p className="text-sm text-on-surface-variant leading-relaxed">
-                    {program.description}
-                  </p>
-
-                  <ul className="flex flex-col gap-2 pt-1">
-                    {program.highlights.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2 text-xs text-on-surface-variant"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-tertiary shrink-0 mt-0.5" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              <div className="px-6 py-4 border-t border-outline-variant/20 flex items-center justify-between gap-3">
-                <div>
-                  <span className="text-[11px] text-on-surface-variant block">
-                    {program.accessLabel}
-                  </span>
-                  <span className="font-serif text-lg font-semibold text-primary tabular-nums block">
-                    {program.isComingSoon
-                      ? program.usdDisplay || program.priceDisplay
-                      : isDonationSession
-                      ? 'Energy Exchange · From $11 USD'
-                      : formatUsd(program.priceUsd)}
-                  </span>
-                  <span className="text-xs text-secondary font-semibold tabular-nums">
-                    {program.isComingSoon || isDonationSession
-                      ? program.priceDisplay
-                      : formatInr(program.priceInr)}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {program.isComingSoon ? (
-                    <span className="px-4 py-2 rounded-lg text-xs font-semibold bg-surface-container-high text-secondary border border-secondary/30 whitespace-nowrap">
-                      Announcing Soon
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('program-registration', program.id)}
-                      className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1 whitespace-nowrap ${
-                        isDonationSession
-                          ? 'bg-tertiary text-on-tertiary hover:bg-tertiary-fixed'
-                          : 'bg-primary-container text-on-primary hover:bg-secondary-container hover:text-on-secondary-container'
-                      }`}
-                    >
+      {/* Promoted Worldwide 7-Day Sacred Mantra Meditation Programs ($49.99 USD) */}
+      {(() => {
+        const sevenDayMantraPrograms = programs.filter((p) =>
+          p.id.startsWith('7-days-')
+        );
+        const regularPrograms = programs.filter(
+          (p) => !p.id.startsWith('7-days-')
+        );
+        return (
+          <>
+            {sevenDayMantraPrograms.length > 0 && (
+              <section
+                id="upcoming-7-day-mantra-programs"
+                aria-labelledby="seven-day-mantra-heading"
+                className="flex flex-col gap-7"
+              >
+                <div className="rounded-3xl bg-gradient-to-br from-primary/12 via-surface-container to-secondary/10 border border-primary/30 p-6 lg:p-9 flex flex-col gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+                      <Sparkles className="w-4 h-4" />
                       <span>
-                        {isDonationSession
-                          ? 'Donate & Register'
-                          : isOngoing51Day
-                          ? 'Join Ongoing Program'
-                          : 'Register & Pay'}
+                        Upcoming 7-Day Live Global Intensives · $49.99 USD Each
                       </span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary tabular-nums">
+                      <Globe className="w-3.5 h-3.5" />
+                      <span>
+                        USA (EST) · UK (GMT) · Europe (CET) · Australia (AEST) · India (IST)
+                      </span>
+                    </span>
+                  </div>
+                  <h2
+                    id="seven-day-mantra-heading"
+                    className="font-serif text-3xl lg:text-4xl font-semibold text-on-surface leading-tight"
+                  >
+                    7 Days Sacred Mantra &amp; Meditation Journeys (60 Mins Daily)
+                  </h2>
+                  <p className="text-base text-on-surface-variant leading-relaxed max-w-3xl">
+                    Begin a focused 7-day daily sadhana guided live on Zoom by Chandra Prakash Kediya with full HD replays for every global time zone. Choose Maha Mrityunjaya Mantra, Gayatri Mantra, or Ram Naam Japa—each complete 7-day immersion is{' '}
+                    <strong className="text-primary font-semibold">$49.99 USD</strong> (worldwide Card, PayPal, Wise, or UPI).
+                  </p>
                 </div>
-              </div>
-            </article>
-          );
-        })}
-      </section>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
+                  {sevenDayMantraPrograms.map((program) => (
+                    <article
+                      key={program.id}
+                      data-testid={`program-card-${program.id}`}
+                      className="bg-surface-container rounded-3xl overflow-hidden border border-primary/30 flex flex-col justify-between shadow-lg hover:-translate-y-1 transition-transform duration-200"
+                    >
+                      <div className="flex flex-col">
+                        <div className="relative bg-surface-container-lowest">
+                          {program.posterImage ? (
+                            <img
+                              src={program.posterImage}
+                              alt={`${program.title} — ${program.dailyDuration || '60 Minutes Daily Meditation Program'} by AtmaSaadhaan`}
+                              loading="lazy"
+                              className="w-full aspect-square object-cover"
+                            />
+                          ) : (
+                            <MasterPracticeVisual
+                              variant={getProgramVisualVariant(
+                                program.id,
+                                program.title
+                              )}
+                              compact
+                              className="h-64 w-full"
+                            />
+                          )}
+                          <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                            <span className="px-3 py-1 rounded-full bg-surface-container-lowest/95 text-[11px] font-bold uppercase tracking-wider text-primary border border-primary/30">
+                              {program.badgeText}
+                            </span>
+                            <span className="px-3 py-1 rounded-full bg-primary-container text-on-primary text-xs font-bold tabular-nums shadow">
+                              {formatUsd(program.priceUsd)}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="p-6 flex flex-col gap-3.5">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-secondary font-semibold mb-1.5">
+                              <Calendar className="w-3.5 h-3.5" />
+                              <span>{program.nextDate}</span>
+                              {program.dailyDuration && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span>{program.dailyDuration}</span>
+                                </>
+                              )}
+                            </div>
+                            <h3 className="font-serif text-2xl font-semibold text-on-surface leading-snug">
+                              {program.title}
+                            </h3>
+                            {program.subtitleTag && (
+                              <p className="text-xs font-semibold text-primary mt-1">
+                                “{program.subtitleTag}”
+                              </p>
+                            )}
+                          </div>
+
+                          <p className="text-xs text-on-surface-variant font-medium">
+                            {program.scheduleLabel}
+                          </p>
+
+                          {program.mantraText && (
+                            <blockquote className="rounded-xl bg-surface-container-low border border-outline-variant/25 px-3.5 py-2.5 text-xs font-serif italic text-on-surface leading-relaxed">
+                              {program.mantraText}
+                            </blockquote>
+                          )}
+
+                          <p className="text-sm text-on-surface-variant leading-relaxed">
+                            {program.description}
+                          </p>
+
+                          {program.benefits && program.benefits.length > 0 && (
+                            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                              {program.benefits.map((benefit) => (
+                                <li
+                                  key={benefit}
+                                  className="flex items-start gap-1.5 text-xs text-on-surface font-medium"
+                                >
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-tertiary shrink-0 mt-0.5" />
+                                  <span>{benefit}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="px-6 py-4 border-t border-outline-variant/20 bg-surface-container-low flex items-center justify-between gap-3">
+                        <div>
+                          <span className="text-[11px] text-on-surface-variant block">
+                            7-Day Complete Fee
+                          </span>
+                          <span className="font-serif text-xl font-bold text-primary tabular-nums block">
+                            {formatUsd(program.priceUsd)}
+                          </span>
+                          <span className="text-xs text-secondary font-semibold tabular-nums">
+                            {formatInr(program.priceInr)} INR
+                          </span>
+                        </div>
+                        <a
+                          href={`/program-registration?item=${encodeURIComponent(program.id)}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate('program-registration', program.id);
+                          }}
+                          className="px-4 py-2.5 rounded-full bg-primary-container text-on-primary text-xs font-bold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shadow-md"
+                        >
+                          <span>Join 7-Day Journey</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Regular & Community Programs Grid — Sunday 6:30 PM IST & Ongoing 51-Day Program */}
+            <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {regularPrograms.map((program) => {
+                const isDonationSession = program.id === 'sunday-seva';
+                const isOngoing51Day = program.id === '51-day-sadhana-program';
+                return (
+                  <article
+                    key={program.id}
+                    className="bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 flex flex-col justify-between shadow-md"
+                  >
+                    <div>
+                      <div className="relative">
+                        {program.posterImage ? (
+                          <img
+                            src={program.posterImage}
+                            alt={program.title}
+                            loading="lazy"
+                            className="h-44 w-full object-cover"
+                          />
+                        ) : (
+                          <MasterPracticeVisual
+                            variant={getProgramVisualVariant(
+                              program.id,
+                              program.title
+                            )}
+                            compact
+                            className="h-44 w-full"
+                          />
+                        )}
+                        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
+                          <span
+                            className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-lowest/90 ${
+                              isDonationSession
+                                ? 'text-tertiary'
+                                : program.isComingSoon || isOngoing51Day
+                                ? 'text-secondary'
+                                : 'text-primary'
+                            }`}
+                          >
+                            {program.badgeText}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              aria-label={`Edit '${program.title}'`}
+                              onClick={() => handleStartEdit(program)}
+                              className="p-1.5 rounded-md bg-surface-container-lowest/90 text-on-surface-variant hover:text-primary transition-colors"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            {program.id !== 'sunday-seva' && (
+                              <button
+                                type="button"
+                                aria-label={`Delete '${program.title}'`}
+                                onClick={() => handleDeleteProgram(program.id)}
+                                className="p-1.5 rounded-md bg-surface-container-lowest/90 text-on-surface-variant hover:text-error transition-colors"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-6 pb-4 flex flex-col gap-3.5">
+                        <div>
+                          <h3 className="font-serif text-2xl font-semibold text-on-surface">
+                            {program.title}
+                          </h3>
+                          <div className="flex flex-wrap items-center gap-2 text-xs mt-1.5 text-secondary font-semibold">
+                            <span className="inline-flex items-center gap-1">
+                              <Calendar className="w-3.5 h-3.5" />
+                              {program.nextDate}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span className="text-on-surface-variant">
+                              {program.scheduleLabel}
+                            </span>
+                          </div>
+                        </div>
+
+                        <p className="text-sm text-on-surface-variant leading-relaxed">
+                          {program.description}
+                        </p>
+
+                        <ul className="flex flex-col gap-2 pt-1">
+                          {program.highlights.map((item) => (
+                            <li
+                              key={item}
+                              className="flex items-start gap-2 text-xs text-on-surface-variant"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5 text-tertiary shrink-0 mt-0.5" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="px-6 py-4 border-t border-outline-variant/20 flex items-center justify-between gap-3">
+                      <div>
+                        <span className="text-[11px] text-on-surface-variant block">
+                          {program.accessLabel}
+                        </span>
+                        <span className="font-serif text-lg font-semibold text-primary tabular-nums block">
+                          {program.isComingSoon
+                            ? program.usdDisplay || program.priceDisplay
+                            : isDonationSession
+                            ? 'Energy Exchange · From $11 USD'
+                            : formatUsd(program.priceUsd)}
+                        </span>
+                        <span className="text-xs text-secondary font-semibold tabular-nums">
+                          {program.isComingSoon || isDonationSession
+                            ? program.priceDisplay
+                            : formatInr(program.priceInr)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {program.isComingSoon ? (
+                          <span className="px-4 py-2 rounded-lg text-xs font-semibold bg-surface-container-high text-secondary border border-secondary/30 whitespace-nowrap">
+                            Announcing Soon
+                          </span>
+                        ) : (
+                          <a
+                            href={`/program-registration?item=${encodeURIComponent(program.id)}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              onNavigate('program-registration', program.id);
+                            }}
+                            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1 whitespace-nowrap ${
+                              isDonationSession
+                                ? 'bg-tertiary text-on-tertiary hover:bg-tertiary-fixed'
+                                : 'bg-primary-container text-on-primary hover:bg-secondary-container hover:text-on-secondary-container'
+                            }`}
+                          >
+                            <span>
+                              {isDonationSession
+                                ? 'Donate & Register'
+                                : isOngoing51Day
+                                ? 'Join Ongoing Program'
+                                : 'Register & Pay'}
+                            </span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </section>
+          </>
+        );
+      })()}
 
       {/* Corporate Wellness Programs (Exclusively for Corporate Companies · 3 to 21 Days) */}
       <section
@@ -687,6 +876,8 @@ export const ProgramsSevaPage: React.FC<ProgramsSevaPageProps> = ({
           }}
         />
       </section>
+
+      <MedicalDisclaimer />
     </div>
   );
 };

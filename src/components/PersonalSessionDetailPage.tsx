@@ -13,6 +13,9 @@ import {
   getCourseVisualVariant,
   MasterPracticeVisual,
 } from './MasterPracticeVisual';
+import { AppLink } from './AppLink';
+import { Breadcrumbs } from './Breadcrumbs';
+import { MedicalDisclaimer } from './MedicalDisclaimer';
 
 interface PersonalSessionDetailPageProps {
   session: SessionItem;
@@ -24,15 +27,23 @@ export const PersonalSessionDetailPage: React.FC<
 > = ({ session, onNavigate }) => {
   return (
     <div className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-16 flex flex-col gap-12">
+      <Breadcrumbs
+        items={[
+          { label: '1-on-1 Healing Sessions', path: 'personal-sessions' },
+          { label: session.title },
+        ]}
+        onNavigate={onNavigate}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={() => onNavigate('personal-sessions')}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors"
+        <AppLink
+          to="personal-sessions"
+          onNavigate={onNavigate}
+          className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors min-h-[44px]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to All 1-on-1 Personal Sessions</span>
-        </button>
+        </AppLink>
 
         <span className="text-[11px] font-bold uppercase tracking-widest text-secondary">
           {session.title} · Private 1-on-1 Pathway
@@ -148,17 +159,20 @@ export const PersonalSessionDetailPage: React.FC<
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('session-booking', session.id)}
-            className="w-full py-3.5 px-4 rounded-full bg-primary-container text-on-primary font-semibold text-xs hover:bg-secondary-container hover:text-on-secondary-container transition-colors flex items-center justify-center gap-1.5"
+          <AppLink
+            to="session-booking"
+            preselectId={session.id}
+            onNavigate={onNavigate}
+            className="w-full py-3.5 px-4 min-h-[44px] rounded-full bg-primary-container text-on-primary font-semibold text-xs hover:bg-secondary-container hover:text-on-secondary-container transition-colors flex items-center justify-center gap-1.5"
           >
             <Calendar className="w-3.5 h-3.5" />
             <span>Book 1-on-1 Session</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          </AppLink>
         </div>
       </section>
+
+      <MedicalDisclaimer />
     </div>
   );
 };

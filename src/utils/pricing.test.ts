@@ -29,6 +29,7 @@ import {
   getAllowedGatewaysForKind,
   getCourseIntakeProfile,
   getDiscountedTierFees,
+  getSegmentDiscountCode,
   getSegmentDiscountPercent,
   getSegmentKindLabel,
   getUsdToInrRate,
@@ -44,9 +45,11 @@ import {
   normalizeMultiCurrencyAmount,
   parseCoursePreselect,
   SEGMENT_DWELL_MS,
+  SESSION_DISCOUNT_CODE,
   SESSION_DISCOUNT_RATE,
   SESSION_PAGE_PATHS,
   setUsdToInrRate,
+  TTC_DISCOUNT_CODE,
   USD_TO_INR_RATE,
 } from './pricing';
 
@@ -122,20 +125,47 @@ test('getDiscountedTierFees and calculateDiscountedPricing enforce 20% TTC, 10% 
   assert.equal(ttcResult.finalInr, 42037);
 
   assert.equal(SESSION_DISCOUNT_RATE, 0.1);
+  assert.equal(getSegmentDiscountCode('yoga-ttc'), 'BLISS90');
+  assert.equal(getSegmentDiscountCode('personal-yoga'), 'SHANTI10');
+  assert.equal(getSegmentDiscountCode('donation-seva'), '');
+
   const sessionResult = calculateDiscountedPricing({
     baseInr: 3500,
     baseUsd: 45,
     currency: 'INR',
-    promoCode: 'BLISS90',
+    promoCode: SESSION_DISCOUNT_CODE,
     eligible: true,
     discountRate: SESSION_DISCOUNT_RATE,
   });
   assert.equal(sessionResult.applied, true);
   assert.equal(sessionResult.discountPercent, 10);
+  assert.equal(sessionResult.discountCode, 'SHANTI10');
   assert.equal(sessionResult.discountInr, 350);
   assert.equal(sessionResult.finalInr, 3150);
   assert.equal(sessionResult.discountUsd, 5);
   assert.equal(sessionResult.finalUsd, 40);
+
+  // BLISS90 must not apply to 10% 1-on-1 sessions; SHANTI10 must not apply to 20% TTC courses
+  const crossSession = calculateDiscountedPricing({
+    baseInr: 3500,
+    baseUsd: 45,
+    currency: 'INR',
+    promoCode: TTC_DISCOUNT_CODE,
+    eligible: true,
+    discountRate: SESSION_DISCOUNT_RATE,
+  });
+  assert.equal(crossSession.applied, false);
+  assert.equal(crossSession.finalInr, 3500);
+
+  const crossTtc = calculateDiscountedPricing({
+    baseInr: 52546,
+    baseUsd: 559,
+    currency: 'INR',
+    promoCode: SESSION_DISCOUNT_CODE,
+    eligible: true,
+  });
+  assert.equal(crossTtc.applied, false);
+  assert.equal(crossTtc.finalUsd, 559);
 
   const donationNoDiscount = calculateDiscountedPricing({
     baseInr: 501,
@@ -266,7 +296,7 @@ test('1-on-1 sessions have no open slots, brief program details, and Lal-Kitab &
   assert.match(astrology.title, /Vedic Astrology/i);
 });
 
-test('Programs enforce Sunday 6:30 PM IST energy exchange (not free), 51-day ongoing program, and no 7-day dawn / full moon programs', () => {
+test('Programs enforce Sunday 6:30 PM IST energy exchange (not free), 51-day ongoing program, and 3 new $49.99 USD 7-day Mantra programs without removed legacy items', () => {
   const sunday = DEFAULT_PROGRAMS_AND_SEVA.find((p) => p.id === 'sunday-seva');
   assert.ok(sunday);
   assert.match(sunday.scheduleLabel, /6:30 PM IST/);
@@ -281,12 +311,23 @@ test('Programs enforce Sunday 6:30 PM IST energy exchange (not free), 51-day ong
   assert.equal(fiftyOne.priceUsd, 249);
   assert.equal(fiftyOne.priceInr, 23406);
 
+  const expectedSevenDayIds = [
+    '7-days-maha-mrityunjaya-mantra',
+    '7-days-gayatri-mantra',
+    '7-days-ram-naam-japa',
+  ];
+  for (const id of expectedSevenDayIds) {
+    const found = DEFAULT_PROGRAMS_AND_SEVA.find((p) => p.id === id);
+    assert.ok(found, `Missing 7-day program: ${id}`);
+    assert.equal(found.priceUsd, 49.99);
+    assert.ok(found.posterImage && found.posterImage.startsWith('/assets/aistudio/'));
+  }
+
   assert.equal(
     DEFAULT_PROGRAMS_AND_SEVA.some(
       (p) =>
         p.id === 'prana-frequency-reset' ||
-        p.id === 'full-moon-sound-chakra' ||
-        /7-day|full moon/i.test(p.title)
+        p.id === 'full-moon-sound-chakra'
     ),
     false
   );
@@ -556,5 +597,44 @@ test('Non-INR currencies show PayPal + Card (+ EMI when non-donation), and Wise 
   assert.equal(eurNorm.amountUsd, 100);
   assert.equal(eurNorm.amountInr, 9400);
 });
+
+test('Sunday Donation, 51-Day Chakra/Kundalini Sadhana, and Mudrashastra Book 7 edition dates match user specifications', () => {
+  const sunday = DEFAULT_PROGRAMS_AND_SEVA.find((p) => p.id === 'sunday-seva');
+  assert.ok(sunday);
+  const sundayText = `${sunday.description} ${sunday.highlights.join(' ')}`;
+  assert.match(sundayText, /Basic Pranayama/i);
+  assert.match(sundayText, /Meditation/i);
+  assert.match(sundayText, /Shaktipaath/i);
+  assert.match(sundayText, /personal quer/i);
+
+  const fiftyOne = DEFAULT_PROGRAMS_AND_SEVA.find((p) => p.id === '51-day-sadhana-program');
+  assert.ok(fiftyOne);
+  const fiftyOneText = `${fiftyOne.subtitleTag || ''} ${fiftyOne.description} ${fiftyOne.highlights.join(' ')}`;
+  assert.match(fiftyOneText, /Chakra Activation/i);
+  assert.match(fiftyOneText, /Kundalini Awakening/i);
+  assert.match(fiftyOneText, /7 Chakras/i);
+  assert.match(fiftyOneText, /Deity/i);
+  assert.match(fiftyOneText, /Planet/i);
+  assert.match(fiftyOneText, /Colour/i);
+  assert.match(fiftyOneText, /Beej Mantra/i);
+  assert.match(fiftyOneText, /Yogini/i);
+  assert.match(fiftyOneText, /Asanas/i);
+  assert.match(fiftyOneText, /Pranayama/i);
+  assert.match(fiftyOneText, /Shaktipaath/i);
+  assert.match(fiftyOneText, /personal discussions/i);
+  assert.match(fiftyOneText, /Ongoing/i);
+
+  const book7 = BOOKS.find((b) => b.id === 'mudrashastra-book-7');
+  assert.ok(book7?.formats);
+  const ebook = book7.formats.find((f) => f.type === 'kindle-ebook');
+  const paperback = book7.formats.find((f) => f.type === 'paperback');
+  const hardcover = book7.formats.find((f) => f.type === 'hardcover');
+  assert.match(`${ebook?.usdDisplay} ${ebook?.note}`, /5th|Dec 5/i);
+  assert.match(`${paperback?.usdDisplay} ${paperback?.note}`, /Dec 14/i);
+  assert.match(`${paperback?.note}`, /14th/i);
+  assert.match(`${hardcover?.usdDisplay} ${hardcover?.note}`, /Dec 23/i);
+  assert.match(`${hardcover?.note}`, /23rd/i);
+});
+
 
 

@@ -1,0 +1,28 @@
+{
+  "name": "AtmaSaadhaan — Yoga, Pranayama, Kundalini & Spiritual Healing",
+  "short_name": "AtmaSaadhaan",
+  "description": "Authentic Indian Yoga Teacher Training (100hr–500hr), Live Online Pranayama Classes, Online Kundalini Awakening Course, Spiritual Energy Healing & 7-Day Mantra Meditation by Chandra Prakash Kediya.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FDF9F3",
+  "theme_color": "#C2410C",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

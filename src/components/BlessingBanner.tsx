@@ -3,7 +3,7 @@ import { ArrowRight, Sparkles, Tag, X } from 'lucide-react';
 import { useSegmentDwellDiscount } from '../hooks/useSegmentDwellDiscount';
 import { PagePath } from '../types';
 import {
-  BLESSING_CODE,
+  getSegmentDiscountCode,
   getSegmentDiscountPercent,
   getSegmentKindLabel,
 } from '../utils/pricing';
@@ -25,6 +25,7 @@ export const BlessingBanner: React.FC<BlessingBannerProps> = ({
 
   const segmentLabel = getSegmentKindLabel(currentPath);
   const discountPercent = getSegmentDiscountPercent(currentPath) || 20;
+  const activePromoCode = getSegmentDiscountCode(currentPath) || 'BLISS90';
 
   const handleAvailNow = () => {
     availDiscount();
@@ -68,16 +69,17 @@ export const BlessingBanner: React.FC<BlessingBannerProps> = ({
         <p className="text-sm text-on-surface-variant leading-relaxed">
           Your sincere interest in <strong className="text-on-surface">{segmentLabel}</strong> unlocks a{' '}
           <strong className="text-primary font-semibold">{discountPercent}% Discount on Registration</strong>{' '}
-          ({discountPercent === 10 ? '10% off 1-on-1 Personal Sessions; 20% off TTC Courses' : '20% off TTC Courses; 10% off 1-on-1 Personal Sessions'}; donations carry no discount).
+          with code <strong className="font-mono text-secondary">{activePromoCode}</strong>{' '}
+          (20% off TTC Courses via <span className="font-mono">BLISS90</span>; 10% off 1-on-1 Sessions via <span className="font-mono">SHANTI10</span>; donations carry no discount).
         </p>
 
         <div className="rounded-2xl bg-surface-container-low border border-outline-variant/25 p-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-on-surface-variant">
             <Tag className="w-4 h-4 text-secondary shrink-0" />
-            <span>Blessing Promo Code</span>
+            <span>{discountPercent}% Promo Code</span>
           </div>
           <span className="font-mono text-base font-bold text-secondary tracking-wider">
-            {BLESSING_CODE}
+            {activePromoCode}
           </span>
         </div>
 

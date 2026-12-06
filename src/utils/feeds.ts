@@ -23,6 +23,7 @@ function decodeHtmlEntities(raw: string): string {
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&rsquo;|&lsquo;/gi, "'")
     .replace(/&rdquo;|&ldquo;/gi, '"')
+    .replace(/&bull;|&middot;/gi, '•')
     .replace(/&mdash;/gi, '—')
     .replace(/&ndash;/gi, '–')
     .replace(/&#(\d+);/g, (_m, dec) => {
@@ -108,37 +109,60 @@ export function htmlToArticleParagraphs(
     '\n---\n'
   );
 
+  // Flatten block wrappers inside <li> so bullet items remain on one clean aligned line
+  const flattenListItemInner = (body: string): string =>
+    body
+      .replace(/<\/?(?:p|div|span[^>]*>\s*<\/span)[^>]*>/gi, ' ')
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/^\s*(?:•|\u2022|&#8226;|-|\*)\s*/u, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
   // Ordered lists -> sequential 1. 2. 3.
   text = text.replace(/<ol\b[^>]*>([\s\S]*?)<\/ol>/gi, (_m, inner: string) => {
     let index = 0;
     return inner.replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, (_li, body: string) => {
       index += 1;
-      return `\n${index}. ${body}\n`;
+      const cleaned = flattenListItemInner(body);
+      return cleaned ? `\n${index}. ${cleaned}\n` : '\n';
     });
   });
 
   // Unordered list items & standalone headings/blockquotes
   text = text
-    .replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, '\n• $1\n')
+    .replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, (_li, body: string) => {
+      const cleaned = flattenListItemInner(body);
+      return cleaned ? `\n• ${cleaned}\n` : '\n';
+    })
     .replace(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/gi, '\n## $1\n')
     .replace(/<h[3-6]\b[^>]*>([\s\S]*?)<\/h[3-6]>/gi, '\n### $1\n')
     .replace(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi, '\n> $1\n');
 
-  // Inline highlights & bold/italic markers BEFORE stripping remaining tags
+  // Inline formatting BEFORE stripping remaining tags (preserve multi-style spans like bold + background highlight)
   text = text
     .replace(/<mark\b[^>]*>([\s\S]*?)<\/mark>/gi, (_m, inner: string) =>
       wrapInlineToken(inner, '==')
     )
     .replace(
-      /<span\b[^>]*style=["'][^"']*background(?:-color)?\s*:\s*(?!(?:transparent|none|inherit|initial|white|#fff(?:fff)?|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))\b)[^;"']+[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi,
-      (_m, inner: string) => wrapInlineToken(inner, '==')
+      /<span\b[^>]*style=["']([^"']*)["'][^>]*>([\s\S]*?)<\/span>/gi,
+      (_m, styleStr: string, inner: string) => {
+        const hasHighlight =
+          /background(?:-color)?\s*:\s*(?!(?:transparent|none|inherit|initial|white|#fff(?:fff)?|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))\b)[^;"']+/i.test(
+            styleStr
+          );
+        const hasBold = /font-weight\s*:\s*(?:bold|bolder|[6-9]00)\b/i.test(
+          styleStr
+        );
+        const hasItalic = /font-style\s*:\s*italic\b/i.test(styleStr);
+        let formatted = inner;
+        if (hasItalic) formatted = wrapInlineToken(formatted, '*');
+        if (hasBold) formatted = wrapInlineToken(formatted, '**');
+        if (hasHighlight) formatted = wrapInlineToken(formatted, '==');
+        return formatted;
+      }
     )
     .replace(
       /<(?:b|strong)\b[^>]*>([\s\S]*?)<\/(?:b|strong)>/gi,
-      (_m, inner: string) => wrapInlineToken(inner, '**')
-    )
-    .replace(
-      /<span\b[^>]*style=["'][^"']*font-weight\s*:\s*(?:bold|bolder|[6-9]00)\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi,
       (_m, inner: string) => wrapInlineToken(inner, '**')
     )
     .replace(

@@ -259,6 +259,14 @@ export const InquiryWeb3Form: React.FC<InquiryWeb3FormProps> = ({
       {/* Replace YOUR_ACCESS_KEY in src/utils/web3forms.ts or VITE_WEB3FORMS_ACCESS_KEY */}
       <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
       <input type="hidden" name="source" value={sourceLabel} />
+      <input
+        type="checkbox"
+        name="botcheck"
+        tabIndex={-1}
+        aria-hidden="true"
+        className="hidden"
+        style={{ display: 'none' }}
+      />
 
       {(heading || subheading) && (
         <div className="flex flex-col gap-1.5 pb-2 border-b border-outline-variant/20">

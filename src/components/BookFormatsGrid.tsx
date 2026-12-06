@@ -39,8 +39,10 @@ export const BookFormatsGrid: React.FC<BookFormatsGridProps> = ({
           fmt.type === 'kindle-plus'
             ? fmt.note || 'Included'
             : fmt.available && computedInr > 0
-            ? `~${formatInr(computedInr)}`
-            : fmt.note || 'Scheduled Dec 5';
+            ? fmt.note
+              ? `~${formatInr(computedInr)} · ${fmt.note}`
+              : `~${formatInr(computedInr)}`
+            : fmt.note || 'Scheduled Release';
 
         return (
           <button

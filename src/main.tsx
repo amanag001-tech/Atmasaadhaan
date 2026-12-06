@@ -1,7 +1,8 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { BlogPost } from './types';
 
 class AppErrorBoundary extends Component<
   { children: ReactNode },
@@ -46,39 +47,65 @@ class AppErrorBoundary extends Component<
   }
 }
 
-// Tier 1 Google Maps Platform quota & domain-auth listener
-let lastMapsDomainErrorAt = 0;
+if (typeof window !== 'undefined') {
+  // Tier 1 Google Maps Platform quota & domain-auth listener
+  let lastMapsDomainErrorAt = 0;
 
-const origConsoleError = console.error;
-console.error = (...args: unknown[]) => {
-  origConsoleError.apply(console, args);
-  const msg = args.map((a) => String(a)).join(' ');
-  if (
-    msg.includes('RefererNotAllowedMapError') ||
-    msg.includes('ApiNotActivatedMapError') ||
-    msg.includes('InvalidKeyMapError')
-  ) {
-    lastMapsDomainErrorAt = Date.now();
-    window.dispatchEvent(new CustomEvent('gmp-domain-auth-error'));
-  } else if (
-    msg.includes('OverQuotaMapError') ||
-    msg.includes('QuotaExceededError')
-  ) {
+  const origConsoleError = console.error;
+  console.error = (...args: unknown[]) => {
+    origConsoleError.apply(console, args);
+    const msg = args.map((a) => String(a)).join(' ');
+    if (
+      msg.includes('RefererNotAllowedMapError') ||
+      msg.includes('ApiNotActivatedMapError') ||
+      msg.includes('InvalidKeyMapError')
+    ) {
+      lastMapsDomainErrorAt = Date.now();
+      window.dispatchEvent(new CustomEvent('gmp-domain-auth-error'));
+    } else if (
+      msg.includes('OverQuotaMapError') ||
+      msg.includes('QuotaExceededError')
+    ) {
+      window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+    }
+  };
+
+  (window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () => {
+    if (Date.now() - lastMapsDomainErrorAt < 2500) {
+      window.dispatchEvent(new CustomEvent('gmp-domain-auth-error'));
+      return;
+    }
     window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
-  }
-};
+  };
+}
 
-(window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () => {
-  if (Date.now() - lastMapsDomainErrorAt < 2500) {
-    window.dispatchEvent(new CustomEvent('gmp-domain-auth-error'));
-    return;
+function readSsrBlogs(): BlogPost[] | undefined {
+  if (typeof document === 'undefined') return undefined;
+  const el = document.getElementById('atmasaadhaan-ssr-blogs');
+  if (!el?.textContent) return undefined;
+  try {
+    const parsed = JSON.parse(el.textContent);
+    return Array.isArray(parsed) && parsed.length > 0
+      ? (parsed as BlogPost[])
+      : undefined;
+  } catch {
+    return undefined;
   }
-  window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
-};
+}
 
-createRoot(document.getElementById('root')!).render(
+const ssrBlogs = readSsrBlogs();
+const rootEl = document.getElementById('root')!;
+const appTree = (
   <AppErrorBoundary>
-    <App />
+    <App initialBlogs={ssrBlogs} />
   </AppErrorBoundary>
 );
+
+const existingHtml = rootEl.innerHTML.trim();
+if (existingHtml && existingHtml !== '<!--app-html-->') {
+  hydrateRoot(rootEl, appTree);
+} else {
+  createRoot(rootEl).render(appTree);
+}
+
 

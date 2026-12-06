@@ -140,6 +140,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
   const [rating, setRating] = useState(5);
   const [beforeState, setBeforeState] = useState('');
   const [quote, setQuote] = useState('');
+  const [botcheck, setBotcheck] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [emailFieldResetKey, setEmailFieldResetKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -203,6 +204,11 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
     e.preventDefault();
     setFormError(null);
     setSubmittedNotice(null);
+
+    if (botcheck) {
+      setFormError('Unable to submit automated form entry.');
+      return;
+    }
 
     const matchedOption = PROGRAM_OPTIONS.find(
       (opt) => opt.title === selectedProgram
@@ -859,6 +865,16 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
           noValidate
           className="lg:col-span-7 flex flex-col gap-4"
         >
+          <input
+            type="checkbox"
+            name="botcheck"
+            tabIndex={-1}
+            autoComplete="off"
+            checked={botcheck}
+            onChange={(e) => setBotcheck(e.target.checked)}
+            className="hidden"
+            aria-hidden="true"
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label

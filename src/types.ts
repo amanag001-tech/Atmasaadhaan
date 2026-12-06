@@ -40,7 +40,21 @@ export type PagePath =
   | 'payment'
   | 'privacy-policy'
   | 'refund-policy'
-  | 'terms-and-conditions';
+  | 'terms-and-conditions'
+  | 'online-yoga-teacher-training-in-india'
+  | 'live-online-pranayama-classes'
+  | 'online-kundalini-awakening-course'
+  | 'spiritual-energy-healing'
+  | '51-day-sadhana'
+  | 'yoga-for-beginners-and-seniors'
+  | 'yoga-for-women-and-housewives'
+  | 'yoga-for-working-professionals'
+  | 'yoga-for-students-and-gen-z'
+  | 'about'
+  | 'faq'
+  | 'contact'
+  | 'terms'
+  | '404';
 
 export type OfferingDirectoryTab = 'ttc' | 'sessions' | 'programs';
 export type CurrencyMode = string;
@@ -137,6 +151,11 @@ export interface ProgramItem {
   accent: 'primary' | 'secondary' | 'tertiary';
   isFree?: boolean;
   isComingSoon?: boolean;
+  posterImage?: string;
+  subtitleTag?: string;
+  dailyDuration?: string;
+  mantraText?: string;
+  benefits?: string[];
   highlights: string[];
 }
 
@@ -293,6 +312,7 @@ export interface SeekerRegistration {
   uploadedDocuments?: SadhakUploadedFile[];
   gatewaySelected?: PaymentGateway;
   discountApplied: boolean;
+  discountCode?: string;
   currency: CurrencyMode;
   amountPaid: number;
   amountInr?: number;
@@ -335,6 +355,7 @@ export interface NotificationSubmissionPayload {
   amountLocal?: number;
   amountPaid?: number;
   discountApplied?: boolean;
+  discountCode?: string;
   gateway?: PaymentGateway;
   referenceCode?: string;
   transactionRef?: string;

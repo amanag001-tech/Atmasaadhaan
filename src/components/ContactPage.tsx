@@ -12,20 +12,36 @@ import {
   SACRED_CENTERS,
   SOCIAL_CHANNELS,
 } from '../data/atmasaadhaanData';
+import { PagePath } from '../types';
+import { Breadcrumbs } from './Breadcrumbs';
 import { InquiryWeb3Form } from './InquiryWeb3Form';
 import { MasterPracticeVisual } from './MasterPracticeVisual';
-import { SacredLocationMap } from './SacredLocationMap';
+import { MedicalDisclaimer } from './MedicalDisclaimer';
+import {
+  ClientGooglePlaceSnapshot,
+  SacredLocationMap,
+} from './SacredLocationMap';
 
 interface ContactPageProps {
   onEnquiryLogged?: () => void;
   onOpenEmailLogs?: () => void;
+  onPlaceDetailsSynced?: (snapshot: ClientGooglePlaceSnapshot) => void;
+  onNavigate?: (path: PagePath) => void;
 }
 
 export const ContactPage: React.FC<ContactPageProps> = ({
   onEnquiryLogged,
+  onPlaceDetailsSynced,
+  onNavigate,
 }) => {
   return (
     <div className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-20 flex flex-col gap-12">
+      {onNavigate && (
+        <Breadcrumbs
+          items={[{ label: 'Contact & Global Inquiry' }]}
+          onNavigate={onNavigate}
+        />
+      )}
       <div className="max-w-2xl flex flex-col gap-2">
         <span className="text-[11px] font-bold uppercase tracking-widest text-secondary">
           Connect With AtmaSaadhaan · USA · UK · Europe · Australia · India
@@ -140,7 +156,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({
       </div>
 
       {/* Interactive Google Map Section on Contact Page */}
-      <SacredLocationMap title="AtmaSaadhaan Kolkata Sanctuary & Global Sangha Map" />
+      <SacredLocationMap
+        title="AtmaSaadhaan Kolkata Sanctuary & Global Sangha Map"
+        onPlaceDetailsSynced={onPlaceDetailsSynced}
+      />
+
+      <MedicalDisclaimer />
     </div>
   );
 };

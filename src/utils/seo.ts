@@ -13,6 +13,16 @@ export const DEFAULT_PUBLIC_SITE_URL = 'https://atmasaadhaan.com';
 
 export const ALL_INDEXABLE_PATHS: PagePath[] = [
   'home',
+  'online-yoga-teacher-training-in-india',
+  'live-online-pranayama-classes',
+  'online-kundalini-awakening-course',
+  'spiritual-energy-healing',
+  '51-day-sadhana',
+  'yoga-for-beginners-and-seniors',
+  'yoga-for-women-and-housewives',
+  'yoga-for-working-professionals',
+  'yoga-for-students-and-gen-z',
+  'about',
   'about-us',
   'introduction-institute',
   'about-institute',
@@ -44,6 +54,8 @@ export const ALL_INDEXABLE_PATHS: PagePath[] = [
   'books',
   'donation-seva',
   'testimonials',
+  'faq',
+  'contact',
   'contact-us',
   'course-registration',
   'program-registration',
@@ -52,15 +64,16 @@ export const ALL_INDEXABLE_PATHS: PagePath[] = [
   'privacy-policy',
   'refund-policy',
   'terms-and-conditions',
+  'terms',
 ];
 
 export interface RouteSeoMetadata {
   title: string;
   description: string;
   canonicalUrl: string;
-  keywords: string;
   ogType: 'website' | 'article' | 'profile';
   imageUrl: string;
+  robots?: string;
   jsonLd: Record<string, unknown>;
 }
 
@@ -186,7 +199,7 @@ export function buildGlobalJsonLdGraph(
   const reviewCount =
     typeof options?.reviewCount === 'number' && options.reviewCount > 0
       ? Math.round(options.reviewCount)
-      : 17;
+      : 18;
 
   const courseOffers = COURSES.map((c) => ({
     '@type': 'Course',
@@ -285,7 +298,7 @@ export function buildGlobalJsonLdGraph(
         ],
         url: baseUrl,
         logo: `${baseUrl}/logo-atmasaadhaan.svg`,
-        image: `${baseUrl}/images/pranashastra-cover.jpg`,
+        image: `${baseUrl}/images/og-atmasaadhaan.jpg`,
         description:
           'Authentic Indian yoga lineage offering Online Yoga Teacher Training from India (100–500hr), Live Online Pranayama Classes, Online Kundalini Awakening Course, Spiritual Energy Healing (Reiki, Sound & Chakra), Yoga Nidra, Lal-Kitab & Vedic Astrology, and 51-Day Sadhana in USD ($) across USA, UK, Europe, and Australia.',
         email: OFFICIAL_LINKS.email,
@@ -452,19 +465,39 @@ export function buildRouteSeoMetadata(
   baseUrl: string
 ): RouteSeoMetadata {
   const canonicalUrl = path === 'home' ? `${baseUrl}/` : `${baseUrl}/${path}`;
-  const defaultImage = `${baseUrl}/images/pranashastra-cover.jpg`;
-  const globalKeywords =
-    'Online Yoga Teacher Training from India, Live Online Pranayama Classes, Online Kundalini Awakening Course, Spiritual Energy Healing, AtmaSaadhaan, Chandra Prakash Kediya, Yoga TTC USA UK Europe Australia, Swar Vigyan, Kundalini Activation Process, Reiki Grand Master, Chakra Healing, Sound Healing, Yoga Nidra, Lal-Kitab Astrology, Vedic Astrology, 51-Day Sadhana';
+  const defaultImage = `${baseUrl}/images/og-atmasaadhaan.jpg`;
 
-  const matchedCourse = COURSES.find((c) => c.path === path);
+  const courseAliasMap: Partial<Record<PagePath, string>> = {
+    'online-yoga-teacher-training-in-india': 'yoga-ttc',
+    'live-online-pranayama-classes': 'pranayama',
+    'online-kundalini-awakening-course': 'kundalini-yoga',
+    'spiritual-energy-healing': 'reiki',
+  };
+  const resolvedCourseId = courseAliasMap[path];
+  const matchedCourse = resolvedCourseId
+    ? COURSES.find((c) => c.id === resolvedCourseId)
+    : COURSES.find((c) => c.path === path);
+
   if (matchedCourse) {
-    const title = fitSeoTitle(`${matchedCourse.title} (${matchedCourse.kicker}) | AtmaSaadhaan`);
+    const customTitleMap: Partial<Record<PagePath, string>> = {
+      'online-yoga-teacher-training-in-india':
+        'Online Yoga Teacher Training in India | AtmaSaadhaan',
+      'live-online-pranayama-classes':
+        'Live Online Pranayama Classes India | AtmaSaadhaan',
+      'online-kundalini-awakening-course':
+        'Online Kundalini Awakening Course | AtmaSaadhaan',
+      'spiritual-energy-healing':
+        'Spiritual Energy Healing & Reiki | AtmaSaadhaan',
+    };
+    const title = fitSeoTitle(
+      customTitleMap[path] ||
+        `${matchedCourse.title} (${matchedCourse.kicker}) | AtmaSaadhaan`
+    );
     const description = fitSeoDescription(matchedCourse.description);
     return {
       title,
       description,
       canonicalUrl,
-      keywords: `${matchedCourse.title}, ${matchedCourse.kicker}, ${globalKeywords}`,
       ogType: 'article',
       imageUrl: defaultImage,
       jsonLd: {
@@ -520,7 +553,6 @@ export function buildRouteSeoMetadata(
       title,
       description,
       canonicalUrl,
-      keywords: `${matchedSession.title}, Spiritual Energy Healing, Online ${matchedSession.shortTitle}, ${globalKeywords}`,
       ogType: 'article',
       imageUrl: defaultImage,
       jsonLd: {
@@ -559,12 +591,11 @@ export function buildRouteSeoMetadata(
   switch (path) {
     case 'ttc-courses':
       return {
-        title: fitSeoTitle('Online Yoga Teacher Training from India | AtmaSaadhaan'),
+        title: fitSeoTitle('Online Yoga Teacher Training Catalog | AtmaSaadhaan'),
         description: fitSeoDescription(
-          'Online Yoga Teacher Training from India, Live Online Pranayama Classes, and Online Kundalini Awakening Courses priced in USD ($) for USA, UK, EU & AU.'
+          'Explore 11 certified Online Yoga Teacher Training courses, Live Online Pranayama Classes, KAP & Energy Healing in USD ($).'
         ),
         canonicalUrl,
-        keywords: globalKeywords,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
@@ -577,46 +608,142 @@ export function buildRouteSeoMetadata(
           'Book private Spiritual Energy Healing, Reiki, Chakra & Sound Healing, Live Online Pranayama Classes, and Lal-Kitab Astrology from $32 USD worldwide.'
         ),
         canonicalUrl,
-        keywords: globalKeywords,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
       };
 
+    case '51-day-sadhana':
     case 'programs-and-sunday-seva':
       return {
-        title: fitSeoTitle('51-Day Sadhana & Live Global Timings | AtmaSaadhaan'),
+        title: fitSeoTitle('51-Day Sadhana & 7-Day Mantra Programs | AtmaSaadhaan'),
         description: fitSeoDescription(
-          'Join the ongoing 51-Day Sadhana ($249 USD) or Sunday Community Meditation across EST, GMT, CET, AEST & IST with authentic Indian yoga guidance.'
+          'Join the 51-Day Sadhana ($249 USD), new 7-Day Mantra Meditations ($49.99 USD), or Sunday Community Meditation across EST, GMT, CET, AEST & IST.'
         ),
         canonicalUrl,
-        keywords: `51-Day Sadhana, Sunday Community Meditation, ${globalKeywords}`,
+        ogType: 'website',
+        imageUrl: defaultImage,
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            ...DEFAULT_PROGRAMS_AND_SEVA.map((p) => ({
+              '@type': 'Course',
+              name: p.title,
+              description: p.description,
+              url: canonicalUrl,
+              provider: { '@id': `${baseUrl}/#organization` },
+              courseMode: ['online', 'onsite'],
+              offers: {
+                '@type': 'Offer',
+                price: String(p.priceUsd),
+                priceCurrency: 'USD',
+                availability: 'https://schema.org/InStock',
+                url: `${baseUrl}/program-registration?item=${encodeURIComponent(p.id)}`,
+              },
+            })),
+            buildBreadcrumbJsonLd([
+              { name: 'Home', url: `${baseUrl}/` },
+              { name: 'Programs & 51-Day Sadhana', url: canonicalUrl },
+            ]),
+          ],
+        },
+      };
+
+    case 'yoga-for-beginners-and-seniors':
+      return {
+        title: fitSeoTitle('Yoga for Beginners & Seniors Online | AtmaSaadhaan'),
+        description: fitSeoDescription(
+          'Gentle chair yoga, joint-safe movement, Live Online Pranayama Classes & Yoga Nidra tailored for beginners and seniors ages 18 to 80+.'
+        ),
+        canonicalUrl,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: {
           '@context': 'https://schema.org',
           '@graph': [
             {
-              '@type': 'ItemList',
-              itemListElement: DEFAULT_PROGRAMS_AND_SEVA.map((p, i) => ({
-                '@type': 'ListItem',
-                position: i + 1,
-                item: {
-                  '@type': 'Event',
-                  name: p.title,
-                  description: p.description,
-                  eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
-                  organizer: {
-                    '@type': 'Organization',
-                    name: 'AtmaSaadhaan',
-                    url: baseUrl,
-                  },
-                },
-              })),
+              '@type': 'WebPage',
+              name: 'Yoga for Beginners & Seniors',
+              url: canonicalUrl,
             },
             buildBreadcrumbJsonLd([
               { name: 'Home', url: `${baseUrl}/` },
-              { name: 'Programs & Sunday Meditation', url: canonicalUrl },
+              { name: 'Yoga for Beginners & Seniors', url: canonicalUrl },
+            ]),
+          ],
+        },
+      };
+
+    case 'yoga-for-women-and-housewives':
+      return {
+        title: fitSeoTitle('Yoga & Meditation for Women & Housewives | AtmaSaadhaan'),
+        description: fitSeoDescription(
+          'Flexible mid-morning and evening online yoga, hormone balance Pranayama, Yoga Nidra & 7-Day Mantra programs for women worldwide.'
+        ),
+        canonicalUrl,
+        ogType: 'website',
+        imageUrl: defaultImage,
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'WebPage',
+              name: 'Yoga for Women & Housewives',
+              url: canonicalUrl,
+            },
+            buildBreadcrumbJsonLd([
+              { name: 'Home', url: `${baseUrl}/` },
+              { name: 'Yoga for Women & Housewives', url: canonicalUrl },
+            ]),
+          ],
+        },
+      };
+
+    case 'yoga-for-working-professionals':
+      return {
+        title: fitSeoTitle('Stress-Relief Yoga for Professionals | AtmaSaadhaan'),
+        description: fitSeoDescription(
+          'Burnout recovery, desk spine release, Pranayama & Yoga Nidra sessions timed cleanly for EST, GMT, CET, AEST & IST working professionals.'
+        ),
+        canonicalUrl,
+        ogType: 'website',
+        imageUrl: defaultImage,
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'WebPage',
+              name: 'Yoga for Working Professionals',
+              url: canonicalUrl,
+            },
+            buildBreadcrumbJsonLd([
+              { name: 'Home', url: `${baseUrl}/` },
+              { name: 'Yoga for Working Professionals', url: canonicalUrl },
+            ]),
+          ],
+        },
+      };
+
+    case 'yoga-for-students-and-gen-z':
+      return {
+        title: fitSeoTitle('Focus Yoga & Meditation for Students | AtmaSaadhaan'),
+        description: fitSeoDescription(
+          'Build exam concentration, digital anxiety relief, and mental clarity with Live Pranayama, Trataka, Mindfulness & 7-Day Mantra Meditation.'
+        ),
+        canonicalUrl,
+        ogType: 'website',
+        imageUrl: defaultImage,
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'WebPage',
+              name: 'Yoga for Students & Gen Z',
+              url: canonicalUrl,
+            },
+            buildBreadcrumbJsonLd([
+              { name: 'Home', url: `${baseUrl}/` },
+              { name: 'Yoga for Students & Gen Z', url: canonicalUrl },
             ]),
           ],
         },
@@ -629,7 +756,6 @@ export function buildRouteSeoMetadata(
           'Design a custom 3 to 21 day live online corporate wellness program in Pranayama, Meditation, Sound Healing, Reiki, and Yoga Nidra in USD ($).'
         ),
         canonicalUrl,
-        keywords: `Corporate Yoga Programs Global, Employee Wellness Meditation, Sound Healing Corporate, ${globalKeywords}`,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
@@ -642,7 +768,6 @@ export function buildRouteSeoMetadata(
           'Discover Pranashastra, Shatkarma, and the 7-part Mudrashastra series by Chandra Prakash Kediya on Kindle, Paperback, and Hardcover.'
         ),
         canonicalUrl,
-        keywords: `Pranashastra, Shatkarma, Mudrashastra, Chandra Prakash Kediya Books, ${globalKeywords}`,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: {
@@ -657,7 +782,7 @@ export function buildRouteSeoMetadata(
                 item: {
                   '@type': 'Book',
                   name: b.title,
-                  author: { '@type': 'Person', name: 'Chandra Prakash Kediya' },
+                  author: { '@id': `${baseUrl}/#founder` },
                   url: b.amazonUrl,
                   image: b.coverImage.startsWith('http')
                     ? b.coverImage
@@ -681,7 +806,6 @@ export function buildRouteSeoMetadata(
           'Read guides on Online Yoga Teacher Training from India, Live Online Pranayama, Kundalini safety, and Spiritual Energy Healing for global students.'
         ),
         canonicalUrl: `${baseUrl}/blog`,
-        keywords: `Yoga Blog India, Online Yoga TTC Guide, Kundalini Pranayama Safety, ${globalKeywords}`,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
@@ -694,25 +818,67 @@ export function buildRouteSeoMetadata(
           'Meet Chandra Prakash Kediya, authentic Indian yoga lineage master guiding Online Yoga Teacher Training, Pranayama, Kundalini & Healing globally.'
         ),
         canonicalUrl,
-        keywords: `Chandra Prakash Kediya, ${globalKeywords}`,
         ogType: 'profile',
         imageUrl: defaultImage,
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
       };
 
+    case 'about':
     case 'about-us':
     case 'introduction-institute':
     case 'about-institute':
       return {
-        title: fitSeoTitle('Authentic Indian Yoga Lineage Academy | AtmaSaadhaan'),
+        title: fitSeoTitle('About AtmaSaadhaan & Chandra P Kediya | India Lineage'),
         description: fitSeoDescription(
           'Learn how AtmaSaadhaan brings authentic Himalayan yoga, Live Online Pranayama Classes, and Spiritual Energy Healing to USA, UK, EU & Australia.'
         ),
         canonicalUrl,
-        keywords: globalKeywords,
         ogType: 'website',
         imageUrl: defaultImage,
-        jsonLd: buildGlobalJsonLdGraph(baseUrl),
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            ...((buildGlobalJsonLdGraph(baseUrl)['@graph'] as Record<
+              string,
+              unknown
+            >[]) || []),
+            buildBreadcrumbJsonLd([
+              { name: 'Home', url: `${baseUrl}/` },
+              { name: 'About AtmaSaadhaan', url: canonicalUrl },
+            ]),
+          ],
+        },
+      };
+
+    case 'faq':
+      return {
+        title: fitSeoTitle('FAQ — Online Yoga TTC, 7-Day & 51-Day | AtmaSaadhaan'),
+        description: fitSeoDescription(
+          'Answers on Yoga TTC certification, EST/GMT/CET/AEST timings, USD fees, BLISS90/SHANTI10 discounts, 7-Day Mantras & 51-Day Sadhana.'
+        ),
+        canonicalUrl,
+        ogType: 'website',
+        imageUrl: defaultImage,
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'FAQPage',
+              mainEntity: HOME_FAQS.map((faq) => ({
+                '@type': 'Question',
+                name: faq.question,
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: faq.answer,
+                },
+              })),
+            },
+            buildBreadcrumbJsonLd([
+              { name: 'Home', url: `${baseUrl}/` },
+              { name: 'Frequently Asked Questions', url: canonicalUrl },
+            ]),
+          ],
+        },
       };
 
     case 'testimonials':
@@ -722,23 +888,35 @@ export function buildRouteSeoMetadata(
           'Read 5-star reviews from international students in USA, UK, Germany, Australia & Canada on Yoga TTC, Pranayama, Kundalini & Energy Healing.'
         ),
         canonicalUrl,
-        keywords: `AtmaSaadhaan Reviews, International Yoga TTC Reviews, Chandra Prakash Kediya Testimonials, ${globalKeywords}`,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
       };
 
+    case 'contact':
     case 'contact-us':
       return {
-        title: fitSeoTitle('Contact AtmaSaadhaan — Worldwide Zoom & Kolkata'),
+        title: fitSeoTitle('Contact AtmaSaadhaan — Discovery Call & WhatsApp'),
         description: fitSeoDescription(
           'Reach Chandra Prakash Kediya & AtmaSaadhaan from USA, UK, Europe, or Australia via WhatsApp (+91 99032 96390) and atmasaadhaan@gmail.com.'
         ),
         canonicalUrl,
-        keywords: `Contact AtmaSaadhaan, Online Yoga Academy India, ${globalKeywords}`,
         ogType: 'website',
         imageUrl: defaultImage,
-        jsonLd: buildGlobalJsonLdGraph(baseUrl),
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'ContactPage',
+              name: 'Contact AtmaSaadhaan',
+              url: canonicalUrl,
+            },
+            buildBreadcrumbJsonLd([
+              { name: 'Home', url: `${baseUrl}/` },
+              { name: 'Contact', url: canonicalUrl },
+            ]),
+          ],
+        },
       };
 
     case 'donation-seva':
@@ -748,7 +926,6 @@ export function buildRouteSeoMetadata(
           'Support spiritual education, book publishing, and Sunday Community Meditation with voluntary seva offerings via PayPal, Wise, Card, or UPI.'
         ),
         canonicalUrl,
-        keywords: globalKeywords,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
@@ -763,7 +940,6 @@ export function buildRouteSeoMetadata(
           'Enroll in Online Yoga Teacher Training from India, Live Online Pranayama Classes, or Spiritual Energy Healing in USD via PayPal, Wise & Card.'
         ),
         canonicalUrl,
-        keywords: globalKeywords,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
@@ -776,7 +952,6 @@ export function buildRouteSeoMetadata(
           'Read how AtmaSaadhaan collects, protects, and uses seeker inquiry, TTC registration, astrology chart, and booking data securely.'
         ),
         canonicalUrl,
-        keywords: `Privacy Policy, ${globalKeywords}`,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
@@ -789,12 +964,12 @@ export function buildRouteSeoMetadata(
           'Review AtmaSaadhaan return, transfer, rescheduling, and refund guidelines for Yoga TTC courses, 51-Day Sadhana, 1-on-1 sessions, and Seva.'
         ),
         canonicalUrl,
-        keywords: `Return and Refund Policy, ${globalKeywords}`,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
       };
 
+    case 'terms':
     case 'terms-and-conditions':
       return {
         title: fitSeoTitle('Terms & Conditions | AtmaSaadhaan Yoga Institute'),
@@ -802,20 +977,36 @@ export function buildRouteSeoMetadata(
           'Review AtmaSaadhaan enrollment terms, health disclaimers, code of conduct, intellectual property rules, and Kolkata jurisdiction details.'
         ),
         canonicalUrl,
-        keywords: `Terms and Conditions, ${globalKeywords}`,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
       };
 
+    case '404':
+      return {
+        title: fitSeoTitle('Page Not Found (404) | AtmaSaadhaan Yoga'),
+        description: fitSeoDescription(
+          'The page you visited is unavailable. Return to AtmaSaadhaan to explore Online Yoga Teacher Training, Pranayama, Healing & 7-Day programs.'
+        ),
+        canonicalUrl: `${baseUrl}/404`,
+        ogType: 'website',
+        imageUrl: defaultImage,
+        robots: 'noindex, nofollow',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: '404 — Page Not Found',
+          url: `${baseUrl}/404`,
+        },
+      };
+
     default:
       return {
-        title: fitSeoTitle('Online Yoga Teacher Training from India | AtmaSaadhaan'),
+        title: 'Online Yoga Teacher Training from India | AtmaSaadhaan',
         description: fitSeoDescription(
-          'Live Online Pranayama Classes, Online Yoga Teacher Training from India, Online Kundalini Awakening Course & Spiritual Energy Healing in USD ($).'
+          'Live Online Yoga Teacher Training from India, Pranayama, Kundalini & Spiritual Energy Healing in USD ($). Book your free discovery call today.'
         ),
         canonicalUrl,
-        keywords: globalKeywords,
         ogType: 'website',
         imageUrl: defaultImage,
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
@@ -830,7 +1021,7 @@ export function buildBlogArticleSeoMetadata(
   const cleanBase = resolveSiteBaseUrl(baseUrl);
   const articleSlug = post.slug || post.id;
   const canonicalUrl = `${cleanBase}/blog/${encodeURIComponent(articleSlug)}`;
-  const defaultImage = `${cleanBase}/images/pranashastra-cover.jpg`;
+  const defaultImage = `${cleanBase}/images/og-atmasaadhaan.jpg`;
   const resolvedImage =
     post.coverImage && /^https?:\/\//i.test(post.coverImage.trim())
       ? post.coverImage.trim()
@@ -838,14 +1029,11 @@ export function buildBlogArticleSeoMetadata(
   const isoDate = parseIsoDateSafe(post.publishedAt);
   const wordCount = computeArticleWordCount(post);
   const timeRequired = parseIsoReadTime(post.readTime);
-  const keywords =
-    'Online Yoga Teacher Training from India, Live Online Pranayama Classes, Online Kundalini Awakening Course, Spiritual Energy Healing, AtmaSaadhaan Blog, Chandra Prakash Kediya';
 
   return {
     title: fitSeoTitle(`${post.title} | AtmaSaadhaan Blog`),
     description: fitSeoDescription(post.seoDescription || post.summary),
     canonicalUrl,
-    keywords: `${post.category}, ${post.title}, ${keywords}`,
     ogType: 'article',
     imageUrl: resolvedImage,
     jsonLd: {
@@ -890,6 +1078,7 @@ export function buildBlogArticleSeoMetadata(
 export const WORLDWIDE_HREFLANGS = [
   'x-default',
   'en',
+  'hi',
   'en-US',
   'en-GB',
   'en-AU',
@@ -1057,25 +1246,35 @@ export function injectRouteSeoIntoHtml(
   const cleanPath = String(requestPath || '/').split('?')[0].replace(/^\/+|\/+$/g, '');
   let meta: RouteSeoMetadata;
 
-  if (cleanPath.startsWith('blog/')) {
-    const slug = decodeURIComponent(cleanPath.slice('blog/'.length));
+  if (cleanPath === 'blog' || cleanPath === 'blogs') {
+    meta = buildRouteSeoMetadata('blog', baseUrl);
+  } else if (cleanPath.startsWith('blog/') || cleanPath.startsWith('blogs/')) {
+    const slug = decodeURIComponent(cleanPath.replace(/^blogs?\//, ''));
     const matchedPost = blogPosts.find(
       (b) => b.slug === slug || b.id === slug
     );
     meta = matchedPost
       ? buildBlogArticleSeoMetadata(matchedPost, baseUrl)
       : buildRouteSeoMetadata('blog', baseUrl);
+  } else if (cleanPath.startsWith('course-registration')) {
+    meta = buildRouteSeoMetadata('course-registration', baseUrl);
+  } else if (!cleanPath || cleanPath === 'home') {
+    meta = buildRouteSeoMetadata('home', baseUrl);
+  } else if (ALL_INDEXABLE_PATHS.includes(cleanPath as PagePath)) {
+    meta = buildRouteSeoMetadata(cleanPath as PagePath, baseUrl);
   } else {
-    const candidatePath = (cleanPath || 'home') as PagePath;
-    meta = buildRouteSeoMetadata(candidatePath, baseUrl);
+    meta = buildRouteSeoMetadata('404', baseUrl);
   }
 
   let out = htmlTemplate;
   const safeTitle = escapeHtmlAttr(meta.title);
   const safeDesc = escapeHtmlAttr(meta.description);
-  const safeKeywords = escapeHtmlAttr(meta.keywords);
   const safeUrl = escapeHtmlAttr(meta.canonicalUrl);
   const safeImg = escapeHtmlAttr(meta.imageUrl);
+  const safeRobots = escapeHtmlAttr(
+    meta.robots ||
+      'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+  );
   const safeLd = JSON.stringify(meta.jsonLd).replace(/<\/script/gi, '<\\/script');
 
   out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
@@ -1083,9 +1282,17 @@ export function injectRouteSeoIntoHtml(
     /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
     `<meta name="description" content="${safeDesc}" />`
   );
+  out = out.replace(/<meta\s+name="keywords"[\s\S]*?\/?>\s*/gi, '');
+  out = out.replace(/<meta\s+name="ICBM"[\s\S]*?\/?>\s*/gi, '');
+  out = out.replace(/<meta\s+name="distribution"[\s\S]*?\/?>\s*/gi, '');
+  out = out.replace(/<meta\s+name="coverage"[\s\S]*?\/?>\s*/gi, '');
   out = out.replace(
-    /<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/i,
-    `<meta name="keywords" content="${safeKeywords}" />`
+    /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="robots" content="${safeRobots}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="googlebot"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="googlebot" content="${safeRobots}" />`
   );
   out = out.replace(
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
@@ -1188,9 +1395,18 @@ export function applyRouteSeoToDocument(
     ? `${activeBlogPost.title} — ${activeBlogPost.author} | AtmaSaadhaan Blog`
     : `${meta.title} — Chandra Prakash Kediya, AtmaSaadhaan`;
 
+  const robotsContent =
+    meta.robots ||
+    'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
   document.title = meta.title;
   upsertMetaTag('name', 'description', meta.description);
-  upsertMetaTag('name', 'keywords', meta.keywords);
+  upsertMetaTag('name', 'robots', robotsContent);
+  upsertMetaTag('name', 'googlebot', robotsContent);
+  document.head
+    .querySelectorAll('meta[name="keywords"], meta[name="ICBM"], meta[name="distribution"], meta[name="coverage"]')
+    .forEach((el) => el.remove());
+
   upsertMetaTag('property', 'og:site_name', 'AtmaSaadhaan');
   upsertMetaTag('property', 'og:locale', 'en_US');
   upsertMetaTag('property', 'og:title', meta.title);
@@ -1198,6 +1414,8 @@ export function applyRouteSeoToDocument(
   upsertMetaTag('property', 'og:type', meta.ogType);
   upsertMetaTag('property', 'og:url', meta.canonicalUrl);
   upsertMetaTag('property', 'og:image', meta.imageUrl);
+  upsertMetaTag('property', 'og:image:width', '1200');
+  upsertMetaTag('property', 'og:image:height', '630');
   upsertMetaTag('property', 'og:image:alt', imageAlt);
   upsertMetaTag('name', 'twitter:title', meta.title);
   upsertMetaTag('name', 'twitter:description', meta.description);

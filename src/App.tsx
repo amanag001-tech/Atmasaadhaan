@@ -2,17 +2,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { AboutPage } from './components/AboutPage';
 import { AiHelpChatbox } from './components/AiHelpChatbox';
+import { AudienceLandingPage, AudienceSlug } from './components/AudienceLandingPage';
 import { BlessingBanner } from './components/BlessingBanner';
 import { BlogsPage } from './components/BlogsPage';
 import { BooksPage } from './components/BooksPage';
 import { ContactPage } from './components/ContactPage';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { CourseDetailPage } from './components/CourseDetailPage';
 import { DonationSevaPage } from './components/DonationSevaPage';
+import { FaqPage } from './components/FaqPage';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
 import { LegalPolicyPage } from './components/LegalPolicyPage';
+import { NotFoundPage } from './components/NotFoundPage';
 import { PersonalSessionDetailPage } from './components/PersonalSessionDetailPage';
 import { PersonalSessionsPage } from './components/PersonalSessionsPage';
 import { PaymentPage } from './components/PaymentPage';
@@ -26,11 +30,18 @@ import { TtcCoursesPage } from './components/TtcCoursesPage';
 import {
   BLOG_POSTS,
   BOOKS,
+  COURSES,
   DEFAULT_PROGRAMS_AND_SEVA,
+  mergeDefaultPrograms,
   OFFICIAL_BLOGGER_PARTNER,
   OFFICIAL_LINKS,
 } from './data/atmasaadhaanData';
 import { ExchangeRateProvider, useExchangeRate } from './context/ExchangeRateContext';
+import {
+  PreferencesProvider,
+  UI_LABELS,
+  usePreferences,
+} from './context/PreferencesContext';
 import { getGmailAuthState } from './utils/gmailAuth';
 import { submitNotificationEvent } from './utils/notificationClient';
 import {
@@ -75,7 +86,7 @@ import {
 } from './types';
 
 const REGISTRATIONS_KEY = 'atmasaadhaan_seeker_registrations_v1';
-const PROGRAMS_KEY = 'atmasaadhaan_programs_v3';
+const PROGRAMS_KEY = 'atmasaadhaan_programs_v4';
 
 const VALID_PATHS: PagePath[] = [
   'home',
@@ -120,17 +131,44 @@ const VALID_PATHS: PagePath[] = [
   'privacy-policy',
   'refund-policy',
   'terms-and-conditions',
+  'online-yoga-teacher-training-in-india',
+  'live-online-pranayama-classes',
+  'online-kundalini-awakening-course',
+  'spiritual-energy-healing',
+  '51-day-sadhana',
+  'yoga-for-beginners-and-seniors',
+  'yoga-for-women-and-housewives',
+  'yoga-for-working-professionals',
+  'yoga-for-students-and-gen-z',
+  'about',
+  'faq',
+  'contact',
+  'terms',
+  '404',
 ];
 
-function parseRouteLocation(): { path: PagePath; preselect?: string } {
-  const hashRaw = window.location.hash.replace(/^#\/?/, '');
-  const useHash = Boolean(hashRaw);
-  const raw = useHash
-    ? hashRaw
-    : `${window.location.pathname.replace(/^\/+|\/+$/g, '')}${window.location.search}`;
-  const [pathOnly, queryString] = raw.split('?');
+export function resolveAppRoute(
+  overrideLocation?: string
+): { path: PagePath; preselect?: string } {
+  let raw = '';
+  if (typeof overrideLocation === 'string') {
+    raw = overrideLocation.replace(/^\/+|\/+$/g, '');
+  } else if (typeof window !== 'undefined') {
+    const hashRaw = window.location.hash.replace(/^#\/?/, '');
+    const useHash = Boolean(hashRaw);
+    raw = useHash
+      ? hashRaw
+      : `${window.location.pathname.replace(/^\/+|\/+$/g, '')}${window.location.search}`;
+  }
+
+  const [pathOnlyRaw, queryString] = raw.split('?');
+  const pathOnly = pathOnlyRaw.replace(/^\/+|\/+$/g, '');
   const searchParams = queryString ? new URLSearchParams(queryString) : null;
   const queryItem = searchParams?.get('item') || undefined;
+
+  if (!pathOnly) {
+    return { path: 'home', preselect: queryItem };
+  }
 
   if (pathOnly.startsWith('course-registration/')) {
     const rest = pathOnly.slice('course-registration/'.length);
@@ -160,16 +198,31 @@ function parseRouteLocation(): { path: PagePath; preselect?: string } {
       preselect: slug ? decodeURIComponent(slug) : queryItem,
     };
   }
-  const normalized = (pathOnly || 'home') as PagePath;
+  const normalized = pathOnly as PagePath;
   return {
-    path: VALID_PATHS.includes(normalized) ? normalized : 'home',
+    path: VALID_PATHS.includes(normalized) ? normalized : '404',
     preselect: queryItem,
   };
 }
 
-function AppContent() {
+export interface AppProps {
+  initialPath?: PagePath;
+  initialPreselect?: string;
+  initialPrograms?: ProgramItem[];
+  initialBlogs?: BlogPost[];
+}
+
+function AppContent({
+  initialPath,
+  initialPreselect,
+  initialPrograms,
+  initialBlogs,
+}: AppProps) {
   const { rate, rates, liveCourses, liveSessions } = useExchangeRate();
-  const initialRoute = parseRouteLocation();
+  const { language } = usePreferences();
+  const initialRoute = initialPath
+    ? { path: initialPath, preselect: initialPreselect }
+    : resolveAppRoute();
   const [currentPath, setCurrentPath] = useState<PagePath>(initialRoute.path);
   const [preselectId, setPreselectId] = useState<string | undefined>(
     initialRoute.preselect
@@ -183,6 +236,7 @@ function AppContent() {
   const [notificationRefreshTick, setNotificationRefreshTick] = useState(0);
   const [corporateDraftConfig, setCorporateDraftConfig] =
     useState<CorporateProgramConfig | null>(null);
+  const hasHydratedStorageRef = useRef(false);
 
   const openSanctuary = (tab: DrawerTab = 'records') => {
     setSanctuaryInitialTab(tab);
@@ -196,34 +250,15 @@ function AppContent() {
       window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
   }, []);
 
-  const [registrations, setRegistrations] = useState<SeekerRegistration[]>(() => {
-    try {
-      const saved = localStorage.getItem(REGISTRATIONS_KEY);
-      return saved ? (JSON.parse(saved) as SeekerRegistration[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [registrations, setRegistrations] = useState<SeekerRegistration[]>([]);
 
-  const [programs, setPrograms] = useState<ProgramItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(PROGRAMS_KEY);
-      if (!saved) return DEFAULT_PROGRAMS_AND_SEVA;
-      const parsed = JSON.parse(saved) as ProgramItem[];
-      const seedById = new Map(DEFAULT_PROGRAMS_AND_SEVA.map((p) => [p.id, p]));
-      return parsed.map((p) => {
-        const canonical = seedById.get(p.id);
-        if (canonical && p.id === '51-day-sadhana-program' && p.priceUsd !== canonical.priceUsd) {
-          return canonical;
-        }
-        return p;
-      });
-    } catch {
-      return DEFAULT_PROGRAMS_AND_SEVA;
-    }
-  });
+  const [programs, setPrograms] = useState<ProgramItem[]>(() =>
+    mergeDefaultPrograms(initialPrograms)
+  );
 
-  const [blogs, setBlogs] = useState<BlogPost[]>(BLOG_POSTS);
+  const [blogs, setBlogs] = useState<BlogPost[]>(
+    initialBlogs && initialBlogs.length > 0 ? initialBlogs : BLOG_POSTS
+  );
   const [bloggers, setBloggers] = useState<BloggerPartner[]>([
     OFFICIAL_BLOGGER_PARTNER,
   ]);
@@ -235,15 +270,35 @@ function AppContent() {
   );
   const [lastBookSyncAt, setLastBookSyncAt] = useState<string>('');
 
-  const [submittedStories, setSubmittedStories] = useState<StudentStoryItem[]>(
-    () => loadStoredStudentStories()
-  );
+  const [submittedStories, setSubmittedStories] = useState<StudentStoryItem[]>([]);
   const [syncedGoogleReviews, setSyncedGoogleReviews] = useState<
     StudentStoryItem[]
   >([]);
   const [googleListing, setGoogleListing] = useState<GoogleListingSnapshot>(
     DEFAULT_GOOGLE_LISTING_SNAPSHOT
   );
+
+  useEffect(() => {
+    try {
+      const savedRegs = window.localStorage.getItem(REGISTRATIONS_KEY);
+      if (savedRegs) {
+        setRegistrations(JSON.parse(savedRegs) as SeekerRegistration[]);
+      }
+      const savedPrograms = window.localStorage.getItem(PROGRAMS_KEY);
+      if (savedPrograms) {
+        const parsed = JSON.parse(savedPrograms) as ProgramItem[];
+        setPrograms(mergeDefaultPrograms(parsed));
+      }
+      const storedStories = loadStoredStudentStories();
+      if (storedStories.length > 0) {
+        setSubmittedStories(storedStories);
+      }
+    } catch {
+      // Ignore storage errors
+    } finally {
+      hasHydratedStorageRef.current = true;
+    }
+  }, []);
 
   // Real-time Cloud Firestore subscription for Student Stories (persists globally across all browsers & Vercel)
   useEffect(() => {
@@ -329,7 +384,7 @@ function AppContent() {
       .then((data) => {
         if (!active || !data) return;
         if (Array.isArray(data.programs) && data.programs.length > 0) {
-          setPrograms(data.programs);
+          setPrograms(mergeDefaultPrograms(data.programs as ProgramItem[]));
         }
       })
       .catch(() => {});
@@ -443,6 +498,7 @@ function AppContent() {
   }, [currentPath]);
 
   useEffect(() => {
+    if (!hasHydratedStorageRef.current) return;
     try {
       localStorage.setItem(REGISTRATIONS_KEY, JSON.stringify(registrations));
     } catch {
@@ -451,6 +507,7 @@ function AppContent() {
   }, [registrations]);
 
   useEffect(() => {
+    if (!hasHydratedStorageRef.current) return;
     try {
       localStorage.setItem(PROGRAMS_KEY, JSON.stringify(programs));
     } catch {
@@ -473,7 +530,7 @@ function AppContent() {
 
   useEffect(() => {
     const syncRoute = () => {
-      const parsed = parseRouteLocation();
+      const parsed = resolveAppRoute();
       setCurrentPath(parsed.path);
       setPreselectId(parsed.preselect);
     };
@@ -591,6 +648,7 @@ function AppContent() {
         amountUsd: record.amountUsd,
         amountPaid: record.amountPaid,
         discountApplied: record.discountApplied,
+        discountCode: record.discountCode,
         gateway: record.gatewaySelected,
         referenceCode: record.referenceCode,
       },
@@ -899,6 +957,41 @@ function AppContent() {
     }
 
     switch (currentPath) {
+      case 'online-yoga-teacher-training-in-india': {
+        const course =
+          liveCourses.find((c) => c.id === 'yoga-ttc') ||
+          COURSES.find((c) => c.id === 'yoga-ttc')!;
+        return <CourseDetailPage course={course} onNavigate={navigate} />;
+      }
+      case 'live-online-pranayama-classes': {
+        const course =
+          liveCourses.find((c) => c.id === 'pranayama') ||
+          COURSES.find((c) => c.id === 'pranayama')!;
+        return <CourseDetailPage course={course} onNavigate={navigate} />;
+      }
+      case 'online-kundalini-awakening-course': {
+        const course =
+          liveCourses.find((c) => c.id === 'kundalini-yoga') ||
+          COURSES.find((c) => c.id === 'kundalini-yoga')!;
+        return <CourseDetailPage course={course} onNavigate={navigate} />;
+      }
+      case 'spiritual-energy-healing': {
+        const course =
+          liveCourses.find((c) => c.id === 'reiki') ||
+          COURSES.find((c) => c.id === 'reiki')!;
+        return <CourseDetailPage course={course} onNavigate={navigate} />;
+      }
+      case 'yoga-for-beginners-and-seniors':
+      case 'yoga-for-women-and-housewives':
+      case 'yoga-for-working-professionals':
+      case 'yoga-for-students-and-gen-z':
+        return (
+          <AudienceLandingPage
+            slug={currentPath as AudienceSlug}
+            onNavigate={navigate}
+          />
+        );
+      case 'about':
       case 'about-us':
         return <AboutPage initialSection="overview" onNavigate={navigate} />;
       case 'introduction-institute':
@@ -909,6 +1002,7 @@ function AppContent() {
         return <AboutPage initialSection="founder" onNavigate={navigate} />;
       case 'ttc-courses':
         return <TtcCoursesPage onNavigate={navigate} />;
+      case '51-day-sadhana':
       case 'programs-and-sunday-seva':
         return (
           <ProgramsSevaPage
@@ -979,10 +1073,15 @@ function AppContent() {
             onTestimonialSubmitted={() => setNotificationRefreshTick((n) => n + 1)}
           />
         );
+      case 'faq':
+        return <FaqPage onNavigate={navigate} />;
+      case 'contact':
       case 'contact-us':
         return (
           <ContactPage
             onEnquiryLogged={() => setNotificationRefreshTick((n) => n + 1)}
+            onPlaceDetailsSynced={handleClientPlaceSynced}
+            onNavigate={navigate}
           />
         );
       case 'course-registration':
@@ -1015,6 +1114,15 @@ function AppContent() {
       case 'refund-policy':
       case 'terms-and-conditions':
         return <LegalPolicyPage policy={currentPath} onNavigate={navigate} />;
+      case 'terms':
+        return (
+          <LegalPolicyPage
+            policy="terms-and-conditions"
+            onNavigate={navigate}
+          />
+        );
+      case '404':
+        return <NotFoundPage onNavigate={navigate} />;
       case 'home':
       default:
         return (
@@ -1070,7 +1178,15 @@ function AppContent() {
         registrationsCount={registrations.length}
       />
 
-      <main className="flex-1 w-full pt-20 bg-surface">
+      <main id="main-content" tabIndex={-1} className="flex-1 w-full pt-20 bg-surface">
+        {language === 'hi' && (
+          <div
+            role="status"
+            className="bg-secondary/10 border-b border-secondary/25 px-5 py-2.5 text-center text-xs sm:text-sm text-on-surface"
+          >
+            {UI_LABELS.hi.languageBanner}
+          </div>
+        )}
         {renderMainContent()}
       </main>
 
@@ -1084,6 +1200,8 @@ function AppContent() {
       <AiHelpChatbox currentPath={currentPath} onNavigate={navigate} />
 
       <FloatingWhatsAppButton />
+
+      <CookieConsentBanner onNavigate={navigate} />
 
       <SeekerDrawer
         open={sanctuaryOpen}
@@ -1099,10 +1217,12 @@ function AppContent() {
   );
 }
 
-export default function App() {
+export default function App(props: AppProps = {}) {
   return (
-    <ExchangeRateProvider>
-      <AppContent />
-    </ExchangeRateProvider>
+    <PreferencesProvider>
+      <ExchangeRateProvider>
+        <AppContent {...props} />
+      </ExchangeRateProvider>
+    </PreferencesProvider>
   );
 }

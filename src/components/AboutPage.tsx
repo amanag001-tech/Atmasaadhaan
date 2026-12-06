@@ -26,9 +26,12 @@ import {
   INSTITUTE_SANCTUARY_VALUES,
 } from '../data/aboutContent';
 import { PagePath } from '../types';
+import { AppLink } from './AppLink';
 import { BookCoverArt } from './BookCoverArt';
+import { Breadcrumbs } from './Breadcrumbs';
 import { IntroductionInstituteSection } from './IntroductionInstituteSection';
 import { MasterPracticeVisual } from './MasterPracticeVisual';
+import { MedicalDisclaimer } from './MedicalDisclaimer';
 
 export type AboutSectionMode =
   | 'overview'
@@ -110,6 +113,21 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-20 flex flex-col gap-12">
+      <Breadcrumbs
+        items={[
+          {
+            label:
+              activeSubPage === 'introduction'
+                ? 'Introduction of the Institute'
+                : activeSubPage === 'institute'
+                ? 'About Institute'
+                : activeSubPage === 'founder'
+                ? 'About Founder'
+                : 'About AtmaSaadhaan',
+          },
+        ]}
+        onNavigate={(path) => onNavigate(path)}
+      />
       {/* Sub-Page Switcher Banner (Overview is intentionally hidden; shown only when clicking About Us directly) */}
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 border-b border-outline-variant/20 pb-8">
         <div className="flex flex-col gap-2 max-w-xl">
@@ -779,14 +797,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                   Seekers navigating energetic awakening, health challenges, or karmic questions can book private 1-on-1 consultations, healing, Akashic, or Astrology sessions directly.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('personal-sessions')}
+              <AppLink
+                to="personal-sessions"
+                onNavigate={onNavigate}
                 className="text-xs font-semibold text-tertiary hover:text-tertiary-fixed inline-flex items-center gap-1"
               >
                 <span>Explore 1-on-1 Sessions</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </AppLink>
             </div>
           </section>
 
@@ -799,30 +817,32 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               </span>
             </div>
             <div className="flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
+              <AppLink
+                to="introduction-institute"
+                onNavigate={(p) => {
                   setActiveSubPage('introduction');
-                  onNavigate('introduction-institute');
+                  onNavigate(p);
                 }}
-                className="px-5 py-2.5 rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container transition-colors"
+                className="px-5 py-2.5 min-h-[44px] rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container transition-colors inline-flex items-center"
               >
                 Introduction of the Institute →
-              </button>
-              <button
-                type="button"
-                onClick={() => {
+              </AppLink>
+              <AppLink
+                to="about-institute"
+                onNavigate={(p) => {
                   setActiveSubPage('institute');
-                  onNavigate('about-institute');
+                  onNavigate(p);
                 }}
-                className="px-5 py-2.5 rounded-full bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-variant transition-colors"
+                className="px-5 py-2.5 min-h-[44px] rounded-full bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-variant transition-colors inline-flex items-center"
               >
                 About Institute →
-              </button>
+              </AppLink>
             </div>
           </div>
         </div>
       )}
+
+      <MedicalDisclaimer />
     </div>
   );
 };

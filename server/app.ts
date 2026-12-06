@@ -12,6 +12,7 @@ import {
   BLOG_POSTS,
   BOOKS,
   DEFAULT_PROGRAMS_AND_SEVA,
+  mergeDefaultPrograms,
   OFFICIAL_BLOGGER_PARTNER,
   OFFICIAL_LINKS,
 } from '../src/data/atmasaadhaanData.js';
@@ -144,7 +145,7 @@ interface PortalStore {
 let inMemoryStoreCache: PortalStore | null = null;
 let lastBlogSyncCheckMs = 0;
 let lastGoogleSyncCheckMs = 0;
-let googlePlacesSyncLatchedError = false;
+let googlePlacesErrorCooldownUntilMs = 0;
 
 function buildInitialStore(): PortalStore {
   return {
@@ -179,7 +180,6 @@ function hydrateStoreFromParsed(parsed: Partial<PortalStore>): PortalStore {
     ? parsed.books!.map((b) => seedBooksById.get(b.id) ?? b)
     : seed.books;
 
-  const seedProgramsById = new Map(seed.programs.map((p) => [p.id, p]));
   const parsedProgramsValid =
     Array.isArray(parsed.programs) &&
     parsed.programs.length > 0 &&
@@ -187,10 +187,15 @@ function hydrateStoreFromParsed(parsed: Partial<PortalStore>): PortalStore {
       (p) =>
         p.id === 'prana-frequency-reset' ||
         p.id === 'full-moon-sound-chakra' ||
-        (p.id === 'sunday-seva' && p.scheduleLabel.includes('7:30 AM'))
+        (p.id === 'sunday-seva' &&
+          (p.scheduleLabel.includes('7:30 AM') ||
+            !p.description?.includes('Shaktipaath'))) ||
+        (p.id === '51-day-sadhana-program' &&
+          (!p.description?.includes('Chakra Activation') ||
+            !p.description?.includes('Yogini')))
     );
   const mergedPrograms = parsedProgramsValid
-    ? parsed.programs!.map((p) => seedProgramsById.get(p.id) ?? p)
+    ? mergeDefaultPrograms(parsed.programs)
     : seed.programs;
 
   const legacyStubIds = new Set([
@@ -235,6 +240,10 @@ function hydrateStoreFromParsed(parsed: Partial<PortalStore>): PortalStore {
     ...(parsed.googleListing && typeof parsed.googleListing === 'object'
       ? parsed.googleListing
       : {}),
+    userRatingCount: Math.max(
+      DEFAULT_GOOGLE_LISTING_SNAPSHOT.userRatingCount,
+      Number(parsed.googleListing?.userRatingCount || 0) || 0
+    ),
     placeId:
       parsed.googleListing?.placeId && parsed.googleListing.placeId.trim()
         ? parsed.googleListing.placeId.trim()
@@ -675,7 +684,7 @@ async function syncGoogleListingReviews(
 
   // 1. Live Google Places API (New) lookup — auto-updates rating, review count & reviews
   const apiKey = resolveServerGoogleMapsApiKey();
-  if (apiKey && (!googlePlacesSyncLatchedError || force)) {
+  if (apiKey && (Date.now() >= googlePlacesErrorCooldownUntilMs || force)) {
     try {
       const detailsUrl = `https://places.googleapis.com/v1/places/${encodeURIComponent(
         updatedPlaceId
@@ -693,9 +702,9 @@ async function syncGoogleListingReviews(
       });
 
       if (detailsResp.status === 429 || detailsResp.status === 403 || detailsResp.status === 400) {
-        googlePlacesSyncLatchedError = true;
+        googlePlacesErrorCooldownUntilMs = Date.now() + 5 * 60 * 1000;
       } else if (detailsResp.ok) {
-        googlePlacesSyncLatchedError = false;
+        googlePlacesErrorCooldownUntilMs = 0;
         const data = (await detailsResp.json()) as {
           id?: string;
           displayName?: { text?: string };
@@ -1127,6 +1136,10 @@ export function createApiApp(): express.Express {
   });
 
   app.post('/api/testimonials', (req, res) => {
+    if (req.body?.botcheck === true || req.body?.botcheck === 'true') {
+      res.status(400).json({ error: 'Spam verification failed.' });
+      return;
+    }
     const validation = validateTestimonialSubmission(req.body);
     if (!validation.ok) {
       res.status(400).json({ error: validation.error });
@@ -2212,6 +2225,10 @@ export function createApiApp(): express.Express {
   });
 
   app.post('/api/notifications/events', async (req, res) => {
+    if (req.body?.botcheck === true || req.body?.botcheck === 'true') {
+      res.status(400).json({ error: 'Spam verification failed.' });
+      return;
+    }
     const validation = validateNotificationPayload(req.body);
     if (!validation.ok) {
       res.status(400).json({ error: validation.error });

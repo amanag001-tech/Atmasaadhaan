@@ -6,6 +6,7 @@ import {
   SOCIAL_CHANNELS,
 } from '../data/atmasaadhaanData';
 import { PagePath } from '../types';
+import { AppLink } from './AppLink';
 import { BrandEmblem } from './BrandEmblem';
 
 interface FooterProps {
@@ -15,17 +16,17 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const quickLinks: { label: string; path: PagePath; preselectId?: string }[] = [
     { label: 'All TTC Courses (100–500hr · USD)', path: 'ttc-courses' },
-    { label: 'Sunday Meditation (8 AM EST · 6:30 PM IST)', path: 'programs-and-sunday-seva' },
-    { label: 'Corporate Wellness (3–21 Days)', path: 'corporate-programs' },
+    { label: 'Sunday Meditation & 7-Day Programs', path: 'programs-and-sunday-seva' },
+    { label: 'Yoga for Beginners & Seniors', path: 'yoga-for-beginners-and-seniors' },
+    { label: 'Yoga for Women & Housewives', path: 'yoga-for-women-and-housewives' },
+    { label: 'Yoga for Working Professionals', path: 'yoga-for-working-professionals' },
+    { label: 'Yoga for Students & Gen Z', path: 'yoga-for-students-and-gen-z' },
     { label: 'Personal 1-on-1 Sessions', path: 'personal-sessions' },
-    {
-      label: 'Lal-Kitab & Vedic Astrology (1-on-1)',
-      path: 'personal-astrology',
-    },
+    { label: 'Lal-Kitab & Vedic Astrology (1-on-1)', path: 'personal-astrology' },
+    { label: 'Frequently Asked Questions (FAQ)', path: 'faq' },
     { label: 'Yoga, Pranayama & Healing Blog', path: 'blog' },
     { label: 'Books by Chandra Prakash Kediya', path: 'books' },
     { label: 'Student Stories & Testimonials', path: 'testimonials' },
-    { label: 'Introduction of the Institute', path: 'introduction-institute' },
     { label: 'About AtmaSaadhaan', path: 'about-us' },
   ];
 
@@ -62,13 +63,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <ul className="flex flex-col gap-2 text-sm">
               {quickLinks.map((item) => (
                 <li key={item.label}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(item.path, item.preselectId)}
-                    className="text-left text-on-surface-variant hover:text-primary transition-colors"
+                  <AppLink
+                    to={item.path}
+                    preselectId={item.preselectId}
+                    onNavigate={onNavigate}
+                    className="text-left text-on-surface-variant hover:text-primary transition-colors inline-block py-0.5"
                   >
                     {item.label}
-                  </button>
+                  </AppLink>
                 </li>
               ))}
             </ul>
@@ -97,7 +99,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   className="text-xs text-on-surface-variant hover:text-primary transition-colors inline-flex items-center gap-1"
                 >
                   <span>{channel.name}</span>
-                  <ExternalLink className="w-2.5 h-2.5" />
+                  <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -132,20 +134,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 Email: {OFFICIAL_LINKS.email}
               </a>
               <div className="pt-2 flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('course-registration')}
-                  className="px-4 py-2.5 rounded-lg bg-surface-container-high text-on-surface text-xs font-semibold text-center hover:bg-surface-variant transition-colors"
+                <AppLink
+                  to="course-registration"
+                  onNavigate={onNavigate}
+                  className="px-4 py-2.5 min-h-[44px] rounded-lg bg-surface-container-high text-on-surface text-xs font-semibold text-center hover:bg-surface-variant transition-colors inline-flex items-center justify-center"
                 >
                   Courses &amp; Training Registration
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('donation-seva')}
-                  className="px-4 py-2.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold text-center hover:bg-secondary-container hover:text-on-secondary-container transition-colors"
+                </AppLink>
+                <AppLink
+                  to="donation-seva"
+                  onNavigate={onNavigate}
+                  className="px-4 py-2.5 min-h-[44px] rounded-lg bg-primary-container text-on-primary text-xs font-semibold text-center hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center justify-center"
                 >
                   Donation — AtmaSaadhaan (UPI / PayPal / Wise)
-                </button>
+                </AppLink>
               </div>
             </div>
           </div>
@@ -156,30 +158,30 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             “Explore Within. Awaken Within. Transform Within.”
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
-            <button
-              type="button"
+            <AppLink
+              to="privacy-policy"
               data-testid="footer-link-privacy-policy"
-              onClick={() => onNavigate('privacy-policy')}
-              className="text-on-surface-variant hover:text-primary transition-colors underline underline-offset-4"
+              onNavigate={onNavigate}
+              className="text-on-surface-variant hover:text-primary transition-colors underline underline-offset-4 py-1"
             >
               Privacy Policy
-            </button>
-            <button
-              type="button"
+            </AppLink>
+            <AppLink
+              to="refund-policy"
               data-testid="footer-link-refund-policy"
-              onClick={() => onNavigate('refund-policy')}
-              className="text-on-surface-variant hover:text-primary transition-colors underline underline-offset-4"
+              onNavigate={onNavigate}
+              className="text-on-surface-variant hover:text-primary transition-colors underline underline-offset-4 py-1"
             >
               Return &amp; Refund Policy
-            </button>
-            <button
-              type="button"
+            </AppLink>
+            <AppLink
+              to="terms-and-conditions"
               data-testid="footer-link-terms-and-conditions"
-              onClick={() => onNavigate('terms-and-conditions')}
-              className="text-on-surface-variant hover:text-primary transition-colors underline underline-offset-4"
+              onNavigate={onNavigate}
+              className="text-on-surface-variant hover:text-primary transition-colors underline underline-offset-4 py-1"
             >
               Terms &amp; Conditions
-            </button>
+            </AppLink>
           </div>
           <p className="text-xs text-on-surface-variant">
             © 2026 AtmaSaadhaan — From Blockages to Bliss · Live Online (USA · UK · EU · AU) &amp; Kolkata, India.

@@ -139,7 +139,8 @@ export const BookExcerptModal: React.FC<BookExcerptModalProps> = ({
                   </span>
                 )}
                 <span className="text-xs text-on-surface-variant ml-2">
-                  ({activeFormat.label})
+                  ({activeFormat.label}
+                  {activeFormat.note ? ` · ${activeFormat.note}` : ''})
                 </span>
               </>
             ) : (

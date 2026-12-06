@@ -231,6 +231,8 @@ export function validateNotificationPayload(
       amountUsd: cleanAmountUsd,
       amountPaid: cleanAmountPaid,
       discountApplied: Boolean(raw.discountApplied),
+      discountCode:
+        sanitizeEmailHeader(String(raw.discountCode || ''), 32) || undefined,
       gateway: raw.gateway,
       referenceCode:
         sanitizeEmailHeader(String(raw.referenceCode || ''), 60) || undefined,
@@ -292,7 +294,11 @@ export function formatNotificationEmailContent(event: NotificationEvent): {
   if (amountSummary) {
     rows.push({
       label: 'Fee / Contribution',
-      value: `${amountSummary}${event.discountApplied ? ' (BLISS90 Applied)' : ''}`,
+      value: `${amountSummary}${
+        event.discountApplied
+          ? ` (${event.discountCode || 'BLISS90'} Applied)`
+          : ''
+      }`,
     });
   }
   if (event.gateway) rows.push({ label: 'Payment Method', value: event.gateway.toUpperCase() });

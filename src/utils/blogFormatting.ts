@@ -111,7 +111,7 @@ export function tokenizeRichInlineText(input: string): RichInlineToken[] {
 
   const tokens: RichInlineToken[] = [];
   const pattern =
-    /(\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|==([^=\n](?:.*?[^=\n])?)==|\*\*([^*\n](?:.*?[^*\n])?)\*\*|\*([^*\n](?:.*?[^*\n])?)\*)/g;
+    /(\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|==(.+?)==|\*\*(.+?)\*\*|\*([^*\n](?:.*?[^*\n])?)\*)/g;
 
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -130,11 +130,11 @@ export function tokenizeRichInlineText(input: string): RichInlineToken[] {
         tokens.push({ type: 'text', text: match[0] });
       }
     } else if (match[4] !== undefined) {
-      tokens.push({ type: 'highlight', text: match[4] });
+      tokens.push({ type: 'highlight', text: match[4].trim() });
     } else if (match[5] !== undefined) {
-      tokens.push({ type: 'bold', text: match[5] });
+      tokens.push({ type: 'bold', text: match[5].trim() });
     } else if (match[6] !== undefined) {
-      tokens.push({ type: 'italic', text: match[6] });
+      tokens.push({ type: 'italic', text: match[6].trim() });
     }
 
     lastIndex = pattern.lastIndex;

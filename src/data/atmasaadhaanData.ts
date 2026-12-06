@@ -1047,7 +1047,7 @@ export const DEFAULT_PROGRAMS_AND_SEVA: ProgramItem[] = [
     scheduleLabel: 'Every Sunday · 6:30 PM IST (8:00 AM EST · 1:00 PM GMT · 2:00 PM CET)',
     nextDate: 'This Upcoming Sunday · 6:30 PM IST · Live on Zoom Worldwide',
     description:
-      'Join our global Sunday meditation and guided pranayama circle at 6:30 PM IST (8:00 AM EST / 1:00 PM GMT / 2:00 PM CET / 11:00 PM AEST). This donation-based gathering cannot be free—an intentional energy exchange is needed to honor the practice and sustain ongoing community guidance.',
+      'Join our global Sunday community gathering at 6:30 PM IST (8:00 AM EST / 1:00 PM GMT / 2:00 PM CET / 11:00 PM AEST). Each live session includes Basic Pranayama, guided Meditation, and Shaktipaath, followed by taking personal queries for everyone attending. This donation-based gathering cannot be free—an intentional energy exchange is needed to honor the practice and sustain ongoing community guidance.',
     accessLabel: 'Voluntary Energy Exchange',
     priceInr: 501,
     priceUsd: 11,
@@ -1058,19 +1058,20 @@ export const DEFAULT_PROGRAMS_AND_SEVA: ProgramItem[] = [
     accent: 'tertiary',
     isFree: false,
     highlights: [
+      'Session Flow: Basic Pranayama, guided Meditation & Shaktipaath, with taking personal queries for everyone',
       'Every Sunday · 6:30 PM IST / 8:00 AM EST / 1:00 PM GMT / 2:00 PM CET / 11:00 PM AEST',
-      'Energy exchange is needed (cannot be attended free of charge)',
-      'Choose your voluntary contribution in USD ($), EUR, GBP, AUD, or INR via PayPal, Wise, Card, or UPI',
+      'Energy exchange is needed (cannot be attended free of charge) · PayPal, Wise, Card, or UPI in USD/EUR/GBP/AUD/INR',
     ],
   },
   {
     id: '51-day-sadhana-program',
     title: '51-Day Sadhana & Inner Transformation Program',
     badgeText: 'Ongoing Program · Join Anytime',
+    subtitleTag: 'Chakra Activation & Kundalini Awakening · Yogic-Tantric Practice',
     scheduleLabel: 'Ongoing Daily Practice · Live Online Worldwide & Kolkata',
-    nextDate: 'Active Ongoing Program · Daily Routine + Live Weekly Check-In',
+    nextDate: 'Active Ongoing Program · 7-Chakra & Kundalini Sadhana',
     description:
-      'Join Chandra Prakash Kediya’s ongoing 51-Day Sadhana & Inner Transformation program from anywhere in the USA, UK, Europe, Australia, or India. Build a grounded 51-day habit across Pranayama, Yoga Nidra, Mudras, and seated meditation. Tuition is $249 USD (auto-converted to ₹ INR).',
+      'Join Chandra Prakash Kediya’s ongoing 51-Day Sadhana program dedicated to Chakra Activation and Kundalini Awakening—open worldwide from USA, UK, Europe, Australia, or India. This authentic Yogic-Tantric practice works systematically across the 7 Chakras based on each chakra’s Deity, Planet, Colour, Beej Mantra, and Yogini (Tantra practice). Sessions begin with Asanas and Pranayama, move into dedicated mantras aligned with the specific aspect and chakra being worked on, and conclude with Shaktipaath and personal discussions. Tuition is $249 USD (auto-converted to ₹ INR).',
     accessLabel: 'Ongoing Program · $249 USD Tuition',
     priceInr: convertUsdToInr(249),
     priceUsd: 249,
@@ -1082,12 +1083,166 @@ export const DEFAULT_PROGRAMS_AND_SEVA: ProgramItem[] = [
     isFree: false,
     isComingSoon: false,
     highlights: [
-      'Ongoing 51-day progressive Yoga, Live Online Pranayama & Yoga Nidra routine',
-      'All-inclusive international tuition: $249 USD (auto-converted to INR/EUR/GBP/AUD)',
-      'Live Zoom check-ins across global time zones + full HD session replays',
+      'Chakra Activation & Kundalini Awakening through an ongoing Yogic-Tantric sadhana discipline',
+      '7 Chakras worked systematically by Deity, Planet, Colour, Beej Mantra & Yogini (Tantra practice)',
+      'Structured session flow: Asanas -> Pranayama -> Dedicated Mantras (for the active aspect & chakra) -> Shaktipaath -> Personal Discussions',
+      'Ongoing program ($249 USD / ₹23,406 INR) · Live Zoom across global time zones + full HD replays',
+    ],
+  },
+  {
+    id: '7-days-maha-mrityunjaya-mantra',
+    title: '7 Days Maha Mrityunjaya Mantra — 60 Minutes Meditation Program',
+    badgeText: 'Upcoming 7-Day Program · Worldwide Live',
+    subtitleTag: 'Chant · Meditate · Heal',
+    dailyDuration: '60 Minutes Daily · 7 Consecutive Days',
+    scheduleLabel: 'Daily 60 Mins · EST 7:30 AM · GMT 12:30 PM · CET 1:30 PM · IST 6:00 PM',
+    nextDate: 'Upcoming Global Cohort · [ADD REAL DETAIL HERE] · Live on Zoom + HD Replays',
+    description:
+      'Invoke the Healing Power of Lord Shiva — Remove Negativity, Overcome Fear, and Attain Inner Peace. Practice 60 minutes daily for 7 consecutive days live online worldwide with Chandra Prakash Kediya.',
+    mantraText:
+      'ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम् । उर्वारुकमिव बन्धनान् मृत्योर्मुक्षीय मामृतात् ॥',
+    accessLabel: '7-Day Guided Immersion · $49.99 USD',
+    priceInr: convertUsdToInr(49.99),
+    priceUsd: 49.99,
+    priceDisplay: '$49.99 USD (₹4,699 INR)',
+    usdDisplay: '$49.99 USD · Complete 7-Day Program',
+    ctaLabel: 'Join the 7-Day Spiritual Journey',
+    externalFormUrl: OFFICIAL_LINKS.coursesForm,
+    accent: 'primary',
+    isFree: false,
+    isComingSoon: false,
+    posterImage: '/assets/aistudio/WhatsApp_Image_2026-12-05_at_18.38.26_05b139da.jpeg',
+    benefits: [
+      'Boost Spiritual Energy',
+      'Reduce Stress & Anxiety',
+      'Enhance Health & Well-being',
+      'Awaken Higher Consciousness',
+    ],
+    highlights: [
+      'Invoke the Healing Power of Lord Shiva — Remove Negativity, Overcome Fear & Attain Inner Peace',
+      '4 Core Benefits: Boost Spiritual Energy · Reduce Stress & Anxiety · Enhance Health & Well-being · Awaken Higher Consciousness',
+      '60 mins daily live online worldwide (EST, GMT, CET, AEST & IST) with HD replays · $49.99 USD',
+    ],
+  },
+  {
+    id: '7-days-gayatri-mantra',
+    title: '7 Days Gayatri Mantra — 60 Minutes Meditation Program',
+    badgeText: 'Upcoming 7-Day Program · Worldwide Live',
+    subtitleTag: '“Chant · Meditate · Awaken”',
+    dailyDuration: '60 Minutes Daily · 7 Consecutive Days',
+    scheduleLabel: 'Daily 60 Mins · EST 8:00 AM · GMT 1:00 PM · CET 2:00 PM · IST 6:30 PM',
+    nextDate: 'Upcoming Global Cohort · [ADD REAL DETAIL HERE] · Live on Zoom + HD Replays',
+    description:
+      '“Chant · Meditate · Awaken” — Immerse in 60 minutes of daily Vedic Gayatri Mantra recitation, breath refinement, and meditative illumination for 7 consecutive days from anywhere in the world.',
+    mantraText:
+      'ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि । धियो यो नः प्रचोदयात् ॥',
+    accessLabel: '7-Day Guided Immersion · $49.99 USD',
+    priceInr: convertUsdToInr(49.99),
+    priceUsd: 49.99,
+    priceDisplay: '$49.99 USD (₹4,699 INR)',
+    usdDisplay: '$49.99 USD · Complete 7-Day Program',
+    ctaLabel: 'Join the 7-Day Spiritual Journey',
+    externalFormUrl: OFFICIAL_LINKS.coursesForm,
+    accent: 'secondary',
+    isFree: false,
+    isComingSoon: false,
+    posterImage: '/assets/aistudio/WhatsApp_Image_2026-12-05_at_18.38.27_03aa04c1.jpeg',
+    benefits: [
+      'Increase Spiritual Energy',
+      'Bring Clarity & Peace',
+      'Remove Negativity',
+      'Awaken Higher Consciousness',
+    ],
+    highlights: [
+      'Authentic Gayatri Mantra Sadhana: Sanskrit precision, pranic steadiness & silent meditation',
+      '4 Core Benefits: Increase Spiritual Energy · Bring Clarity & Peace · Remove Negativity · Awaken Higher Consciousness',
+      '60 mins daily across USA, UK, Europe, Australia & India time zones with HD replays · $49.99 USD',
+    ],
+  },
+  {
+    id: '7-days-ram-naam-japa',
+    title: '7 Days Ram Naam Japa — 60 Minutes Meditation Program',
+    badgeText: 'Upcoming 7-Day Program · Worldwide Live',
+    subtitleTag: 'Chant the Divine Name... Awaken Inner Peace & Bliss',
+    dailyDuration: '60 Minutes Daily · 7 Consecutive Days',
+    scheduleLabel: 'Daily 60 Mins · EST 9:00 AM · GMT 2:00 PM · CET 3:00 PM · IST 7:30 PM',
+    nextDate: 'Upcoming Global Cohort · [ADD REAL DETAIL HERE] · Live on Zoom + HD Replays',
+    description:
+      'Chant the Divine Name... Awaken Inner Peace & Bliss. Join seekers worldwide for 7 consecutive days of 60-minute heart-centered Ram Naam Japa, gentle breath awareness, and quiet inner joy.',
+    accessLabel: '7-Day Guided Immersion · $49.99 USD',
+    priceInr: convertUsdToInr(49.99),
+    priceUsd: 49.99,
+    priceDisplay: '$49.99 USD (₹4,699 INR)',
+    usdDisplay: '$49.99 USD · Complete 7-Day Program',
+    ctaLabel: 'Join the 7-Day Spiritual Journey',
+    externalFormUrl: OFFICIAL_LINKS.coursesForm,
+    accent: 'tertiary',
+    isFree: false,
+    isComingSoon: false,
+    posterImage: '/assets/aistudio/WhatsApp_Image_2026-12-05_at_18.38.27__1__7b9d5d4c.jpeg',
+    benefits: [
+      'Calm Your Mind',
+      'Reduce Stress',
+      'Boost Positive Energy',
+      'Connect with the Divine',
+    ],
+    highlights: [
+      'Devotional Ram Naam Japa practice for emotional lightness & restorative mental quiet',
+      '4 Core Benefits: Calm Your Mind · Reduce Stress · Boost Positive Energy · Connect with the Divine',
+      '60 mins daily live online worldwide (EST, GMT, CET, AEST & IST) with HD replays · $49.99 USD',
     ],
   },
 ];
+
+export function mergeDefaultPrograms(
+  savedPrograms?: ProgramItem[] | null
+): ProgramItem[] {
+  const canonicalById = new Map(
+    DEFAULT_PROGRAMS_AND_SEVA.map((item) => [item.id, item])
+  );
+  if (!Array.isArray(savedPrograms) || savedPrograms.length === 0) {
+    return DEFAULT_PROGRAMS_AND_SEVA;
+  }
+
+  const seenIds = new Set<string>();
+  const merged = savedPrograms.map((item) => {
+    seenIds.add(item.id);
+    const canonical = canonicalById.get(item.id);
+    if (!canonical) return item;
+    if (
+      item.id === 'sunday-seva' &&
+      (!item.description?.includes('Shaktipaath') ||
+        !item.description?.toLowerCase().includes('personal quer'))
+    ) {
+      return canonical;
+    }
+    if (
+      item.id === '51-day-sadhana-program' &&
+      (item.priceUsd !== canonical.priceUsd ||
+        !item.description?.includes('Chakra Activation') ||
+        !item.description?.includes('Yogini'))
+    ) {
+      return canonical;
+    }
+    return {
+      ...canonical,
+      ...item,
+      posterImage: item.posterImage || canonical.posterImage,
+      benefits: item.benefits && item.benefits.length > 0 ? item.benefits : canonical.benefits,
+      subtitleTag: item.subtitleTag || canonical.subtitleTag,
+      dailyDuration: item.dailyDuration || canonical.dailyDuration,
+      mantraText: item.mantraText || canonical.mantraText,
+    };
+  });
+
+  for (const canonical of DEFAULT_PROGRAMS_AND_SEVA) {
+    if (!seenIds.has(canonical.id)) {
+      merged.push(canonical);
+    }
+  }
+
+  return merged;
+}
 
 export const BOOKS_CATALOG_SUMMARY = {
   author: 'Chandra Prakash Kediya',
@@ -1462,39 +1617,74 @@ export const BOOKS: BookItem[] = [
   {
     id: 'mudrashastra-book-7',
     title: 'Mudrashastra: The Science of Sacred Gestures — Book 7',
-    subtitle: 'Mudrashastra Series (Releasing Dec 5 on Amazon · 4 More Pending)',
+    subtitle:
+      'Mudrashastra Series (eBook Dec 5 · Paperback Dec 14 · Hardcover Dec 23 · 4 More Pending)',
     tag: 'Going Live in Dec',
     tagColor: 'primary',
     rating: 'Chandra Prakash Kediya',
-    reviewsCount: 'Book 9 of 9 · Amazon Pre-Order ($9.99)',
+    reviewsCount: 'Book 9 of 9 · Monthly Release (5th / 14th / 23rd)',
     statusBadge: 'Going Live in Dec',
-    seriesNote: '9th published book (going live Dec 5); 4 Mudrashastra volumes pending release',
+    seriesNote:
+      'Monthly publication schedule: eBook on the 5th (Dec 5), Paperback on the 14th (Dec 14), Hardcover Premium on the 23rd (Dec 23); 4 Mudrashastra volumes pending release',
     description:
-      'The 7th published volume of the Mudrashastra series by Chandra Prakash Kediya—open for Amazon Kindle eBook pre-order ($9.99) ahead of December 5 release, with 4 remaining series books pending future release.',
+      'The 7th published volume of the Mudrashastra series by Chandra Prakash Kediya follows the monthly publication cadence: Kindle eBook releases on the 5th of the month (Dec 5 · $9.99 pre-order), Paperback releases on the 14th of the month (Dec 14 · $29.99), and Hardcover Premium Book releases on the 23rd of the month (Dec 23 · $64.99), with 4 remaining series books pending future release.',
     priceInr: convertUsdToInr(9.99),
     priceUsd: 9.99,
     priceDisplay: 'From ₹939 / $9.99 USD',
-    usdDisplay: 'Kindle eBook $9.99 (Dec 5 Release)',
-    formatLabel: 'Kindle eBook Pre-Order · Paperback & Hardcover Dec 5',
+    usdDisplay: 'eBook Dec 5 ($9.99) · PB Dec 14 ($29.99) · HC Dec 23 ($64.99)',
+    formatLabel:
+      'eBook 5th (Dec 5) · Paperback 14th (Dec 14) · Hardcover Premium 23rd (Dec 23)',
     formats: [
-      { type: 'kindle-plus', label: 'Kindle+', priceUsd: 0, priceInr: 0, usdDisplay: 'At Dec 5 release', note: 'Kindle Unlimited', available: false },
-      { type: 'kindle-ebook', label: 'Kindle eBook', priceUsd: 9.99, priceInr: convertUsdToInr(9.99), usdDisplay: '$9.99 USD', note: 'Pre-Order · Dec 5', available: true },
-      { type: 'paperback', label: 'Paperback', priceUsd: 29.99, priceInr: convertUsdToInr(29.99), usdDisplay: 'Scheduled Dec 5', note: 'Series Paperback Tier', available: false },
-      { type: 'hardcover', label: 'Hardcover', priceUsd: 64.99, priceInr: convertUsdToInr(64.99), usdDisplay: 'Scheduled Dec 5', note: 'Series Hardcover Tier', available: false },
+      {
+        type: 'kindle-plus',
+        label: 'Kindle+',
+        priceUsd: 0,
+        priceInr: 0,
+        usdDisplay: 'Dec 5 Release',
+        note: '5th of month (Kindle Unlimited)',
+        available: false,
+      },
+      {
+        type: 'kindle-ebook',
+        label: 'Kindle eBook',
+        priceUsd: 9.99,
+        priceInr: convertUsdToInr(9.99),
+        usdDisplay: '$9.99 (Dec 5)',
+        note: 'Releases Dec 5 · 5th Monthly',
+        available: true,
+      },
+      {
+        type: 'paperback',
+        label: 'Paperback',
+        priceUsd: 29.99,
+        priceInr: convertUsdToInr(29.99),
+        usdDisplay: '$29.99 · Dec 14',
+        note: '14th of every month',
+        available: false,
+      },
+      {
+        type: 'hardcover',
+        label: 'Hardcover',
+        priceUsd: 64.99,
+        priceInr: convertUsdToInr(64.99),
+        usdDisplay: '$64.99 · Dec 23',
+        note: 'Premium Book · 23rd of every month',
+        available: false,
+      },
     ],
     coverImage: '/images/mudrashastra-7-cover.jpg',
     amazonUrl: 'https://www.amazon.com/Mudrashastra-Science-Sacred-Gestures-Part-ebook/dp/B0HSJSWFMH',
     pages: 0,
     language: 'English',
-    publishedMonth: 'Going Live in Dec',
+    publishedMonth: 'eBook Dec 5 · PB Dec 14 · HC Dec 23',
     chapters: [
       'Continuing the Mudrashastra Tradition',
       'Deep Contemplative & Energetic Seals',
-      'Balanced Daily Integration',
+      'Edition Schedule: eBook 5th · Paperback 14th · Hardcover 23rd',
       'Roadmap Toward Upcoming Volumes 8–11',
     ],
     excerpt: [
-      'Completing the seventh published volume of Mudrashastra marks a milestone on the path, with four further volumes still in preparation.',
+      'Completing the seventh published volume of Mudrashastra marks a milestone on the path, with editions releasing on the 5th (eBook), 14th (Paperback), and 23rd (Hardcover Premium) of the month.',
     ],
   },
 ];
@@ -1916,23 +2106,23 @@ export const HOME_FAQS: FaqItem[] = [
     categoryLabel: '51-Day Program',
     question: 'Is the 51-Day Sadhana program currently running, and how can international students join?',
     answer:
-      'Yes—the 51-Day Sadhana & Inner Transformation program is an ongoing program led by Chandra Prakash Kediya, open to join anytime live online worldwide ($249 USD, auto-converted cleanly to EUR, GBP, AUD, or ₹ INR) or in-person in Kolkata. We do not offer 7-day dawn pranayama or full-moon programs, and any future programs will be announced only when planned.',
+      'Yes—the 51-Day Sadhana & Inner Transformation program is an ongoing Yogic-Tantric program for Chakra Activation and Kundalini Awakening led by Chandra Prakash Kediya, open to join anytime live online worldwide ($249 USD, auto-converted cleanly to EUR, GBP, AUD, or ₹ INR) or in-person in Kolkata.',
   },
   {
     id: 'faq-51day-expectations',
     category: '51-day-program',
     categoryLabel: '51-Day Program',
-    question: 'What kind of practice and results can I realistically expect from a 51-day routine?',
+    question: 'What kind of practice and structure can I expect in the 51-Day Sadhana routine?',
     answer:
-      'The 51-day structure focuses on steady, unhurried daily habit-building—combining gentle posture, Pranayama, Yoga Nidra, and Mudra awareness without physical strain. Progress varies by individual consistency and life rhythm; AtmaSaadhaan never promises guaranteed healing, medical cures, or dramatic overnight spiritual experiences.',
+      'In the ongoing 51-Day Sadhana program, we work systematically through all 7 Chakras based on their Deity, Planet, Colour, Beej Mantra, and Yogini (Tantra practice). Each practice starts with Asanas and Pranayama, moves into dedicated mantras aligned with the specific aspect and chakra being worked on, and concludes with Shaktipaath and personal discussions. Progress varies by individual consistency and life rhythm; AtmaSaadhaan never promises guaranteed healing, medical cures, or dramatic overnight spiritual experiences.',
   },
   {
     id: 'faq-energy-exchange-sunday',
     category: 'energy-exchange',
     categoryLabel: 'Energy Exchange',
-    question: 'Why is an energy exchange required for the Sunday 6:30 PM IST Donation Session?',
+    question: 'What happens in the Sunday 6:30 PM IST Donation Session, and why is an energy exchange required?',
     answer:
-      'Sunday Community Meditation meets every Sunday at 6:30 PM IST (8:00 AM EST · 1:00 PM GMT · 2:00 PM CET · 11:00 PM AEST) live on Zoom. Even though it is donation-based, it cannot be attended free of charge—an intentional energy exchange is needed to honor the shared discipline and sustain AtmaSaadhaan’s educational teachings, spiritual books, and community sessions.',
+      'Sunday Community Meditation meets every Sunday at 6:30 PM IST (8:00 AM EST · 1:00 PM GMT · 2:00 PM CET · 11:00 PM AEST) live on Zoom, covering Basic Pranayama, guided Meditation, and Shaktipaath, along with taking personal queries for everyone attending. Even though it is donation-based, it cannot be attended free of charge—an intentional energy exchange is needed to honor the shared discipline and sustain AtmaSaadhaan’s educational teachings.',
   },
   {
     id: 'faq-energy-exchange-discounts',
