@@ -2,7 +2,6 @@ name: Auto-Sync Amazon Books
 
 on:
   schedule:
-    # Runs automatically on the 5th, 14th, and 23rd of every month (and every Monday)
     - cron: '30 6 5,14,23 * *'
     - cron: '30 6 * * 1'
   workflow_dispatch:
