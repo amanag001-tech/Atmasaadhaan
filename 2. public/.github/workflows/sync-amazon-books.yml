@@ -1,0 +1,37 @@
+name: Auto-Sync Amazon Books
+
+on:
+  schedule:
+    # Runs automatically on the 5th, 14th, and 23rd of every month (and every Monday)
+    - cron: '30 6 5,14,23 * *'
+    - cron: '30 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-books:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright Chromium
+        run: npm install --no-save playwright && npx playwright install chromium
+
+      - name: Fetch Latest Books from Amazon
+        run: node scripts/fetch-amazon-books.mjs
+
+      - name: Commit updated books feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add public/books-feed.json
+          git diff --staged --quiet || git commit -m "chore: auto-sync Amazon books"
+          git push
