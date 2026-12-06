@@ -1,0 +1,35 @@
+name: Auto-Sync Google Reviews
+
+on:
+  schedule:
+    - cron: '0 7 */2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-reviews:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright Chromium
+        run: npm install --no-save playwright && npx playwright install chromium
+
+      - name: Fetch Latest Google Reviews
+        run: node scripts/fetch-google-reviews.mjs
+
+      - name: Commit updated reviews feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add public/google-reviews.json
+          git diff --staged --quiet || git commit -m "chore: auto-sync Google reviews"
+          git push
