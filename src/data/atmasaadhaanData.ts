@@ -1111,7 +1111,7 @@ export const DEFAULT_PROGRAMS_AND_SEVA: ProgramItem[] = [
     accent: 'primary',
     isFree: false,
     isComingSoon: false,
-    posterImage: '/assets/aistudio/WhatsApp_Image_2026-12-05_at_18.38.26_05b139da.jpeg',
+    posterImage: '/assets/aistudio/WhatsApp_Image_2026-12-05_at_18.38.27__1__7b9d5d4c.jpeg',
     benefits: [
       'Boost Spiritual Energy',
       'Reduce Stress & Anxiety',
@@ -1179,7 +1179,7 @@ export const DEFAULT_PROGRAMS_AND_SEVA: ProgramItem[] = [
     accent: 'tertiary',
     isFree: false,
     isComingSoon: false,
-    posterImage: '/assets/aistudio/WhatsApp_Image_2026-12-05_at_18.38.27__1__7b9d5d4c.jpeg',
+    posterImage: '/assets/aistudio/WhatsApp_Image_2026-12-05_at_18.38.26_05b139da.jpeg',   
     benefits: [
       'Calm Your Mind',
       'Reduce Stress',
