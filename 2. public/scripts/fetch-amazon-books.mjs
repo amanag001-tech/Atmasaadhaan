@@ -21,7 +21,6 @@ async function run() {
     const items = [];
     const seenUrls = new Set();
 
-    // Match Amazon author page product cards or search result cards
     const cards = document.querySelectorAll(
       '[data-asin], .s-result-item, [class*="product"], [class*="book"]'
     );
