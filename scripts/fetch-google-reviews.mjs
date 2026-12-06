@@ -2,10 +2,13 @@ import fs from 'node:fs';
 import { chromium } from 'playwright';
 
 const PLACE_ID = 'ChIJEUKUoSKb-DkRryPlAos-GPw';
-const PLACE_URL =
-  'https:' +
-  'https://google.com' +
-  PLACE_ID;
+const mapsUrl = new URL('https://google.com');
+mapsUrl.pathname = '/maps/search/';
+mapsUrl.searchParams.set('api', '1');
+mapsUrl.searchParams.set('query', 'Atmasaadhaan From Blockages to Bliss');
+mapsUrl.searchParams.set('query_place_id', PLACE_ID);
+
+const PLACE_URL = mapsUrl.toString();
 const OUTPUT_FILE = 'public/google-reviews.json';
 
 async function run() {
@@ -21,9 +24,16 @@ async function run() {
   await page.goto(PLACE_URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
   await page.waitForTimeout(4000);
 
+  // Accept Google consent banner if shown on cloud runners
+  const acceptBtn = page.locator('button:has-text("Accept all"), button:has-text("I agree")').first();
+  if (await acceptBtn.count()) {
+    await acceptBtn.click().catch(() => {});
+    await page.waitForTimeout(2000);
+  }
+
   const reviewsTab = page.locator('button[role="tab"]:has-text("Reviews")').first();
   if (await reviewsTab.count()) {
-    await reviewsTab.click();
+    await reviewsTab.click().catch(() => {});
     await page.waitForTimeout(3000);
   }
 
@@ -70,7 +80,7 @@ async function run() {
 
   await browser.close();
 
-  let existing = { rating: 5.0, userRatingCount: 18, reviews: [] };
+  let existing = { rating: 5.0, userRatingCount: 20, reviews: [] };
   if (fs.existsSync(OUTPUT_FILE)) {
     try {
       existing = JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8'));
