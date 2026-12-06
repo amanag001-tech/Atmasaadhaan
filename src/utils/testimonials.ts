@@ -71,23 +71,19 @@ export interface GoogleListingSnapshot {
 
 export const DEFAULT_ATMA_PLACE_ID = 'ChIJEUKUoSKb-DkRryPlAos-GPw';
 
+const defaultFeed = new URL('https://atmasaadhaan.com');
+defaultFeed.pathname = '/google-reviews.json';
+
 export const DEFAULT_GOOGLE_LISTING_SNAPSHOT: GoogleListingSnapshot = {
   placeId: DEFAULT_ATMA_PLACE_ID,
   displayName: 'Atmasaadhaan - From Blockages to Bliss',
   rating: 5.0,
-  userRatingCount: 18,
+  userRatingCount: 20,
   reviewsUri: OFFICIAL_LINKS.googleListing,
   writeAReviewUri: OFFICIAL_LINKS.googleListing,
   placeUri: OFFICIAL_LINKS.googleListing,
   lastSyncedAt: '',
-  reviewsFeedUrl: [
-    'https:' + '//https://githubusercontent.com',
-    'amanag001-tech',
-    'Atmasaadhaan',
-    'main',
-    'public',
-    'google-reviews.json',
-  ].join('/'),
+  reviewsFeedUrl: defaultFeed.toString(),
   syncSource: 'cached',
 };
 
