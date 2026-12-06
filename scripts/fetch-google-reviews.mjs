@@ -1,8 +1,12 @@
 import fs from 'node:fs';
 import { chromium } from 'playwright';
 
-const PLACE_URL =
-  'https://google.com';
+const PLACE_ID = 'ChIJEUKUoSKb-DkRryPlAos-GPw';
+const PLACE_URL = [
+  'https://google.com',
+  'query=Atmasaadhaan+From+Blockages+to+Bliss+Kolkata',
+  `query_place_id=${PLACE_ID}`,
+].join('&');
 const OUTPUT_FILE = 'public/google-reviews.json';
 
 async function run() {
