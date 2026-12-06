@@ -2,11 +2,10 @@ import fs from 'node:fs';
 import { chromium } from 'playwright';
 
 const PLACE_ID = 'ChIJEUKUoSKb-DkRryPlAos-GPw';
-const PLACE_URL = [
-  'https://google.com',
-  'query=Atmasaadhaan+From+Blockages+to+Bliss+Kolkata',
-  `query_place_id=${PLACE_ID}`,
-].join('&');
+const PLACE_URL =
+  'https:' +
+  'https://google.com' +
+  PLACE_ID;
 const OUTPUT_FILE = 'public/google-reviews.json';
 
 async function run() {
@@ -18,11 +17,10 @@ async function run() {
   });
   const page = await context.newPage();
 
-  console.log('Opening Google Maps listing...');
+  console.log('Opening Google Maps listing:', PLACE_URL);
   await page.goto(PLACE_URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
   await page.waitForTimeout(4000);
 
-  // Switch to Reviews tab if visible
   const reviewsTab = page.locator('button[role="tab"]:has-text("Reviews")').first();
   if (await reviewsTab.count()) {
     await reviewsTab.click();
