@@ -1227,7 +1227,7 @@ export function mergeDefaultPrograms(
     return {
       ...canonical,
       ...item,
-      posterImage: item.posterImage || canonical.posterImage,
+      posterImage: canonical.posterImage || item.posterImage,
       benefits: item.benefits && item.benefits.length > 0 ? item.benefits : canonical.benefits,
       subtitleTag: item.subtitleTag || canonical.subtitleTag,
       dailyDuration: item.dailyDuration || canonical.dailyDuration,
