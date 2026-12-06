@@ -80,7 +80,7 @@ export const DEFAULT_GOOGLE_LISTING_SNAPSHOT: GoogleListingSnapshot = {
   writeAReviewUri: OFFICIAL_LINKS.googleListing,
   placeUri: OFFICIAL_LINKS.googleListing,
   lastSyncedAt: '',
-  reviewsFeedUrl: '',
+  reviewsFeedUrl: 'https://githubusercontent.com',
   syncSource: 'cached',
 };
 
