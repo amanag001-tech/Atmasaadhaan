@@ -1,9 +1,14 @@
 import {
   FIFTY_ONE_DAY_TESTIMONIALS,
+  OFFICIAL_LINKS,
   TESTIMONIALS,
-} from '../data/atmasaadhaanData';
-import { PagePath } from '../types';
-import { isValidEmailAddress, sanitizeEmailHeader } from './emailNotifications';
+} from '../data/atmasaadhaanData.js';
+import { PagePath } from '../types.js';
+import {
+  isValidEmailAddress,
+  sanitizeEmailHeader,
+} from './emailNotifications.js';
+import { parseRssOrAtomFeed } from './feeds.js';
 
 export type TestimonialCategory =
   | 'all'
@@ -29,7 +34,55 @@ export interface StudentStoryItem {
   accent: 'primary' | 'secondary' | 'tertiary';
   isVerifiedGoogle?: boolean;
   isFeatured?: boolean;
+  isUserSubmitted?: boolean;
+  authorUri?: string;
+  authorPhotoUri?: string;
+  reviewUri?: string;
+  publishedTimestamp?: string;
 }
+
+export interface GooglePlaceReviewRaw {
+  name?: string;
+  relativePublishTimeDescription?: string;
+  rating?: number;
+  text?: { text?: string; languageCode?: string };
+  originalText?: { text?: string; languageCode?: string };
+  authorAttribution?: {
+    displayName?: string;
+    uri?: string;
+    photoUri?: string;
+  };
+  publishTime?: string;
+  googleMapsUri?: string;
+}
+
+export interface GoogleListingSnapshot {
+  placeId: string;
+  displayName: string;
+  rating: number;
+  userRatingCount: number;
+  reviewsUri: string;
+  writeAReviewUri: string;
+  placeUri: string;
+  lastSyncedAt: string;
+  reviewsFeedUrl?: string;
+  syncSource: 'google-places-live' | 'custom-feed' | 'cached';
+}
+
+export const DEFAULT_ATMA_PLACE_ID = 'ChIJEUKUoSKb-DkRryPlAos-GPw';
+
+export const DEFAULT_GOOGLE_LISTING_SNAPSHOT: GoogleListingSnapshot = {
+  placeId: DEFAULT_ATMA_PLACE_ID,
+  displayName: 'Atmasaadhaan - From Blockages to Bliss',
+  rating: 5.0,
+  userRatingCount: 17,
+  reviewsUri: OFFICIAL_LINKS.googleListing,
+  writeAReviewUri: OFFICIAL_LINKS.googleListing,
+  placeUri: OFFICIAL_LINKS.googleListing,
+  lastSyncedAt: '',
+  reviewsFeedUrl: '',
+  syncSource: 'cached',
+};
 
 export interface TestimonialSubmissionInput {
   fullName: string;
@@ -426,19 +479,290 @@ export function buildNewStudentStory(
     id: `student-story-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     name: input.fullName,
     initials: deriveInitials(input.fullName),
-    roleAndLocation: `${input.roleAndLocation} (Community Submission)`,
+    roleAndLocation: `${input.roleAndLocation} (Live Student Story)`,
     programTitle: input.programTitle,
     category: input.category,
     cohortOrDate: new Date().toLocaleDateString('en-US', {
       month: 'short',
+      day: 'numeric',
       year: 'numeric',
+      timeZone: 'UTC',
     }),
     rating: input.rating,
     beforeState: input.beforeState,
     outcome: `Shared following ${input.programTitle} at AtmaSaadhaan.`,
     quote: formattedQuote,
     accent: accentMap[input.category],
+    isUserSubmitted: true,
+    publishedTimestamp: new Date().toISOString(),
   };
+}
+
+function normalizeReviewFingerprint(name: string, quote: string): string {
+  const cleanName = name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const cleanQuote = quote
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .slice(0, 48);
+  return `${cleanName}::${cleanQuote}`;
+}
+
+export function mapGooglePlaceReviewsToStories(
+  reviews: GooglePlaceReviewRaw[] | undefined | null,
+  fallbackPlaceUri = OFFICIAL_LINKS.googleListing
+): StudentStoryItem[] {
+  if (!Array.isArray(reviews) || reviews.length === 0) return [];
+  const accents: StudentStoryItem['accent'][] = ['primary', 'secondary', 'tertiary'];
+  const mapped: StudentStoryItem[] = [];
+
+  for (let i = 0; i < reviews.length; i += 1) {
+    const rev = reviews[i];
+    if (!rev) continue;
+    const rawName = String(
+      rev.authorAttribution?.displayName || 'Google Reviewer'
+    ).trim();
+    const rawText = String(
+      rev.text?.text || rev.originalText?.text || ''
+    ).trim();
+    const ratingVal = Number(rev.rating);
+    const stars = Number.isFinite(ratingVal)
+      ? Math.min(5, Math.max(1, Math.round(ratingVal)))
+      : 5;
+
+    const quoteText = rawText
+      ? rawText.startsWith('“') || rawText.startsWith('"')
+        ? rawText
+        : `“${rawText}”`
+      : `“Rated ${stars}.0 out of 5 stars on AtmaSaadhaan’s verified Google listing.”`;
+
+    const stableSuffix = rev.name
+      ? rev.name.split('/').pop() || `${i}`
+      : `${rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${i}`;
+
+    mapped.push({
+      id: `google-live-${stableSuffix}`,
+      name: rawName,
+      initials: deriveInitials(rawName),
+      roleAndLocation: 'Google Maps Reviewer',
+      programTitle: `Verified Google ${stars}.0★ Review`,
+      category: 'google',
+      cohortOrDate: rev.relativePublishTimeDescription || 'Google Listing',
+      rating: stars,
+      outcome: 'Synced live from AtmaSaadhaan’s Google Listing.',
+      quote: quoteText,
+      accent: accents[i % accents.length],
+      isVerifiedGoogle: true,
+      authorUri: rev.authorAttribution?.uri || undefined,
+      authorPhotoUri: rev.authorAttribution?.photoUri || undefined,
+      reviewUri: rev.googleMapsUri || fallbackPlaceUri,
+      publishedTimestamp: rev.publishTime || undefined,
+    });
+  }
+
+  return mapped;
+}
+
+export function parseGoogleReviewsFeedPayload(
+  rawPayload: string,
+  fallbackPlaceUri = OFFICIAL_LINKS.googleListing
+): {
+  reviews: StudentStoryItem[];
+  rating?: number;
+  userRatingCount?: number;
+} {
+  const trimmed = String(rawPayload || '').trim();
+  if (!trimmed) return { reviews: [] };
+
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(trimmed) as
+        | Record<string, unknown>
+        | Array<Record<string, unknown>>;
+      const obj = Array.isArray(parsed) ? null : parsed;
+      const list = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(obj?.reviews)
+        ? (obj.reviews as Array<Record<string, unknown>>)
+        : Array.isArray(obj?.data)
+        ? (obj.data as Array<Record<string, unknown>>)
+        : [];
+
+      const accents: StudentStoryItem['accent'][] = [
+        'primary',
+        'secondary',
+        'tertiary',
+      ];
+      const normalized: StudentStoryItem[] = [];
+
+      for (let i = 0; i < list.length; i += 1) {
+        const entry = list[i];
+        if (!entry || typeof entry !== 'object') continue;
+        const authorObj = entry.authorAttribution as
+          | { displayName?: string; uri?: string; photoUri?: string }
+          | undefined;
+        const author = String(
+          authorObj?.displayName ||
+            entry.author_name ||
+            entry.reviewer_name ||
+            entry.author ||
+            entry.name ||
+            'Google Reviewer'
+        ).trim();
+        const textObj = entry.text as { text?: string } | undefined;
+        const rawQuote = String(
+          textObj?.text ||
+            entry.review_text ||
+            entry.comment ||
+            entry.text ||
+            entry.quote ||
+            ''
+        ).trim();
+        const numericStars = Number(
+          entry.rating || entry.review_rating || entry.stars || 5
+        );
+        const stars = Number.isFinite(numericStars)
+          ? Math.min(5, Math.max(1, Math.round(numericStars)))
+          : 5;
+
+        if (!rawQuote && !author) continue;
+
+        normalized.push({
+          id: `google-feed-${String(entry.id || entry.review_id || `${i}-${author.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`)}`,
+          name: author,
+          initials: deriveInitials(author),
+          roleAndLocation: 'Verified Google Reviewer',
+          programTitle: `Verified Google ${stars}.0★ Review`,
+          category: 'google',
+          cohortOrDate: String(
+            entry.relativePublishTimeDescription ||
+              entry.review_datetime_utc ||
+              entry.date ||
+              'Google Listing'
+          ).slice(0, 32),
+          rating: stars,
+          outcome: 'Synced live from AtmaSaadhaan’s Google Listing.',
+          quote: rawQuote
+            ? rawQuote.startsWith('“') || rawQuote.startsWith('"')
+              ? rawQuote
+              : `“${rawQuote}”`
+            : `“Rated ${stars}.0 out of 5 stars on AtmaSaadhaan’s Google Listing.”`,
+          accent: accents[i % accents.length],
+          isVerifiedGoogle: true,
+          authorUri:
+            authorObj?.uri ||
+            (typeof entry.author_link === 'string' ? entry.author_link : undefined),
+          authorPhotoUri:
+            authorObj?.photoUri ||
+            (typeof entry.author_image === 'string'
+              ? entry.author_image
+              : undefined),
+          reviewUri:
+            (typeof entry.review_link === 'string'
+              ? entry.review_link
+              : typeof entry.googleMapsUri === 'string'
+              ? entry.googleMapsUri
+              : fallbackPlaceUri),
+          publishedTimestamp:
+            typeof entry.publishTime === 'string' ? entry.publishTime : undefined,
+        });
+      }
+
+      const ratingNum = obj && typeof obj.rating === 'number' ? obj.rating : undefined;
+      const countNum =
+        obj && typeof obj.userRatingCount === 'number'
+          ? obj.userRatingCount
+          : obj && typeof obj.reviews_count === 'number'
+          ? obj.reviews_count
+          : undefined;
+
+      return {
+        reviews: normalized,
+        rating: ratingNum,
+        userRatingCount: countNum,
+      };
+    } catch {
+      return { reviews: [] };
+    }
+  }
+
+  const rssItems = parseRssOrAtomFeed(trimmed, 'Google Reviewer');
+  const reviews = rssItems.map((item, idx) => ({
+    id: `google-rss-${idx}-${item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24)}`,
+    name: item.author || 'Google Reviewer',
+    initials: deriveInitials(item.author || 'Google Reviewer'),
+    roleAndLocation: 'Verified Google Reviewer',
+    programTitle: 'Verified Google 5.0★ Review',
+    category: 'google' as const,
+    cohortOrDate: item.publishedAt || 'Google Listing',
+    rating: 5,
+    outcome: 'Synced live from AtmaSaadhaan’s Google Listing.',
+    quote:
+      item.summary.startsWith('“') || item.summary.startsWith('"')
+        ? item.summary
+        : `“${item.summary}”`,
+    accent: (['primary', 'secondary', 'tertiary'] as const)[idx % 3],
+    isVerifiedGoogle: true,
+    reviewUri: item.link || fallbackPlaceUri,
+  }));
+
+  return { reviews };
+}
+
+export function mergeLiveGoogleReviews(
+  existing: StudentStoryItem[],
+  incoming: StudentStoryItem[]
+): StudentStoryItem[] {
+  const seenIds = new Set(existing.map((item) => item.id));
+  const seenFingerprints = new Set(
+    existing.map((item) => normalizeReviewFingerprint(item.name, item.quote))
+  );
+  const additions: StudentStoryItem[] = [];
+
+  for (const rev of incoming) {
+    const fp = normalizeReviewFingerprint(rev.name, rev.quote);
+    if (seenIds.has(rev.id) || seenFingerprints.has(fp)) continue;
+    seenIds.add(rev.id);
+    seenFingerprints.add(fp);
+    additions.push(rev);
+  }
+
+  return [...additions, ...existing];
+}
+
+export function mergeUniqueStudentStories(
+  existing: StudentStoryItem[],
+  incoming: StudentStoryItem[]
+): StudentStoryItem[] {
+  const seenIds = new Set<string>();
+  const seenFingerprints = new Set<string>();
+  const result: StudentStoryItem[] = [];
+
+  for (const item of [...incoming, ...existing]) {
+    const fp = normalizeReviewFingerprint(item.name, item.quote);
+    if (seenIds.has(item.id) || seenFingerprints.has(fp)) continue;
+    seenIds.add(item.id);
+    seenFingerprints.add(fp);
+    result.push(item);
+  }
+
+  return result;
+}
+
+export function mergeAllTestimonials(
+  submittedStories: StudentStoryItem[],
+  liveGoogleReviews: StudentStoryItem[],
+  seedStories: StudentStoryItem[] = DEFAULT_STUDENT_STORIES
+): StudentStoryItem[] {
+  const uniqueSubmitted = mergeUniqueStudentStories([], submittedStories);
+  const seededNonGoogle = seedStories.filter((s) => s.category !== 'google');
+  const seededGoogle = seedStories.filter((s) => s.category === 'google');
+  const mergedGoogle = mergeLiveGoogleReviews(seededGoogle, liveGoogleReviews);
+
+  return mergeUniqueStudentStories(
+    [...seededNonGoogle, ...mergedGoogle],
+    uniqueSubmitted
+  );
 }
 
 export function loadStoredStudentStories(): StudentStoryItem[] {

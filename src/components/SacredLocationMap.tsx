@@ -13,6 +13,19 @@ import {
 } from '@vis.gl/react-google-maps';
 import { ArrowUpRight, Globe, Loader2, MapPin, Navigation, Star } from 'lucide-react';
 import { OFFICIAL_LINKS } from '../data/atmasaadhaanData';
+import {
+  DEFAULT_ATMA_PLACE_ID,
+  GooglePlaceReviewRaw,
+} from '../utils/testimonials';
+
+export interface ClientGooglePlaceSnapshot {
+  placeId?: string;
+  displayName?: string;
+  rating?: number;
+  userRatingCount?: number;
+  googleMapsURI?: string;
+  reviews?: GooglePlaceReviewRaw[];
+}
 
 interface ResolvedPlaceInfo {
   id: string;
@@ -22,11 +35,13 @@ interface ResolvedPlaceInfo {
   rating?: number;
   userRatingCount?: number;
   googleMapsURI?: string;
+  reviews?: GooglePlaceReviewRaw[];
 }
 
 interface SacredLocationMapProps {
   compact?: boolean;
   title?: string;
+  onPlaceDetailsSynced?: (snapshot: ClientGooglePlaceSnapshot) => void;
 }
 
 const KOLKATA_DEFAULT_CENTER = { lat: 22.5726, lng: 88.3639 };
@@ -49,6 +64,62 @@ const sanitizeMapsApiKey = (raw?: string | null): string => {
 const ENV_MAPS_KEY = sanitizeMapsApiKey(
   import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined
 );
+
+function normalizeJsSdkReviews(rawReviews: unknown): GooglePlaceReviewRaw[] {
+  if (!Array.isArray(rawReviews)) return [];
+  const normalized: GooglePlaceReviewRaw[] = [];
+  for (let i = 0; i < rawReviews.length; i += 1) {
+    const rev = rawReviews[i] as {
+      rating?: number | null;
+      text?: string | { text?: string } | null;
+      relativePublishTimeDescription?: string | null;
+      publishTime?: Date | string | null;
+      authorAttribution?: {
+        displayName?: string | null;
+        uri?: string | null;
+        photoURI?: string | null;
+        photoUri?: string | null;
+      } | null;
+      googleMapsURI?: string | null;
+      googleMapsUri?: string | null;
+    };
+    if (!rev || typeof rev !== 'object') continue;
+    const textStr =
+      typeof rev.text === 'string'
+        ? rev.text
+        : rev.text && typeof rev.text === 'object'
+        ? String(rev.text.text || '')
+        : '';
+    const publishIso =
+      rev.publishTime instanceof Date
+        ? rev.publishTime.toISOString()
+        : typeof rev.publishTime === 'string'
+        ? rev.publishTime
+        : undefined;
+    normalized.push({
+      name: `js-sdk-${i}-${(rev.authorAttribution?.displayName || 'reviewer')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')}`,
+      rating: typeof rev.rating === 'number' ? rev.rating : 5,
+      relativePublishTimeDescription:
+        rev.relativePublishTimeDescription || undefined,
+      publishTime: publishIso,
+      text: textStr ? { text: textStr } : undefined,
+      authorAttribution: rev.authorAttribution
+        ? {
+            displayName: rev.authorAttribution.displayName || undefined,
+            uri: rev.authorAttribution.uri || undefined,
+            photoUri:
+              rev.authorAttribution.photoURI ||
+              rev.authorAttribution.photoUri ||
+              undefined,
+          }
+        : undefined,
+      googleMapsUri: rev.googleMapsURI || rev.googleMapsUri || undefined,
+    });
+  }
+  return normalized;
+}
 
 const MapPlaceController: React.FC<{
   onPlaceResolved: (place: ResolvedPlaceInfo) => void;
@@ -80,23 +151,49 @@ const MapPlaceController: React.FC<{
 
     const resolveSanctuary = async () => {
       try {
-        const primaryResp = await placesLib.Place.searchByText({
-          textQuery: 'AtmaSaadhaan Kolkata West Bengal India',
-          fields: [
-            'id',
-            'displayName',
-            'location',
-            'formattedAddress',
-            'rating',
-            'userRatingCount',
-            'googleMapsURI',
-          ],
-          maxResultCount: 3,
-          language: 'en',
-          region: 'IN',
-        });
+        let candidate: InstanceType<typeof placesLib.Place> | undefined;
 
-        let candidate = primaryResp.places?.[0];
+        try {
+          const directPlace = new placesLib.Place({
+            id: DEFAULT_ATMA_PLACE_ID,
+            requestedLanguage: 'en',
+          });
+          const directResp = await directPlace.fetchFields({
+            fields: [
+              'id',
+              'displayName',
+              'location',
+              'formattedAddress',
+              'rating',
+              'userRatingCount',
+              'googleMapsURI',
+              'reviews',
+            ],
+          });
+          candidate = directResp.place;
+        } catch {
+          // Fall back to Places Text Search below if direct Place ID fetch is blocked
+        }
+
+        if (!candidate || !candidate.location) {
+          const primaryResp = await placesLib.Place.searchByText({
+            textQuery: 'AtmaSaadhaan Kolkata West Bengal India',
+            fields: [
+              'id',
+              'displayName',
+              'location',
+              'formattedAddress',
+              'rating',
+              'userRatingCount',
+              'googleMapsURI',
+              'reviews',
+            ],
+            maxResultCount: 3,
+            language: 'en',
+            region: 'IN',
+          });
+          candidate = primaryResp.places?.[0];
+        }
 
         if (!candidate || !candidate.location) {
           const fallbackResp = await placesLib.Place.searchByText({
@@ -118,8 +215,9 @@ const MapPlaceController: React.FC<{
         if (cancelled || !candidate?.location) return;
 
         const loc = candidate.location;
+        const normalizedReviews = normalizeJsSdkReviews(candidate.reviews);
         const resolved: ResolvedPlaceInfo = {
-          id: candidate.id || 'atmasaadhaan-kolkata',
+          id: candidate.id || DEFAULT_ATMA_PLACE_ID,
           displayName: candidate.displayName || 'AtmaSaadhaan — Kolkata',
           formattedAddress: candidate.formattedAddress || undefined,
           location: { lat: loc.lat(), lng: loc.lng() },
@@ -129,6 +227,7 @@ const MapPlaceController: React.FC<{
               ? candidate.userRatingCount
               : undefined,
           googleMapsURI: candidate.googleMapsURI || OFFICIAL_LINKS.googleListing,
+          reviews: normalizedReviews.length > 0 ? normalizedReviews : undefined,
         };
 
         setPlaceInfo(resolved);
@@ -217,6 +316,7 @@ const MapPlaceController: React.FC<{
 export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
   compact = false,
   title = 'Kolkata Sanctuary & Worldwide Online Guidance',
+  onPlaceDetailsSynced,
 }) => {
   const [apiKey, setApiKey] = useState<string>(ENV_MAPS_KEY);
   const [keyLoading, setKeyLoading] = useState<boolean>(!ENV_MAPS_KEY);
@@ -265,10 +365,28 @@ export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
       window.removeEventListener('gmp-domain-auth-error', onDomainAuthError);
   }, []);
 
-  const handlePlaceResolved = useCallback((place: ResolvedPlaceInfo) => {
-    setResolvedPlace(place);
-    setMapUnavailable(false);
-  }, []);
+  const handlePlaceResolved = useCallback(
+    (place: ResolvedPlaceInfo) => {
+      setResolvedPlace(place);
+      setMapUnavailable(false);
+      if (
+        onPlaceDetailsSynced &&
+        (typeof place.rating === 'number' ||
+          typeof place.userRatingCount === 'number' ||
+          (Array.isArray(place.reviews) && place.reviews.length > 0))
+      ) {
+        onPlaceDetailsSynced({
+          placeId: place.id,
+          displayName: place.displayName,
+          rating: place.rating,
+          userRatingCount: place.userRatingCount,
+          googleMapsURI: place.googleMapsURI,
+          reviews: place.reviews,
+        });
+      }
+    },
+    [onPlaceDetailsSynced]
+  );
 
   const handleStatusError = useCallback(
     async (_msg: string, isFatalLoadError = false) => {

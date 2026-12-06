@@ -104,10 +104,89 @@ export function fitSeoDescription(rawDesc: string): string {
   return padded.length <= 160 ? padded : `${padded.slice(0, 157).trimEnd()}...`;
 }
 
-export function buildGlobalJsonLdGraph(baseUrl: string): Record<string, unknown> {
+export interface GlobalJsonLdOptions {
+  ratingValue?: number;
+  reviewCount?: number;
+}
+
+function escapeHtmlAttr(value: string): string {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function parseIsoDateSafe(rawDate?: string): string | undefined {
+  if (!rawDate) return undefined;
+  const trimmed = rawDate.trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) return trimmed.slice(0, 10);
+  const parsed = Date.parse(trimmed);
+  if (!Number.isNaN(parsed)) {
+    return new Date(parsed).toISOString().split('T')[0];
+  }
+  return undefined;
+}
+
+function computeArticleWordCount(post: BlogPost): number {
+  const sectionWords = (post.sections || []).flatMap((sec) => [
+    sec.heading,
+    ...sec.paragraphs,
+    ...(sec.bullets || []),
+    ...(sec.subheadings || []).flatMap((sub) => [
+      sub.title,
+      ...sub.paragraphs,
+      ...(sub.bullets || []),
+    ]),
+  ]);
+  const combined = [
+    post.title,
+    post.summary,
+    post.keyTakeaway,
+    ...post.content,
+    ...sectionWords,
+  ]
+    .join(' ')
+    .trim();
+  if (!combined) return 0;
+  return combined.split(/\s+/).filter(Boolean).length;
+}
+
+function parseIsoReadTime(readTime?: string): string | undefined {
+  const match = String(readTime || '').match(/(\d+)\s*min/i);
+  if (!match) return undefined;
+  return `PT${match[1]}M`;
+}
+
+export function buildBreadcrumbJsonLd(
+  items: Array<{ name: string; url: string }>
+): Record<string, unknown> {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
+export function buildGlobalJsonLdGraph(
+  baseUrl: string,
+  options?: GlobalJsonLdOptions
+): Record<string, unknown> {
   const orgId = `${baseUrl}/#organization`;
   const founderId = `${baseUrl}/#founder`;
   const websiteId = `${baseUrl}/#website`;
+  const ratingValue =
+    typeof options?.ratingValue === 'number' && options.ratingValue > 0
+      ? Math.min(5, options.ratingValue)
+      : 5.0;
+  const reviewCount =
+    typeof options?.reviewCount === 'number' && options.reviewCount > 0
+      ? Math.round(options.reviewCount)
+      : 17;
 
   const courseOffers = COURSES.map((c) => ({
     '@type': 'Course',
@@ -184,7 +263,9 @@ export function buildGlobalJsonLdGraph(baseUrl: string): Record<string, unknown>
       name: b.title,
       author: { '@id': founderId },
       url: b.amazonUrl,
-      image: `${baseUrl}${b.coverImage}`,
+      image: b.coverImage.startsWith('http')
+        ? b.coverImage
+        : `${baseUrl}${b.coverImage}`,
       bookFormat: 'https://schema.org/EBook',
       numberOfPages: b.pages,
     },
@@ -211,6 +292,32 @@ export function buildGlobalJsonLdGraph(baseUrl: string): Record<string, unknown>
         telephone: [OFFICIAL_LINKS.phonePrimary, OFFICIAL_LINKS.phoneSecondary],
         founder: { '@id': founderId },
         priceRange: '$$',
+        currenciesAccepted: 'USD, INR',
+        paymentAccepted: 'Credit Card, Debit Card, PayPal, Wise, UPI',
+        hasMap: OFFICIAL_LINKS.googleListing,
+        openingHoursSpecification: [
+          {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: [
+              'Monday',
+              'Tuesday',
+              'Wednesday',
+              'Thursday',
+              'Friday',
+              'Saturday',
+              'Sunday',
+            ],
+            opens: '06:00',
+            closes: '22:00',
+          },
+        ],
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: ratingValue.toFixed(1),
+          bestRating: '5',
+          worstRating: '1',
+          ratingCount: String(reviewCount),
+        },
         address: {
           '@type': 'PostalAddress',
           streetAddress:
@@ -237,6 +344,18 @@ export function buildGlobalJsonLdGraph(baseUrl: string): Record<string, unknown>
           'United Arab Emirates',
           'Singapore',
         ],
+        knowsAbout: [
+          'Online Yoga Teacher Training from India',
+          'Live Online Pranayama Classes',
+          'Online Kundalini Awakening Course',
+          'Spiritual Energy Healing',
+          'Swar Vigyan',
+          'Reiki Healing',
+          'Chakra Healing',
+          'Sound Healing',
+          'Yoga Nidra',
+          'Lal-Kitab & Vedic Astrology',
+        ],
         sameAs: [
           OFFICIAL_LINKS.youtube,
           OFFICIAL_LINKS.instagram,
@@ -246,6 +365,8 @@ export function buildGlobalJsonLdGraph(baseUrl: string): Record<string, unknown>
           OFFICIAL_LINKS.x,
           OFFICIAL_LINKS.amazonBooks,
           OFFICIAL_LINKS.googleListing,
+          OFFICIAL_LINKS.bloggerBlog,
+          OFFICIAL_LINKS.bloggerProfile,
         ],
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
@@ -274,6 +395,8 @@ export function buildGlobalJsonLdGraph(baseUrl: string): Record<string, unknown>
           OFFICIAL_LINKS.amazonBooks,
           OFFICIAL_LINKS.youtube,
           OFFICIAL_LINKS.instagram,
+          OFFICIAL_LINKS.bloggerBlog,
+          OFFICIAL_LINKS.bloggerProfile,
         ],
         knowsAbout: [
           'Online Yoga Teacher Training from India',
@@ -346,31 +469,45 @@ export function buildRouteSeoMetadata(
       imageUrl: defaultImage,
       jsonLd: {
         '@context': 'https://schema.org',
-        '@type': 'Course',
-        name: matchedCourse.title,
-        description: matchedCourse.fullOverview,
-        url: canonicalUrl,
-        provider: {
-          '@type': 'Organization',
-          name: 'AtmaSaadhaan',
-          url: baseUrl,
-        },
-        instructor: {
-          '@type': 'Person',
-          name: 'Chandra Prakash Kediya',
-        },
-        hasCourseInstance: matchedCourse.tiers.map((tier) => ({
-          '@type': 'CourseInstance',
-          courseMode: ['online', 'onsite'],
-          courseWorkload: tier.duration,
-          name: `${matchedCourse.title} — ${tier.label}`,
-          offers: {
-            '@type': 'Offer',
-            price: String(tier.priceUsd),
-            priceCurrency: 'USD',
-            availability: 'https://schema.org/InStock',
+        '@graph': [
+          {
+            '@type': 'Course',
+            name: matchedCourse.title,
+            description: matchedCourse.fullOverview,
+            url: canonicalUrl,
+            provider: {
+              '@type': 'EducationalOrganization',
+              '@id': `${baseUrl}/#organization`,
+              name: 'AtmaSaadhaan — From Blockages to Bliss',
+              url: baseUrl,
+            },
+            instructor: {
+              '@type': 'Person',
+              '@id': `${baseUrl}/#founder`,
+              name: 'Chandra Prakash Kediya',
+            },
+            courseMode: ['online', 'onsite'],
+            availableLanguage: ['en', 'hi'],
+            hasCourseInstance: matchedCourse.tiers.map((tier) => ({
+              '@type': 'CourseInstance',
+              courseMode: ['online', 'onsite'],
+              courseWorkload: tier.duration,
+              name: `${matchedCourse.title} — ${tier.label}`,
+              offers: {
+                '@type': 'Offer',
+                price: String(tier.priceUsd),
+                priceCurrency: 'USD',
+                availability: 'https://schema.org/InStock',
+                url: `${baseUrl}/course-registration/${matchedCourse.id}/${tier.id}`,
+              },
+            })),
           },
-        })),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', url: `${baseUrl}/` },
+            { name: 'TTC Courses', url: `${baseUrl}/ttc-courses` },
+            { name: matchedCourse.title, url: canonicalUrl },
+          ]),
+        ],
       },
     };
   }
@@ -388,22 +525,33 @@ export function buildRouteSeoMetadata(
       imageUrl: defaultImage,
       jsonLd: {
         '@context': 'https://schema.org',
-        '@type': 'Service',
-        name: matchedSession.title,
-        description: matchedSession.fullOverview,
-        serviceType: matchedSession.shortTitle,
-        url: canonicalUrl,
-        areaServed: ['Worldwide', 'United States', 'United Kingdom', 'Europe', 'Australia', 'Kolkata, India'],
-        provider: {
-          '@type': 'Person',
-          name: 'Chandra Prakash Kediya',
-        },
-        offers: {
-          '@type': 'Offer',
-          price: String(matchedSession.priceUsd),
-          priceCurrency: 'USD',
-          availability: 'https://schema.org/InStock',
-        },
+        '@graph': [
+          {
+            '@type': 'Service',
+            name: matchedSession.title,
+            description: matchedSession.fullOverview,
+            serviceType: matchedSession.shortTitle,
+            url: canonicalUrl,
+            areaServed: ['Worldwide', 'United States', 'United Kingdom', 'Europe', 'Australia', 'Kolkata, India'],
+            provider: {
+              '@type': 'Person',
+              '@id': `${baseUrl}/#founder`,
+              name: 'Chandra Prakash Kediya',
+            },
+            offers: {
+              '@type': 'Offer',
+              price: String(matchedSession.priceUsd),
+              priceCurrency: 'USD',
+              availability: 'https://schema.org/InStock',
+              url: `${baseUrl}/session-booking`,
+            },
+          },
+          buildBreadcrumbJsonLd([
+            { name: 'Home', url: `${baseUrl}/` },
+            { name: '1-on-1 Healing Sessions', url: `${baseUrl}/personal-sessions` },
+            { name: matchedSession.title, url: canonicalUrl },
+          ]),
+        ],
       },
     };
   }
@@ -447,22 +595,30 @@ export function buildRouteSeoMetadata(
         imageUrl: defaultImage,
         jsonLd: {
           '@context': 'https://schema.org',
-          '@type': 'ItemList',
-          itemListElement: DEFAULT_PROGRAMS_AND_SEVA.map((p, i) => ({
-            '@type': 'ListItem',
-            position: i + 1,
-            item: {
-              '@type': 'Event',
-              name: p.title,
-              description: p.description,
-              eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
-              organizer: {
-                '@type': 'Organization',
-                name: 'AtmaSaadhaan',
-                url: baseUrl,
-              },
+          '@graph': [
+            {
+              '@type': 'ItemList',
+              itemListElement: DEFAULT_PROGRAMS_AND_SEVA.map((p, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                item: {
+                  '@type': 'Event',
+                  name: p.title,
+                  description: p.description,
+                  eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
+                  organizer: {
+                    '@type': 'Organization',
+                    name: 'AtmaSaadhaan',
+                    url: baseUrl,
+                  },
+                },
+              })),
             },
-          })),
+            buildBreadcrumbJsonLd([
+              { name: 'Home', url: `${baseUrl}/` },
+              { name: 'Programs & Sunday Meditation', url: canonicalUrl },
+            ]),
+          ],
         },
       };
 
@@ -491,19 +647,29 @@ export function buildRouteSeoMetadata(
         imageUrl: defaultImage,
         jsonLd: {
           '@context': 'https://schema.org',
-          '@type': 'ItemList',
-          name: 'Books by Chandra Prakash Kediya',
-          itemListElement: BOOKS.map((b, i) => ({
-            '@type': 'ListItem',
-            position: i + 1,
-            item: {
-              '@type': 'Book',
-              name: b.title,
-              author: { '@type': 'Person', name: 'Chandra Prakash Kediya' },
-              url: b.amazonUrl,
-              image: `${baseUrl}${b.coverImage}`,
+          '@graph': [
+            {
+              '@type': 'ItemList',
+              name: 'Books by Chandra Prakash Kediya',
+              itemListElement: BOOKS.map((b, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                item: {
+                  '@type': 'Book',
+                  name: b.title,
+                  author: { '@type': 'Person', name: 'Chandra Prakash Kediya' },
+                  url: b.amazonUrl,
+                  image: b.coverImage.startsWith('http')
+                    ? b.coverImage
+                    : `${baseUrl}${b.coverImage}`,
+                },
+              })),
             },
-          })),
+            buildBreadcrumbJsonLd([
+              { name: 'Home', url: `${baseUrl}/` },
+              { name: 'Books', url: canonicalUrl },
+            ]),
+          ],
         },
       };
 
@@ -665,6 +831,13 @@ export function buildBlogArticleSeoMetadata(
   const articleSlug = post.slug || post.id;
   const canonicalUrl = `${cleanBase}/blog/${encodeURIComponent(articleSlug)}`;
   const defaultImage = `${cleanBase}/images/pranashastra-cover.jpg`;
+  const resolvedImage =
+    post.coverImage && /^https?:\/\//i.test(post.coverImage.trim())
+      ? post.coverImage.trim()
+      : defaultImage;
+  const isoDate = parseIsoDateSafe(post.publishedAt);
+  const wordCount = computeArticleWordCount(post);
+  const timeRequired = parseIsoReadTime(post.readTime);
   const keywords =
     'Online Yoga Teacher Training from India, Live Online Pranayama Classes, Online Kundalini Awakening Course, Spiritual Energy Healing, AtmaSaadhaan Blog, Chandra Prakash Kediya';
 
@@ -674,17 +847,26 @@ export function buildBlogArticleSeoMetadata(
     canonicalUrl,
     keywords: `${post.category}, ${post.title}, ${keywords}`,
     ogType: 'article',
-    imageUrl: defaultImage,
+    imageUrl: resolvedImage,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
       headline: post.title,
       description: post.seoDescription || post.summary,
       articleSection: post.category,
+      inLanguage: 'en',
+      ...(isoDate ? { datePublished: isoDate, dateModified: isoDate } : {}),
+      ...(wordCount > 0 ? { wordCount } : {}),
+      ...(timeRequired ? { timeRequired } : {}),
       url: canonicalUrl,
       mainEntityOfPage: {
         '@type': 'WebPage',
         '@id': canonicalUrl,
+        breadcrumb: buildBreadcrumbJsonLd([
+          { name: 'Home', url: `${cleanBase}/` },
+          { name: 'Blog', url: `${cleanBase}/blog` },
+          { name: post.title, url: canonicalUrl },
+        ]),
       },
       author: {
         '@type': 'Person',
@@ -695,63 +877,99 @@ export function buildBlogArticleSeoMetadata(
         '@type': 'Organization',
         name: 'AtmaSaadhaan — From Blockages to Bliss',
         url: cleanBase,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${cleanBase}/logo-atmasaadhaan.svg`,
+        },
       },
-      image: defaultImage,
+      image: resolvedImage,
     },
   };
 }
 
+export const WORLDWIDE_HREFLANGS = [
+  'x-default',
+  'en',
+  'en-US',
+  'en-GB',
+  'en-AU',
+  'en-CA',
+  'en-IN',
+] as const;
+
 export function buildSitemapXml(
   baseUrl: string,
-  paths: PagePath[] = ALL_INDEXABLE_PATHS
+  paths: PagePath[] = ALL_INDEXABLE_PATHS,
+  extraBlogPosts: BlogPost[] = []
 ): string {
   const cleanBase = resolveSiteBaseUrl(baseUrl);
   const today = new Date().toISOString().split('T')[0];
 
-  const entries = paths
-    .map((p) => {
-      const loc = p === 'home' ? `${cleanBase}/` : `${cleanBase}/${p}`;
-      const priority =
-        p === 'home'
-          ? '1.0'
-          : p === 'ttc-courses' ||
-            p === 'personal-sessions' ||
-            p === 'programs-and-sunday-seva' ||
-            p === 'books' ||
-            p === 'blog'
-          ? '0.9'
-          : p.startsWith('personal-') ||
-            COURSES.some((c) => c.path === p)
-          ? '0.85'
-          : '0.75';
-      const changefreq =
-        p === 'blog' || p === 'blogs' || p === 'books' || p === 'programs-and-sunday-seva'
-          ? 'weekly'
-          : 'monthly';
+  const renderHreflangs = (loc: string) =>
+    WORLDWIDE_HREFLANGS.map(
+      (lang) =>
+        `    <xhtml:link rel="alternate" hreflang="${lang}" href="${loc}" />`
+    ).join('\n');
 
-      return `  <url>
+  const entries = paths.map((p) => {
+    const loc = p === 'home' ? `${cleanBase}/` : `${cleanBase}/${p}`;
+    const priority =
+      p === 'home'
+        ? '1.0'
+        : p === 'ttc-courses' ||
+          p === 'personal-sessions' ||
+          p === 'programs-and-sunday-seva' ||
+          p === 'books' ||
+          p === 'blog'
+        ? '0.9'
+        : p.startsWith('personal-') ||
+          COURSES.some((c) => c.path === p)
+        ? '0.85'
+        : '0.75';
+    const changefreq =
+      p === 'blog' ||
+      p === 'blogs' ||
+      p === 'books' ||
+      p === 'programs-and-sunday-seva'
+        ? 'weekly'
+        : 'monthly';
+
+    return `  <url>
     <loc>${loc}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
+${renderHreflangs(loc)}
   </url>`;
-    });
+  });
 
-  const articleEntries =
+  const combinedPosts =
     paths === ALL_INDEXABLE_PATHS
-      ? BLOG_POSTS.map((post) => {
-          const slug = post.slug || post.id;
-          return `  <url>
-    <loc>${cleanBase}/blog/${encodeURIComponent(slug)}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
-  </url>`;
-        })
+      ? Array.from(
+          new Map(
+            [...BLOG_POSTS, ...extraBlogPosts].map((post) => [
+              post.slug || post.id,
+              post,
+            ])
+          ).values()
+        )
       : [];
 
+  const articleEntries = combinedPosts.map((post) => {
+    const slug = post.slug || post.id;
+    const loc = `${cleanBase}/blog/${encodeURIComponent(slug)}`;
+    const lastmod = parseIsoDateSafe(post.publishedAt) || today;
+    return `  <url>
+    <loc>${loc}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+${renderHreflangs(loc)}
+  </url>`;
+  });
+
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${[...entries, ...articleEntries].join('\n')}
 </urlset>`;
 }
@@ -764,6 +982,162 @@ Disallow: /api/
 
 Sitemap: ${cleanBase}/sitemap.xml
 `;
+}
+
+export function buildLlmsTxt(
+  baseUrl: string,
+  extraBlogPosts: BlogPost[] = []
+): string {
+  const cleanBase = resolveSiteBaseUrl(baseUrl);
+  const combinedPosts = Array.from(
+    new Map(
+      [...BLOG_POSTS, ...extraBlogPosts].map((post) => [
+        post.slug || post.id,
+        post,
+      ])
+    ).values()
+  );
+
+  const courseLines = COURSES.map((c) => {
+    const lowestTier = c.tiers[0];
+    return `- [${c.title}](${cleanBase}/${c.path}) — From $${lowestTier?.priceUsd ?? 249} USD · ${c.description}`;
+  }).join('\n');
+
+  const sessionLines = PERSONAL_SESSIONS.map(
+    (s) =>
+      `- [${s.title}](${cleanBase}/${s.path}) — $${s.priceUsd} USD · ${s.description}`
+  ).join('\n');
+
+  const articleLines = combinedPosts
+    .slice(0, 20)
+    .map(
+      (post) =>
+        `- [${post.title}](${cleanBase}/blog/${encodeURIComponent(post.slug || post.id)}) — ${post.category} (${post.readTime})`
+    )
+    .join('\n');
+
+  return `# AtmaSaadhaan — From Blockages to Bliss
+
+> Authentic Indian Yoga Lineage Academy & Spiritual Energy Healing Sanctuary founded by Chandra Prakash Kediya (Kolkata, India), teaching Live Online worldwide across USA (EST), UK (GMT), Europe (CET), Australia (AEST), Canada, and India in transparent USD ($).
+
+## Core Global Offerings
+- [Online Yoga Teacher Training Courses](${cleanBase}/ttc-courses)
+- [1-on-1 Healing & Lal-Kitab / Vedic Astrology Sessions](${cleanBase}/personal-sessions)
+- [51-Day Sadhana & Sunday Community Meditation](${cleanBase}/programs-and-sunday-seva)
+- [Global Corporate Yoga & Mindfulness Programs](${cleanBase}/corporate-programs)
+- [Published Books on Amazon (Pranashastra, Shatkarma, Mudrashastra)](${cleanBase}/books)
+- [Yoga, Pranayama & Healing Blog](${cleanBase}/blog)
+- [Verified Student Stories & Google Reviews](${cleanBase}/testimonials)
+
+## Certified Teacher Training Courses (USD)
+${courseLines}
+
+## 1-on-1 Healing & Astrology Consultations (USD)
+${sessionLines}
+
+## Journal & Guides
+${articleLines}
+
+## Official Channels & Contact
+- Website: ${cleanBase}
+- Email: ${OFFICIAL_LINKS.email}
+- International WhatsApp: ${OFFICIAL_LINKS.phonePrimary}
+- Blogger Journal: ${OFFICIAL_LINKS.bloggerBlog}
+- Google Business Listing: ${OFFICIAL_LINKS.googleListing}
+- Sitemap: ${cleanBase}/sitemap.xml
+`;
+}
+
+export function injectRouteSeoIntoHtml(
+  htmlTemplate: string,
+  requestPath: string,
+  baseUrl: string,
+  blogPosts: BlogPost[] = BLOG_POSTS
+): string {
+  const cleanPath = String(requestPath || '/').split('?')[0].replace(/^\/+|\/+$/g, '');
+  let meta: RouteSeoMetadata;
+
+  if (cleanPath.startsWith('blog/')) {
+    const slug = decodeURIComponent(cleanPath.slice('blog/'.length));
+    const matchedPost = blogPosts.find(
+      (b) => b.slug === slug || b.id === slug
+    );
+    meta = matchedPost
+      ? buildBlogArticleSeoMetadata(matchedPost, baseUrl)
+      : buildRouteSeoMetadata('blog', baseUrl);
+  } else {
+    const candidatePath = (cleanPath || 'home') as PagePath;
+    meta = buildRouteSeoMetadata(candidatePath, baseUrl);
+  }
+
+  let out = htmlTemplate;
+  const safeTitle = escapeHtmlAttr(meta.title);
+  const safeDesc = escapeHtmlAttr(meta.description);
+  const safeKeywords = escapeHtmlAttr(meta.keywords);
+  const safeUrl = escapeHtmlAttr(meta.canonicalUrl);
+  const safeImg = escapeHtmlAttr(meta.imageUrl);
+  const safeLd = JSON.stringify(meta.jsonLd).replace(/<\/script/gi, '<\\/script');
+
+  out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
+  out = out.replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="description" content="${safeDesc}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="keywords" content="${safeKeywords}" />`
+  );
+  out = out.replace(
+    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+    `<link rel="canonical" href="${safeUrl}" />`
+  );
+  for (const lang of WORLDWIDE_HREFLANGS) {
+    out = out.replace(
+      new RegExp(
+        `<link\\s+rel="alternate"\\s+hreflang="${lang}"\\s+href="[^"]*"\\s*\\/?>`,
+        'i'
+      ),
+      `<link rel="alternate" hreflang="${lang}" href="${safeUrl}" />`
+    );
+  }
+  out = out.replace(
+    /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:type" content="${escapeHtmlAttr(meta.ogType)}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:url" content="${safeUrl}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:title" content="${safeTitle}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:description" content="${safeDesc}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:image" content="${safeImg}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="twitter:title" content="${safeTitle}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="twitter:description" content="${safeDesc}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="twitter:image" content="${safeImg}" />`
+  );
+  out = out.replace(
+    /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
+    `<script type="application/ld+json">${safeLd}</script>`
+  );
+
+  return out;
 }
 
 function upsertMetaTag(
@@ -783,6 +1157,23 @@ function upsertMetaTag(
   el.setAttribute('content', content);
 }
 
+function upsertHeadLink(rel: string, href: string, hreflang?: string): void {
+  if (typeof document === 'undefined') return;
+  const selector = hreflang
+    ? `link[rel="${rel}"][hreflang="${hreflang}"]`
+    : `link[rel="${rel}"]`;
+  let el = document.head.querySelector(selector) as HTMLLinkElement | null;
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', rel);
+    if (hreflang) {
+      el.setAttribute('hreflang', hreflang);
+    }
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', href);
+}
+
 export function applyRouteSeoToDocument(
   path: PagePath,
   activeBlogPost?: BlogPost | null
@@ -793,27 +1184,30 @@ export function applyRouteSeoToDocument(
     ? buildBlogArticleSeoMetadata(activeBlogPost, baseUrl)
     : buildRouteSeoMetadata(path, baseUrl);
 
+  const imageAlt = activeBlogPost
+    ? `${activeBlogPost.title} — ${activeBlogPost.author} | AtmaSaadhaan Blog`
+    : `${meta.title} — Chandra Prakash Kediya, AtmaSaadhaan`;
+
   document.title = meta.title;
   upsertMetaTag('name', 'description', meta.description);
   upsertMetaTag('name', 'keywords', meta.keywords);
+  upsertMetaTag('property', 'og:site_name', 'AtmaSaadhaan');
+  upsertMetaTag('property', 'og:locale', 'en_US');
   upsertMetaTag('property', 'og:title', meta.title);
   upsertMetaTag('property', 'og:description', meta.description);
   upsertMetaTag('property', 'og:type', meta.ogType);
   upsertMetaTag('property', 'og:url', meta.canonicalUrl);
   upsertMetaTag('property', 'og:image', meta.imageUrl);
+  upsertMetaTag('property', 'og:image:alt', imageAlt);
   upsertMetaTag('name', 'twitter:title', meta.title);
   upsertMetaTag('name', 'twitter:description', meta.description);
   upsertMetaTag('name', 'twitter:image', meta.imageUrl);
+  upsertMetaTag('name', 'twitter:image:alt', imageAlt);
 
-  let canonicalLink = document.head.querySelector(
-    'link[rel="canonical"]'
-  ) as HTMLLinkElement | null;
-  if (!canonicalLink) {
-    canonicalLink = document.createElement('link');
-    canonicalLink.setAttribute('rel', 'canonical');
-    document.head.appendChild(canonicalLink);
+  upsertHeadLink('canonical', meta.canonicalUrl);
+  for (const lang of WORLDWIDE_HREFLANGS) {
+    upsertHeadLink('alternate', meta.canonicalUrl, lang);
   }
-  canonicalLink.setAttribute('href', meta.canonicalUrl);
 
   let ldScript = document.head.querySelector(
     'script#atmasaadhaan-dynamic-jsonld'

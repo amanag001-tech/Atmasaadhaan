@@ -3,9 +3,11 @@ import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
+  Loader2,
   Mail,
   MessageSquarePlus,
   Quote,
+  RefreshCw,
   Search,
   Send,
   Star,
@@ -28,16 +30,28 @@ import { ValidatedEmailFields } from './ValidatedEmailFields';
 import {
   buildNewStudentStory,
   computeCategoryCounts,
+  DEFAULT_GOOGLE_LISTING_SNAPSHOT,
   DEFAULT_STUDENT_STORIES,
   filterStudentStories,
+  GoogleListingSnapshot,
   loadStoredStudentStories,
+  mergeAllTestimonials,
+  mergeUniqueStudentStories,
   saveStoredStudentStories,
   StudentStoryItem,
   TestimonialCategory,
+  TestimonialSubmissionInput,
   validateTestimonialSubmission,
 } from '../utils/testimonials';
 
 interface TestimonialsPageProps {
+  submittedStories?: StudentStoryItem[];
+  syncedGoogleReviews?: StudentStoryItem[];
+  googleListing?: GoogleListingSnapshot;
+  onPublishStudentStory?: (
+    payload: TestimonialSubmissionInput
+  ) => Promise<{ story: StudentStoryItem; savedToServer: boolean }>;
+  onSyncGoogleReviews?: (feedUrl?: string) => Promise<{ message: string }>;
   onNavigate: (path: PagePath, preselectId?: string) => void;
   onTestimonialSubmitted?: () => void;
 }
@@ -95,15 +109,26 @@ const GoogleMark: React.FC<{ className?: string }> = ({
 );
 
 export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
+  submittedStories,
+  syncedGoogleReviews = [],
+  googleListing = DEFAULT_GOOGLE_LISTING_SNAPSHOT,
+  onPublishStudentStory,
+  onSyncGoogleReviews,
   onNavigate,
   onTestimonialSubmitted,
 }) => {
-  const [userStories, setUserStories] = useState<StudentStoryItem[]>(() =>
-    loadStoredStudentStories()
-  );
+  const [localFallbackStories, setLocalFallbackStories] = useState<
+    StudentStoryItem[]
+  >(() => loadStoredStudentStories());
   const [activeCategory, setActiveCategory] =
     useState<TestimonialCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [syncingGoogle, setSyncingGoogle] = useState(false);
+  const [syncStatusMsg, setSyncStatusMsg] = useState<string | null>(null);
+  const [showFeedPanel, setShowFeedPanel] = useState(false);
+  const [reviewsFeedInput, setReviewsFeedInput] = useState(
+    googleListing.reviewsFeedUrl || ''
+  );
 
   // Form state for sharing a past student reflection
   const [fullName, setFullName] = useState('');
@@ -116,15 +141,27 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
   const [beforeState, setBeforeState] = useState('');
   const [quote, setQuote] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [emailFieldResetKey, setEmailFieldResetKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submittedNotice, setSubmittedNotice] = useState<{
     message: string;
     mailtoUrl: string;
   } | null>(null);
 
+  const effectiveSubmittedStories = useMemo(
+    () =>
+      mergeUniqueStudentStories(localFallbackStories, submittedStories ?? []),
+    [localFallbackStories, submittedStories]
+  );
+
   const allStories = useMemo(
-    () => [...userStories, ...DEFAULT_STUDENT_STORIES],
-    [userStories]
+    () =>
+      mergeAllTestimonials(
+        effectiveSubmittedStories,
+        syncedGoogleReviews,
+        DEFAULT_STUDENT_STORIES
+      ),
+    [effectiveSubmittedStories, syncedGoogleReviews]
   );
 
   const counts = useMemo(() => computeCategoryCounts(allStories), [allStories]);
@@ -135,9 +172,27 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
   );
 
   const featuredStory = useMemo(
-    () => allStories.find((s) => s.isFeatured) || allStories[0],
+    () =>
+      allStories.find((s) => s.isUserSubmitted) ||
+      allStories.find((s) => s.isFeatured) ||
+      allStories[0],
     [allStories]
   );
+
+  const handleSyncGoogleNow = async (overrideFeedUrl?: string) => {
+    if (!onSyncGoogleReviews || syncingGoogle) return;
+    setSyncingGoogle(true);
+    setSyncStatusMsg(null);
+    try {
+      const res = await onSyncGoogleReviews(overrideFeedUrl);
+      setSyncStatusMsg(res.message);
+      if (typeof overrideFeedUrl === 'string') {
+        setShowFeedPanel(false);
+      }
+    } finally {
+      setSyncingGoogle(false);
+    }
+  };
 
   const handleResetFilters = () => {
     setActiveCategory('all');
@@ -189,13 +244,31 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
       );
       return;
     }
-    const newStory = buildNewStudentStory(validation.data);
-    const nextUserStories = [newStory, ...userStories];
-    setUserStories(nextUserStories);
-    saveStoredStudentStories(nextUserStories);
+
+    let publishedStory = buildNewStudentStory(validation.data);
+    let savedToServer = false;
+    if (onPublishStudentStory) {
+      try {
+        const saved = await onPublishStudentStory(validation.data);
+        if (saved?.story) {
+          publishedStory = saved.story;
+        }
+        savedToServer = Boolean(saved?.savedToServer);
+      } catch {
+        // Keep local fallback store when cloud/server is temporarily offline
+      }
+    }
+    const nextLocal = mergeUniqueStudentStories(localFallbackStories, [
+      publishedStory,
+    ]);
+    setLocalFallbackStories(nextLocal);
+    saveStoredStudentStories(nextLocal);
+    if (savedToServer) {
+      onTestimonialSubmitted?.();
+    }
 
     // Ensure the new reflection is immediately visible even if a different filter tab was selected
-    if (activeCategory !== 'all' && activeCategory !== newStory.category) {
+    if (activeCategory !== 'all' && activeCategory !== publishedStory.category) {
       setActiveCategory('all');
     }
     setSearchQuery('');
@@ -248,6 +321,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
       setFullName('');
       setRoleAndLocation('');
       setEmail('');
+      setEmailFieldResetKey((k) => k + 1);
       setBeforeState('');
       setQuote('');
       setRating(5);
@@ -270,9 +344,9 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 shrink-0">
           <a
-            href={OFFICIAL_LINKS.googleListing}
+            href={googleListing.reviewsUri || OFFICIAL_LINKS.googleListing}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-between sm:justify-start gap-3 px-4 py-3 rounded-xl bg-surface-container border border-primary/35 hover:border-primary transition-colors"
@@ -289,15 +363,31 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
                   ))}
                 </div>
                 <span className="font-serif text-base font-bold text-primary tabular-nums">
-                  5.0 / 5.0
+                  {googleListing.rating.toFixed(1)} / 5.0
                 </span>
               </div>
               <span className="text-[11px] text-on-surface-variant">
-                Verified Google Reviews · Kolkata
+                {googleListing.userRatingCount} Verified Google Reviews · Live Sync
               </span>
             </div>
             <ArrowUpRight className="w-4 h-4 text-primary shrink-0" />
           </a>
+
+          {onSyncGoogleReviews && (
+            <button
+              type="button"
+              onClick={() => handleSyncGoogleNow()}
+              disabled={syncingGoogle}
+              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs font-semibold hover:border-primary hover:text-primary transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+            >
+              {syncingGoogle ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+              ) : (
+                <RefreshCw className="w-3.5 h-3.5 text-primary" />
+              )}
+              <span>{syncingGoogle ? 'Syncing Google...' : 'Sync Google Reviews'}</span>
+            </button>
+          )}
 
           <a
             href="#share-testimonial-form"
@@ -308,6 +398,97 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
           </a>
         </div>
       </section>
+
+      {/* Live Google Sync & Review Options Strip */}
+      <div className="flex flex-col gap-3 -mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-on-surface-variant">
+          <div className="flex flex-wrap items-center gap-2">
+            <span>
+              Auto-syncing live from Google Listing (
+              <a
+                href={googleListing.placeUri || OFFICIAL_LINKS.googleListing}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline font-medium"
+              >
+                {googleListing.displayName}
+              </a>
+              )
+            </span>
+            {googleListing.lastSyncedAt && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  Updated{' '}
+                  {new Date(googleListing.lastSyncedAt).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </span>
+              </>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={googleListing.writeAReviewUri || OFFICIAL_LINKS.googleListing}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-secondary hover:text-primary font-semibold inline-flex items-center gap-1"
+            >
+              <span>Write a Google Review</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+            {onSyncGoogleReviews && (
+              <button
+                type="button"
+                onClick={() => setShowFeedPanel((v) => !v)}
+                className="text-on-surface-variant hover:text-primary font-medium underline underline-offset-2"
+              >
+                {showFeedPanel ? 'Hide Feed URL' : 'Optional Review Feed URL'}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {syncStatusMsg && (
+          <div
+            role="status"
+            className="px-4 py-2.5 rounded-xl bg-tertiary/10 border border-tertiary/30 text-xs text-on-surface"
+          >
+            {syncStatusMsg}
+          </div>
+        )}
+
+        {showFeedPanel && onSyncGoogleReviews && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSyncGoogleNow(reviewsFeedInput);
+            }}
+            className="bg-surface-container rounded-2xl p-4 border border-outline-variant/25 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center"
+          >
+            <label htmlFor="google-reviews-feed-input" className="sr-only">
+              Optional Google Business Reviews JSON or RSS feed URL
+            </label>
+            <input
+              id="google-reviews-feed-input"
+              type="url"
+              value={reviewsFeedInput}
+              onChange={(e) => setReviewsFeedInput(e.target.value)}
+              placeholder="Optional Google Business Reviews JSON/RSS URL (Places API sync runs automatically)"
+              className="flex-1 px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/30 text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary"
+            />
+            <button
+              type="submit"
+              disabled={syncingGoogle}
+              className="px-4 py-2 rounded-xl bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container transition-colors whitespace-nowrap"
+            >
+              Save &amp; Sync Feed
+            </button>
+          </form>
+        )}
+      </div>
 
       {/* Featured Transformation Case Study */}
       {featuredStory && (
@@ -545,15 +726,35 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
 
                   <div className="pt-4 border-t border-outline-variant/20 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={`w-10 h-10 rounded-full flex items-center justify-center font-serif font-semibold text-sm shrink-0 ${avatarTone}`}
-                      >
-                        {story.initials}
-                      </div>
+                      {story.authorPhotoUri ? (
+                        <img
+                          src={story.authorPhotoUri}
+                          alt={story.name}
+                          referrerPolicy="no-referrer"
+                          className="w-10 h-10 rounded-full object-cover shrink-0 border border-outline-variant/30"
+                        />
+                      ) : (
+                        <div
+                          className={`w-10 h-10 rounded-full flex items-center justify-center font-serif font-semibold text-sm shrink-0 ${avatarTone}`}
+                        >
+                          {story.initials}
+                        </div>
+                      )}
                       <div className="flex flex-col min-w-0">
-                        <span className="text-xs font-bold text-on-surface truncate">
-                          {story.name}
-                        </span>
+                        {story.authorUri ? (
+                          <a
+                            href={story.authorUri}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-bold text-on-surface hover:text-primary truncate"
+                          >
+                            {story.name}
+                          </a>
+                        ) : (
+                          <span className="text-xs font-bold text-on-surface truncate">
+                            {story.name}
+                          </span>
+                        )}
                         <span className="text-xs text-on-surface-variant leading-snug">
                           {story.roleAndLocation}
                         </span>
@@ -562,10 +763,14 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
 
                     {story.isVerifiedGoogle ? (
                       <a
-                        href={OFFICIAL_LINKS.googleListing}
+                        href={
+                          story.reviewUri ||
+                          googleListing.reviewsUri ||
+                          OFFICIAL_LINKS.googleListing
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label="Open Google Listing Review"
+                        aria-label={`Verify Google review by ${story.name}`}
                         className="text-xs font-semibold text-primary hover:text-secondary shrink-0 inline-flex items-center gap-1"
                       >
                         <span>Verify</span>
@@ -625,8 +830,8 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
               How your submission works:
             </p>
             <p className="leading-relaxed">
-              1. Your review appears immediately in the stories gallery on this
-              device so you can verify how it reads.
+              1. Your reflection is saved live on the website so seekers visiting
+              the Home &amp; Student Stories pages see your journey right away.
             </p>
             <p className="leading-relaxed">
               2. Your email address stays strictly private and is sent along with
@@ -694,6 +899,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <ValidatedEmailFields
+              key={emailFieldResetKey}
               email={email}
               onEmailChange={(next) => {
                 setEmail(next);

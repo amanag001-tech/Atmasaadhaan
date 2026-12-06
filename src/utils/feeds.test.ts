@@ -4,6 +4,7 @@ import { BOOKS } from '../data/atmasaadhaanData';
 import {
   extractBlogspotUrlsFromProfileHtml,
   feedItemsToBlogPosts,
+  htmlToArticleParagraphs,
   isAutoSyncDue,
   isMonthlySyncDue,
   mergeLiveBlogPosts,
@@ -244,4 +245,43 @@ test('isMonthlySyncDue and isAutoSyncDue evaluate elapsed windows accurately', (
   assert.equal(isAutoSyncDue(thirtySecondsAgo, 45_000, now), false);
   assert.equal(isAutoSyncDue(twoMinutesAgo, 45_000, now), true);
 });
+
+test('htmlToArticleParagraphs preserves Blogger Word HTML formatting, punctuation, lists, highlights, headings, and links', () => {
+  const msWordBloggerHtml = `
+    <div class="separator" style="clear: both;"><a href="https://blogger.googleusercontent.com/hero.jpg"><img src="https://blogger.googleusercontent.com/hero.jpg" /></a></div>
+    <p class="MsoNormal"><b>The Science of Auras: Can We Really See Energy Fields?</b><o:p></o:p></p>
+    <p class="MsoNormal">Have you ever noticed a glowing light or a colorful mist
+    around someone? Auras reflect emotions, thoughts, and overall
+    <b>well-being</b>.<o:p></o:p></p>
+    <ul type="disc">
+      <li class="MsoNormal"><b>What
+      is an aura</b>, and what do colors mean?<o:p></o:p></li>
+      <li class="MsoNormal"><span style="background-color: #ffe599;">Key focus</span> — practice with <a href="https://atmasaadhaan.com/courses">Pranayama Guide</a>.<o:p></o:p></li>
+    </ul>
+    <div align="center"><hr size="2" width="100%" /></div>
+    <p class="MsoNormal"><b>What Is an Aura?</b><o:p></o:p></p>
+    <p class="MsoNormal">Modern science explores biofields.<o:p></o:p></p>
+    <p class="MsoNormal"><b>1. Biofield Science</b><o:p></o:p></p>
+    <ol start="1" type="1">
+      <li class="MsoNormal">First <i>mindful</i> breath<o:p></o:p></li>
+      <li class="MsoNormal">Second <mark>inner glow</mark><o:p></o:p></li>
+    </ol>
+  `;
+
+  const paragraphs = htmlToArticleParagraphs(
+    msWordBloggerHtml,
+    'The Science of Auras: Can We Really See Energy Fields?'
+  );
+
+  assert.equal(paragraphs[0], 'Have you ever noticed a glowing light or a colorful mist around someone? Auras reflect emotions, thoughts, and overall **well-being**.');
+  assert.ok(!paragraphs[0].includes(' .'), 'Should not leave stray space before period');
+  assert.equal(paragraphs[1], '• **What is an aura**, and what do colors mean?');
+  assert.equal(paragraphs[2], '• ==Key focus== — practice with [Pranayama Guide](https://atmasaadhaan.com/courses).');
+  assert.equal(paragraphs[3], '## What Is an Aura?');
+  assert.equal(paragraphs[4], 'Modern science explores biofields.');
+  assert.equal(paragraphs[5], '### 1. Biofield Science');
+  assert.equal(paragraphs[6], '1. First *mindful* breath');
+  assert.equal(paragraphs[7], '2. Second ==inner glow==');
+});
+
 

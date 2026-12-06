@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { AboutPage } from './components/AboutPage';
 import { AiHelpChatbox } from './components/AiHelpChatbox';
@@ -44,6 +44,25 @@ import {
   normalizeCurrencyCode,
 } from './utils/currencies';
 import { applyRouteSeoToDocument } from './utils/seo';
+import {
+  backfillLocalStoriesToFirestore,
+  publishStudentStoryToFirestore,
+  subscribeToStudentStories,
+} from './utils/firestoreStories';
+import { sortStudentStoriesNewestFirst } from './utils/firestoreStoryMapper';
+import { ClientGooglePlaceSnapshot } from './components/SacredLocationMap';
+import {
+  buildNewStudentStory,
+  DEFAULT_GOOGLE_LISTING_SNAPSHOT,
+  GoogleListingSnapshot,
+  loadStoredStudentStories,
+  mapGooglePlaceReviewsToStories,
+  mergeLiveGoogleReviews,
+  mergeUniqueStudentStories,
+  saveStoredStudentStories,
+  StudentStoryItem,
+  TestimonialSubmissionInput,
+} from './utils/testimonials';
 import {
   BloggerPartner,
   BlogPost,
@@ -216,7 +235,37 @@ function AppContent() {
   );
   const [lastBookSyncAt, setLastBookSyncAt] = useState<string>('');
 
-  // Hydrate live Blogs (auto-synced with atmasaadhaan.blogspot.com), Books (auto-synced with Amazon), and Programs
+  const [submittedStories, setSubmittedStories] = useState<StudentStoryItem[]>(
+    () => loadStoredStudentStories()
+  );
+  const [syncedGoogleReviews, setSyncedGoogleReviews] = useState<
+    StudentStoryItem[]
+  >([]);
+  const [googleListing, setGoogleListing] = useState<GoogleListingSnapshot>(
+    DEFAULT_GOOGLE_LISTING_SNAPSHOT
+  );
+
+  // Real-time Cloud Firestore subscription for Student Stories (persists globally across all browsers & Vercel)
+  useEffect(() => {
+    const unsubscribe = subscribeToStudentStories((cloudStories) => {
+      const localPending = loadStoredStudentStories();
+      void backfillLocalStoriesToFirestore(localPending, cloudStories);
+
+      setSubmittedStories((prev) => {
+        const merged = sortStudentStoriesNewestFirst(
+          mergeUniqueStudentStories(prev, cloudStories)
+        );
+        saveStoredStudentStories(merged);
+        return merged;
+      });
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  // Hydrate live Blogs (auto-synced with atmasaadhaan.blogspot.com), Books (Amazon), Testimonials & Google Reviews
   useEffect(() => {
     let active = true;
 
@@ -252,6 +301,29 @@ function AppContent() {
       })
       .catch(() => {});
 
+    fetch('/api/testimonials?refresh=1')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.submittedStories) && data.submittedStories.length > 0) {
+          void backfillLocalStoriesToFirestore(data.submittedStories, []);
+          setSubmittedStories((prev) =>
+            sortStudentStoriesNewestFirst(
+              mergeUniqueStudentStories(prev, data.submittedStories)
+            )
+          );
+        }
+        if (Array.isArray(data.syncedGoogleReviews)) {
+          setSyncedGoogleReviews((prev) =>
+            mergeLiveGoogleReviews(prev, data.syncedGoogleReviews)
+          );
+        }
+        if (data.googleListing && typeof data.googleListing === 'object') {
+          setGoogleListing((prev) => ({ ...prev, ...data.googleListing }));
+        }
+      })
+      .catch(() => {});
+
     fetch('/api/programs')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -267,11 +339,13 @@ function AppContent() {
     };
   }, []);
 
-  // Auto-refresh Blogger posts & Amazon books whenever viewing /blog or /books, returning to tab, or on interval
+  // Auto-refresh Blogger posts, Amazon books, live student stories & Google reviews
   useEffect(() => {
     const isBlogView = currentPath === 'blog' || currentPath === 'blogs';
     const isBooksView = currentPath === 'books';
-    if (!isBlogView && !isBooksView) return;
+    const isTestimonialsOrHome =
+      currentPath === 'testimonials' || currentPath === 'home';
+    if (!isBlogView && !isBooksView && !isTestimonialsOrHome) return;
 
     let active = true;
     const pullBlogs = () => {
@@ -310,8 +384,35 @@ function AppContent() {
         .catch(() => {});
     };
 
+    const pullTestimonials = () => {
+      fetch('/api/testimonials?refresh=1')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!active || !data) return;
+          if (Array.isArray(data.submittedStories) && data.submittedStories.length > 0) {
+            setSubmittedStories((prev) => {
+              const merged = sortStudentStoriesNewestFirst(
+                mergeUniqueStudentStories(prev, data.submittedStories)
+              );
+              saveStoredStudentStories(merged);
+              return merged;
+            });
+          }
+          if (Array.isArray(data.syncedGoogleReviews)) {
+            setSyncedGoogleReviews((prev) =>
+              mergeLiveGoogleReviews(prev, data.syncedGoogleReviews)
+            );
+          }
+          if (data.googleListing && typeof data.googleListing === 'object') {
+            setGoogleListing((prev) => ({ ...prev, ...data.googleListing }));
+          }
+        })
+        .catch(() => {});
+    };
+
     if (isBlogView) pullBlogs();
     if (isBooksView) pullBooks();
+    if (isTestimonialsOrHome) pullTestimonials();
 
     const onFocusOrVisible = () => {
       if (document.visibilityState && document.visibilityState !== 'visible') {
@@ -319,6 +420,7 @@ function AppContent() {
       }
       if (isBlogView) pullBlogs();
       if (isBooksView) pullBooks();
+      if (isTestimonialsOrHome) pullTestimonials();
     };
 
     window.addEventListener('focus', onFocusOrVisible);
@@ -327,8 +429,9 @@ function AppContent() {
       () => {
         if (isBlogView) pullBlogs();
         if (isBooksView) pullBooks();
+        if (isTestimonialsOrHome) pullTestimonials();
       },
-      isBlogView ? 60000 : 180000
+      isBlogView || currentPath === 'testimonials' ? 60000 : 120000
     );
 
     return () => {
@@ -608,6 +711,131 @@ function AppContent() {
     return { message: 'Unable to contact sync endpoint right now.' };
   };
 
+  const handlePublishStudentStory = async (
+    payload: TestimonialSubmissionInput
+  ): Promise<{ story: StudentStoryItem; savedToServer: boolean }> => {
+    const newStory = buildNewStudentStory(payload);
+    let savedToCloud = false;
+    let savedStory = newStory;
+
+    try {
+      savedStory = await publishStudentStoryToFirestore(newStory);
+      savedToCloud = true;
+    } catch {
+      // Fall back to API / local persistence below if Firestore is unreachable
+    }
+
+    let savedToBackend = false;
+    try {
+      const resp = await fetch('/api/testimonials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (!savedToCloud && data?.story) {
+          savedStory = data.story as StudentStoryItem;
+        }
+        savedToBackend = true;
+      }
+    } catch {
+      // Ignore secondary server backup failure when Firestore succeeded
+    }
+
+    setSubmittedStories((prev) => {
+      const merged = sortStudentStoriesNewestFirst(
+        mergeUniqueStudentStories(prev, [savedStory])
+      );
+      saveStoredStudentStories(merged);
+      return merged;
+    });
+
+    if (!savedToCloud && !savedToBackend) {
+      throw new Error('Unable to sync reflection to cloud storage right now.');
+    }
+
+    return { story: savedStory, savedToServer: true };
+  };
+
+  const lastClientPlaceSyncRef = useRef<string>('');
+  const handleClientPlaceSynced = useCallback(
+    (snapshot: ClientGooglePlaceSnapshot) => {
+      const key = `${snapshot.rating ?? ''}-${snapshot.userRatingCount ?? ''}-${
+        snapshot.reviews?.length ?? 0
+      }`;
+      if (lastClientPlaceSyncRef.current === key) return;
+      lastClientPlaceSyncRef.current = key;
+
+      if (
+        typeof snapshot.rating === 'number' ||
+        typeof snapshot.userRatingCount === 'number' ||
+        snapshot.displayName
+      ) {
+        setGoogleListing((prev) => ({
+          ...prev,
+          displayName: snapshot.displayName || prev.displayName,
+          rating:
+            typeof snapshot.rating === 'number' ? snapshot.rating : prev.rating,
+          userRatingCount:
+            typeof snapshot.userRatingCount === 'number'
+              ? snapshot.userRatingCount
+              : prev.userRatingCount,
+          placeUri: snapshot.googleMapsURI || prev.placeUri,
+          reviewsUri: snapshot.googleMapsURI || prev.reviewsUri,
+          lastSyncedAt: new Date().toISOString(),
+          syncSource: 'google-places-live',
+        }));
+      }
+
+      if (Array.isArray(snapshot.reviews) && snapshot.reviews.length > 0) {
+        const mapped = mapGooglePlaceReviewsToStories(
+          snapshot.reviews,
+          snapshot.googleMapsURI || OFFICIAL_LINKS.googleListing
+        );
+        if (mapped.length > 0) {
+          setSyncedGoogleReviews((prev) => mergeLiveGoogleReviews(prev, mapped));
+        }
+      }
+
+      fetch('/api/google-reviews/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientPlaceSnapshot: snapshot }),
+      }).catch(() => {});
+    },
+    []
+  );
+
+  const handleSyncGoogleReviews = async (
+    feedUrl?: string
+  ): Promise<{ message: string }> => {
+    const resp = await fetch('/api/google-reviews/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(
+        typeof feedUrl === 'string' ? { feedUrl } : {}
+      ),
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data.syncedGoogleReviews)) {
+        setSyncedGoogleReviews((prev) =>
+          mergeLiveGoogleReviews(prev, data.syncedGoogleReviews)
+        );
+      }
+      if (data.googleListing && typeof data.googleListing === 'object') {
+        setGoogleListing((prev) => ({ ...prev, ...data.googleListing }));
+      }
+      return {
+        message: String(
+          data.message || 'Synced live with AtmaSaadhaan Google listing.'
+        ),
+      };
+    }
+    return { message: 'Unable to reach Google listing sync right now.' };
+  };
+
   const handleAddMonthlyBook = async (payload: {
     title: string;
     subtitle: string;
@@ -742,6 +970,11 @@ function AppContent() {
       case 'testimonials':
         return (
           <TestimonialsPage
+            submittedStories={submittedStories}
+            syncedGoogleReviews={syncedGoogleReviews}
+            googleListing={googleListing}
+            onPublishStudentStory={handlePublishStudentStory}
+            onSyncGoogleReviews={handleSyncGoogleReviews}
             onNavigate={navigate}
             onTestimonialSubmitted={() => setNotificationRefreshTick((n) => n + 1)}
           />
@@ -790,7 +1023,11 @@ function AppContent() {
             programs={livePrograms}
             books={liveBooks}
             blogs={blogs}
+            submittedStories={submittedStories}
+            syncedGoogleReviews={syncedGoogleReviews}
+            googleListing={googleListing}
             onEnquiryLogged={() => setNotificationRefreshTick((n) => n + 1)}
+            onPlaceDetailsSynced={handleClientPlaceSynced}
           />
         );
     }

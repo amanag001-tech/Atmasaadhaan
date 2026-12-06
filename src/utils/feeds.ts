@@ -63,27 +63,182 @@ export function upgradeBloggerThumbnailUrl(rawUrl?: string): string | undefined 
   return clean.replace(/\/s\d+(?:-[^/]+)?\//, '/s1200/');
 }
 
-export function htmlToArticleParagraphs(rawHtml: string): string[] {
+function wrapInlineToken(inner: string, marker: string): string {
+  const cleaned = inner.replace(/\s+/g, ' ').trim();
+  if (!cleaned) return ' ';
+  const lead = /^\s/.test(inner) ? ' ' : '';
+  const trail = /\s$/.test(inner) ? ' ' : '';
+  return `${lead}${marker}${cleaned}${marker}${trail}`;
+}
+
+function normalizeInlineFormattingText(line: string): string {
+  return line
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,.;:?!])/g, '$1')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .replace(/\*{4,}/g, '')
+    .replace(/={4,}/g, '')
+    .trim();
+}
+
+export function htmlToArticleParagraphs(
+  rawHtml: string,
+  articleTitle?: string
+): string[] {
   if (!rawHtml || typeof rawHtml !== 'string') return [];
 
-  let text = rawHtml
+  let text = decodeHtmlEntities(rawHtml)
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/gi, '\n## $1\n')
-    .replace(/<h[3-6][^>]*>([\s\S]*?)<\/h[3-6]>/gi, '\n### $1\n')
-    .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, '\n• $1\n')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    // Strip Microsoft Word empty <o:p> tags without inserting stray spaces
+    .replace(/<\/?o:p[^>]*>/gi, '')
+    // Remove Blogger hero image separator block (already extracted as coverImage)
+    .replace(
+      /<div[^>]*class=["'][^"']*separator[^"']*["'][^>]*>\s*(?:<a[^>]*>)?\s*<img[^>]*>\s*(?:<\/a>)?\s*<\/div>/i,
+      ' '
+    )
+    // Flatten HTML source newlines inside tags/paragraphs before block conversion
+    .replace(/[\r\n\t]+/g, ' ');
+
+  // Horizontal dividers -> section marker
+  text = text.replace(
+    /<div[^>]*>\s*<hr\b[^>]*\/?>\s*<\/div>|<hr\b[^>]*\/?>/gi,
+    '\n---\n'
+  );
+
+  // Ordered lists -> sequential 1. 2. 3.
+  text = text.replace(/<ol\b[^>]*>([\s\S]*?)<\/ol>/gi, (_m, inner: string) => {
+    let index = 0;
+    return inner.replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, (_li, body: string) => {
+      index += 1;
+      return `\n${index}. ${body}\n`;
+    });
+  });
+
+  // Unordered list items & standalone headings/blockquotes
+  text = text
+    .replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, '\n• $1\n')
+    .replace(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/gi, '\n## $1\n')
+    .replace(/<h[3-6]\b[^>]*>([\s\S]*?)<\/h[3-6]>/gi, '\n### $1\n')
+    .replace(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi, '\n> $1\n');
+
+  // Inline highlights & bold/italic markers BEFORE stripping remaining tags
+  text = text
+    .replace(/<mark\b[^>]*>([\s\S]*?)<\/mark>/gi, (_m, inner: string) =>
+      wrapInlineToken(inner, '==')
+    )
+    .replace(
+      /<span\b[^>]*style=["'][^"']*background(?:-color)?\s*:\s*(?!(?:transparent|none|inherit|initial|white|#fff(?:fff)?|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))\b)[^;"']+[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi,
+      (_m, inner: string) => wrapInlineToken(inner, '==')
+    )
+    .replace(
+      /<(?:b|strong)\b[^>]*>([\s\S]*?)<\/(?:b|strong)>/gi,
+      (_m, inner: string) => wrapInlineToken(inner, '**')
+    )
+    .replace(
+      /<span\b[^>]*style=["'][^"']*font-weight\s*:\s*(?:bold|bolder|[6-9]00)\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi,
+      (_m, inner: string) => wrapInlineToken(inner, '**')
+    )
+    .replace(
+      /<(?:i|em)\b[^>]*>([\s\S]*?)<\/(?:i|em)>/gi,
+      (_m, inner: string) => wrapInlineToken(inner, '*')
+    )
+    .replace(
+      /<a\b[^>]*href=["'](https?:\/\/[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi,
+      (_m, href: string, labelHtml: string) => {
+        const cleanLabel = labelHtml.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+        if (!cleanLabel) return '';
+        return ` [${cleanLabel.replace(/\*\*/g, '').replace(/==/g, '').trim()}](${href}) `;
+      }
+    );
+
+  // Convert explicit structural line breaks & block boundaries to sentinel newlines
+  text = text
     .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|blockquote|section|article|tr)>/gi, '\n');
+    .replace(/<\/(?:p|div|section|article|tr|ul|ol)>/gi, '\n')
+    .replace(/<\/?(?:td|th)\b[^>]*>/gi, ' ')
+    .replace(/<[^>]+>/g, '');
 
-  text = text.replace(/<[^>]+>/g, ' ');
-  text = decodeHtmlEntities(text);
+  const normalizedTitle = (articleTitle || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
 
-  const lines = text
-    .split(/\r?\n+/)
-    .map((line) => line.replace(/\s+/g, ' ').trim())
-    .filter((line) => line.length > 0 && line !== '## ' && line !== '### ' && line !== '•');
+  const rawLines = text
+    .split(/\n+/)
+    .map((line) => normalizeInlineFormattingText(line))
+    .filter(
+      (line) =>
+        line.length > 0 &&
+        line !== '##' &&
+        line !== '###' &&
+        line !== '•' &&
+        line !== '**' &&
+        line !== '==' &&
+        line !== '*'
+    );
 
-  return lines.slice(0, 80);
+  const promotedLines: string[] = [];
+  let sawSectionDivider = false;
+
+  for (let i = 0; i < rawLines.length; i += 1) {
+    const line = rawLines[i];
+    if (line === '---') {
+      sawSectionDivider = true;
+      if (promotedLines.length > 0 && promotedLines[promotedLines.length - 1] !== '---') {
+        promotedLines.push('---');
+      }
+      continue;
+    }
+
+    const pureBoldMatch = line.match(/^\*\*([^*\n]+)\*\*$/);
+    if (pureBoldMatch) {
+      const headingInner = pureBoldMatch[1].trim();
+      const normalizedInner = headingInner
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+
+      // Skip repeated article title line immediately below the hero image
+      if (
+        normalizedTitle &&
+        promotedLines.length <= 1 &&
+        (normalizedInner === normalizedTitle ||
+          normalizedInner.startsWith(normalizedTitle) ||
+          normalizedTitle.startsWith(normalizedInner))
+      ) {
+        sawSectionDivider = false;
+        continue;
+      }
+
+      const isNumberedHeading = /^\d+\.\s+/.test(headingInner);
+      const isHeadingLike =
+        headingInner.length <= 105 &&
+        (sawSectionDivider ||
+          isNumberedHeading ||
+          !/[.!]$/.test(headingInner));
+
+      if (isHeadingLike) {
+        if (sawSectionDivider && !isNumberedHeading) {
+          if (promotedLines[promotedLines.length - 1] === '---') {
+            promotedLines.pop();
+          }
+          promotedLines.push(`## ${headingInner}`);
+        } else {
+          promotedLines.push(`### ${headingInner}`);
+        }
+        sawSectionDivider = false;
+        continue;
+      }
+    }
+
+    sawSectionDivider = false;
+    promotedLines.push(line);
+  }
+
+  return promotedLines.slice(0, 400);
 }
 
 function formatPublishedDate(rawDate: string): string {
@@ -249,8 +404,19 @@ export function parseBloggerJsonFeed(
     const contentObj = entry.content as { $t?: string } | undefined;
     const summaryObj = entry.summary as { $t?: string } | undefined;
     const rawHtml = String(contentObj?.$t || summaryObj?.$t || '');
-    const paragraphs = htmlToArticleParagraphs(rawHtml);
-    const plainSummary = stripHtmlTags(rawHtml);
+    const paragraphs = htmlToArticleParagraphs(rawHtml, title);
+    const plainBody = paragraphs
+      .filter((line) => !line.startsWith('##') && line !== '---')
+      .map((line) =>
+        line
+          .replace(/^(?:•|-|\*|\d+\.)\s+/, '')
+          .replace(/\*\*|==|\*/g, '')
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      )
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const plainSummary = plainBody || stripHtmlTags(rawHtml);
 
     const publishedObj = entry.published as { $t?: string } | undefined;
     const updatedObj = entry.updated as { $t?: string } | undefined;
@@ -452,7 +618,8 @@ export function mergeLiveBlogPosts(
         prev.title !== match.title ||
         prev.summary !== match.summary ||
         prev.coverImage !== match.coverImage ||
-        prev.content.length !== match.content.length;
+        prev.readTime !== match.readTime ||
+        JSON.stringify(prev.content) !== JSON.stringify(match.content);
       if (changed) {
         updatedCount += 1;
         return {

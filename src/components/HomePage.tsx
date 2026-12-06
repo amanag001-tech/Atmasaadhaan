@@ -37,6 +37,12 @@ import {
   formatInr,
   formatUsd,
 } from '../utils/pricing';
+import {
+  DEFAULT_GOOGLE_LISTING_SNAPSHOT,
+  GoogleListingSnapshot,
+  mergeLiveGoogleReviews,
+  StudentStoryItem,
+} from '../utils/testimonials';
 import { AiSanctuaryAssistant } from './AiSanctuaryAssistant';
 import { BookCoverArt } from './BookCoverArt';
 import { BookExcerptModal } from './BookExcerptModal';
@@ -51,7 +57,10 @@ import {
   MasterPracticeVisual,
 } from './MasterPracticeVisual';
 import { QuickPaymentPanel } from './QuickPaymentPanel';
-import { SacredLocationMap } from './SacredLocationMap';
+import {
+  ClientGooglePlaceSnapshot,
+  SacredLocationMap,
+} from './SacredLocationMap';
 import { SocialChannelImage } from './SocialIcons';
 
 interface HomePageProps {
@@ -59,7 +68,11 @@ interface HomePageProps {
   programs: ProgramItem[];
   books: BookItem[];
   blogs: BlogPost[];
+  submittedStories?: StudentStoryItem[];
+  syncedGoogleReviews?: StudentStoryItem[];
+  googleListing?: GoogleListingSnapshot;
   onEnquiryLogged?: () => void;
+  onPlaceDetailsSynced?: (snapshot: ClientGooglePlaceSnapshot) => void;
 }
 
 const GoogleMark: React.FC<{ className?: string }> = ({
@@ -90,7 +103,11 @@ export const HomePage: React.FC<HomePageProps> = ({
   programs,
   books,
   blogs,
+  submittedStories = [],
+  syncedGoogleReviews = [],
+  googleListing = DEFAULT_GOOGLE_LISTING_SNAPSHOT,
   onEnquiryLogged,
+  onPlaceDetailsSynced,
 }) => {
   const { rate, liveCourses, liveSessions } = useExchangeRate();
   const [activeTab, setActiveTab] = useState<OfferingDirectoryTab>('ttc');
@@ -1222,7 +1239,10 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
 
             {/* Interactive Google Map on Home Page */}
-            <SacredLocationMap title="Visit Kolkata Sanctuary or Connect Worldwide" />
+            <SacredLocationMap
+              title="Visit Kolkata Sanctuary or Connect Worldwide"
+              onPlaceDetailsSynced={onPlaceDetailsSynced}
+            />
           </div>
         </section>
 
@@ -1367,20 +1387,86 @@ export const HomePage: React.FC<HomePageProps> = ({
               Note on realistic expectations: Individual experiences reflect consistent daily practice and supportive instruction; AtmaSaadhaan does not promise guaranteed healing or specific spiritual outcomes.
             </p>
 
-            {/* Verified 5.0-Star Google Listing Bar */}
-            <div className="text-center max-w-2xl mx-auto flex flex-col gap-2 pt-4">
-              <a
-                href={OFFICIAL_LINKS.googleListing}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex flex-wrap items-center justify-center gap-3 p-3.5 bg-surface-container rounded-2xl border border-primary/30 hover:border-primary shadow-md mx-auto transition-colors"
-              >
-                <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-container-high">
+            {/* Live Submitted Student Stories (auto-updates sitewide as soon as any student posts) */}
+            {submittedStories.length > 0 && (
+              <div className="pt-4 border-t border-outline-variant/15 flex flex-col gap-6">
+                <div className="text-center max-w-xl mx-auto flex flex-col gap-1">
+                  <span className="text-[11px] font-bold text-tertiary uppercase tracking-widest">
+                    Latest Live Student Stories
+                  </span>
+                  <h3 className="font-serif text-2xl font-medium text-on-surface">
+                    Recently Shared by Seekers
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {submittedStories.slice(0, 3).map((item) => {
+                    const avatarTone =
+                      item.accent === 'primary'
+                        ? 'bg-primary/20 text-primary'
+                        : item.accent === 'secondary'
+                        ? 'bg-secondary/20 text-secondary'
+                        : 'bg-tertiary/20 text-tertiary';
+
+                    return (
+                      <article
+                        key={item.id}
+                        className="bg-surface-container rounded-2xl p-6 flex flex-col justify-between gap-6 border border-tertiary/30 shadow-md"
+                      >
+                        <div className="flex flex-col gap-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-tertiary">
+                              {item.programTitle}
+                            </span>
+                            <div className="flex items-center gap-0.5 text-secondary">
+                              {Array.from({ length: item.rating }).map((_, idx) => (
+                                <Star
+                                  key={idx}
+                                  className="w-3 h-3 fill-secondary text-secondary"
+                                />
+                              ))}
+                            </div>
+                          </div>
+                          <p className="text-sm text-on-surface-variant leading-relaxed">
+                            {item.quote}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3 pt-4 border-t border-surface-variant/30">
+                          <div
+                            className={`w-10 h-10 rounded-full flex items-center justify-center font-serif font-semibold text-sm shrink-0 ${avatarTone}`}
+                          >
+                            {item.initials}
+                          </div>
+                          <div className="flex flex-col min-w-0">
+                            <span className="text-xs font-bold text-on-surface truncate">
+                              {item.name}
+                            </span>
+                            <span className="text-xs text-on-surface-variant truncate">
+                              {item.roleAndLocation}
+                            </span>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Verified Google Listing Bar (Auto-synced live via Google Places) */}
+            <div className="text-center max-w-3xl mx-auto flex flex-col items-center gap-3 pt-4">
+              <div className="inline-flex flex-wrap items-center justify-center gap-3 p-3.5 bg-surface-container rounded-2xl border border-primary/30 shadow-md mx-auto">
+                <a
+                  href={googleListing.placeUri || OFFICIAL_LINKS.googleListing}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-container-high hover:text-primary transition-colors"
+                >
                   <GoogleMark className="w-4 h-4 shrink-0" />
                   <span className="text-xs font-semibold text-on-surface">
                     Google Listing
                   </span>
-                </div>
+                </a>
                 <div className="flex items-center gap-1.5">
                   <div className="flex items-center text-secondary">
                     {Array.from({ length: 5 }).map((_, i) => (
@@ -1391,86 +1477,145 @@ export const HomePage: React.FC<HomePageProps> = ({
                     ))}
                   </div>
                   <span className="font-serif text-lg font-semibold text-primary leading-none tabular-nums">
-                    5.0
+                    {googleListing.rating.toFixed(1)}
                   </span>
                   <span className="text-xs text-on-surface-variant">
-                    5-Star Rated on Google
+                    {googleListing.userRatingCount} Google Reviews · Live Sync
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary-container text-on-primary text-xs font-semibold">
-                  <span>View Exact Google Reviews</span>
+                <a
+                  href={googleListing.reviewsUri || OFFICIAL_LINKS.googleListing}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors"
+                >
+                  <span>View Google Reviews</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
-                </span>
-              </a>
+                </a>
+                <a
+                  href={googleListing.writeAReviewUri || OFFICIAL_LINKS.googleListing}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-high border border-outline-variant/25 text-secondary text-xs font-semibold hover:border-primary hover:text-primary transition-colors"
+                >
+                  <span>Write a Review</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {TESTIMONIALS.map((item) => {
-                const avatarTone =
-                  item.accent === 'primary'
-                    ? 'bg-primary/20 text-primary'
-                    : item.accent === 'secondary'
-                    ? 'bg-secondary/20 text-secondary'
-                    : 'bg-tertiary/20 text-tertiary';
+              {mergeLiveGoogleReviews(
+                TESTIMONIALS.map((item) => ({
+                  id: item.id,
+                  name: item.name,
+                  initials: item.initials,
+                  roleAndLocation: item.roleAndLocation,
+                  programTitle: 'Verified Google 5.0★ Review',
+                  category: 'google' as const,
+                  cohortOrDate: 'Google Listing',
+                  rating: 5,
+                  outcome: 'Rated 5.0 out of 5 stars on Google.',
+                  quote: item.quote,
+                  accent: item.accent,
+                  isVerifiedGoogle: true,
+                  reviewUri: googleListing.reviewsUri || OFFICIAL_LINKS.googleListing,
+                })),
+                syncedGoogleReviews
+              )
+                .slice(0, 6)
+                .map((item) => {
+                  const avatarTone =
+                    item.accent === 'primary'
+                      ? 'bg-primary/20 text-primary'
+                      : item.accent === 'secondary'
+                      ? 'bg-secondary/20 text-secondary'
+                      : 'bg-tertiary/20 text-tertiary';
 
-                return (
-                  <a
-                    key={item.id}
-                    href={OFFICIAL_LINKS.googleListing}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bg-surface-container rounded-2xl p-6 flex flex-col justify-between gap-6 border border-outline-variant/20 hover:border-primary/40 shadow-md transition-colors group"
-                  >
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-center justify-between pb-1">
-                        <div className="flex items-center gap-0.5 text-secondary">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <Star
-                              key={i}
-                              className="w-3.5 h-3.5 fill-secondary text-secondary"
-                            />
-                          ))}
-                          <span className="ml-1.5 text-xs font-bold text-primary tabular-nums">
-                            5.0
+                  return (
+                    <article
+                      key={item.id}
+                      className="bg-surface-container rounded-2xl p-6 flex flex-col justify-between gap-6 border border-outline-variant/20 hover:border-primary/40 shadow-md transition-colors group"
+                    >
+                      <div className="flex flex-col gap-3">
+                        <div className="flex items-center justify-between pb-1">
+                          <div className="flex items-center gap-0.5 text-secondary">
+                            {Array.from({ length: item.rating }).map((_, i) => (
+                              <Star
+                                key={i}
+                                className="w-3.5 h-3.5 fill-secondary text-secondary"
+                              />
+                            ))}
+                            <span className="ml-1.5 text-xs font-bold text-primary tabular-nums">
+                              {item.rating.toFixed(1)}
+                            </span>
+                          </div>
+                          <a
+                            href={
+                              item.reviewUri ||
+                              googleListing.reviewsUri ||
+                              OFFICIAL_LINKS.googleListing
+                            }
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-surface-container-high text-[11px] text-on-surface hover:text-primary transition-colors font-semibold"
+                          >
+                            <GoogleMark className="w-3.5 h-3.5 shrink-0" />
+                            <span>Google Review</span>
+                            <ArrowUpRight className="w-3 h-3" />
+                          </a>
+                        </div>
+                        <p className="text-sm text-on-surface-variant leading-relaxed">
+                          {item.quote}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3 pt-4 border-t border-surface-variant/30">
+                        {item.authorPhotoUri ? (
+                          <img
+                            src={item.authorPhotoUri}
+                            alt={item.name}
+                            referrerPolicy="no-referrer"
+                            className="w-10 h-10 rounded-full object-cover shrink-0 border border-outline-variant/30"
+                          />
+                        ) : (
+                          <div
+                            className={`w-10 h-10 rounded-full flex items-center justify-center font-serif font-semibold text-sm shrink-0 ${avatarTone}`}
+                          >
+                            {item.initials}
+                          </div>
+                        )}
+                        <div className="flex flex-col min-w-0">
+                          {item.authorUri ? (
+                            <a
+                              href={item.authorUri}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs font-bold text-on-surface hover:text-primary truncate"
+                            >
+                              {item.name}
+                            </a>
+                          ) : (
+                            <span className="text-xs font-bold text-on-surface truncate">
+                              {item.name}
+                            </span>
+                          )}
+                          <span className="text-xs text-on-surface-variant">
+                            {item.roleAndLocation}
                           </span>
                         </div>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-surface-container-high text-[11px] text-on-surface group-hover:text-primary transition-colors font-semibold">
-                          <GoogleMark className="w-3.5 h-3.5 shrink-0" />
-                          <span>Google Review</span>
-                          <ArrowUpRight className="w-3 h-3" />
-                        </span>
                       </div>
-                      <p className="text-sm text-on-surface-variant leading-relaxed">
-                        {item.quote}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3 pt-4 border-t border-surface-variant/30">
-                      <div
-                        className={`w-10 h-10 rounded-full flex items-center justify-center font-serif font-semibold text-sm shrink-0 ${avatarTone}`}
-                      >
-                        {item.initials}
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-on-surface">
-                          {item.name}
-                        </span>
-                        <span className="text-xs text-on-surface-variant">
-                          {item.roleAndLocation}
-                        </span>
-                      </div>
-                    </div>
-                  </a>
-                );
-              })}
+                    </article>
+                  );
+                })}
             </div>
 
-            <div className="flex justify-center pt-2">
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => onNavigate('testimonials')}
                 className="px-6 py-3 rounded-full bg-surface-container-high border border-outline-variant/25 text-primary text-xs font-semibold hover:border-primary hover:bg-primary-container hover:text-on-primary transition-colors inline-flex items-center gap-2 whitespace-nowrap"
               >
-                <span>Read All Student Stories &amp; Share Your Review</span>
+                <span>Read All Student Stories &amp; Share Your Story Live</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>

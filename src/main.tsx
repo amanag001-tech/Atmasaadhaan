@@ -1,6 +1,50 @@
-import {createRoot} from 'react-dom/client';
+import { Component, ErrorInfo, ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+
+class AppErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean; message: string }
+> {
+  state = { hasError: false, message: '' };
+
+  static getDerivedStateFromError(error: Error) {
+    return {
+      hasError: true,
+      message: error?.message || 'Unexpected application error.',
+    };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('AtmaSaadhaan ErrorBoundary caught error:', error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-surface-container rounded-2xl p-6 border border-outline-variant/30 shadow-lg flex flex-col gap-3 text-center">
+            <h1 className="font-serif text-2xl font-semibold text-on-surface">
+              Something interrupted this page
+            </h1>
+            <p className="text-sm text-on-surface-variant">
+              Please refresh the page to reconnect cleanly with AtmaSaadhaan.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-2 px-5 py-2.5 rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container transition-colors self-center"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 // Tier 1 Google Maps Platform quota & domain-auth listener
 let lastMapsDomainErrorAt = 0;
@@ -32,5 +76,9 @@ console.error = (...args: unknown[]) => {
   window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
 };
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <AppErrorBoundary>
+    <App />
+  </AppErrorBoundary>
+);
 

@@ -7,11 +7,13 @@ import {
   ALL_INDEXABLE_PATHS,
   buildBlogArticleSeoMetadata,
   buildGlobalJsonLdGraph,
+  buildLlmsTxt,
   buildRobotsTxt,
   buildRouteSeoMetadata,
   buildSitemapXml,
   fitSeoDescription,
   fitSeoTitle,
+  injectRouteSeoIntoHtml,
   resolveSiteBaseUrl,
 } from './seo';
 
@@ -274,3 +276,69 @@ test('index.html, public/sitemap.xml, public/robots.txt, and all route descripti
     publicRobots.includes('Sitemap: https://atmasaadhaan.com/sitemap.xml')
   );
 });
+
+test('worldwide hreflang, AggregateRating, Blogger sameAs, llms.txt, and SSR HTML route injection work cleanly', () => {
+  const indexHtml = fs.readFileSync(
+    path.resolve(process.cwd(), 'index.html'),
+    'utf8'
+  );
+  for (const lang of ['x-default', 'en', 'en-US', 'en-GB', 'en-AU', 'en-CA', 'en-IN']) {
+    assert.ok(
+      indexHtml.includes(`hreflang="${lang}"`),
+      `index.html missing hreflang=${lang}`
+    );
+  }
+  assert.ok(indexHtml.includes('AggregateRating'));
+  assert.ok(indexHtml.includes('atmasaadhaan.blogspot.com'));
+
+  const livePost = {
+    ...BLOG_POSTS[0],
+    id: 'blogger-live-test',
+    slug: 'science-of-auras-live',
+    title: 'The Science of Auras: Can We Really See Energy Fields?',
+    publishedAt: 'Dec 6, 2026',
+    readTime: '6 min read',
+    coverImage: 'https://blogger.googleusercontent.com/img/b/test/s1200/aura.jpg',
+    content: ['Have you ever noticed a glowing light around someone?'],
+  };
+
+  const articleMeta = buildBlogArticleSeoMetadata(livePost, 'https://atmasaadhaan.com');
+  assert.equal(articleMeta.imageUrl, livePost.coverImage);
+  assert.equal((articleMeta.jsonLd as { datePublished?: string }).datePublished, '2026-12-06');
+  assert.equal((articleMeta.jsonLd as { timeRequired?: string }).timeRequired, 'PT6M');
+  assert.ok(((articleMeta.jsonLd as { wordCount?: number }).wordCount || 0) > 10);
+
+  const dynamicSitemap = buildSitemapXml(
+    'https://atmasaadhaan.com',
+    ALL_INDEXABLE_PATHS,
+    [livePost]
+  );
+  assert.ok(dynamicSitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
+  assert.ok(dynamicSitemap.includes('hreflang="en-US"'));
+  assert.ok(dynamicSitemap.includes('https://atmasaadhaan.com/blog/science-of-auras-live'));
+
+  const injectedCourseHtml = injectRouteSeoIntoHtml(
+    indexHtml,
+    '/yoga-ttc',
+    'https://atmasaadhaan.com',
+    [livePost]
+  );
+  assert.ok(injectedCourseHtml.includes('<link rel="canonical" href="https://atmasaadhaan.com/yoga-ttc" />'));
+  assert.ok(injectedCourseHtml.includes('<link rel="alternate" hreflang="en-GB" href="https://atmasaadhaan.com/yoga-ttc" />'));
+  assert.ok(injectedCourseHtml.includes('BreadcrumbList'));
+
+  const injectedBlogHtml = injectRouteSeoIntoHtml(
+    indexHtml,
+    '/blog/science-of-auras-live',
+    'https://atmasaadhaan.com',
+    [livePost]
+  );
+  assert.ok(injectedBlogHtml.includes(livePost.coverImage));
+  assert.ok(injectedBlogHtml.includes('BlogPosting'));
+
+  const llmsTxt = buildLlmsTxt('https://atmasaadhaan.com', [livePost]);
+  assert.ok(llmsTxt.includes('# AtmaSaadhaan'));
+  assert.ok(llmsTxt.includes('https://atmasaadhaan.com/blog/science-of-auras-live'));
+  assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/llms.txt')));
+});
+

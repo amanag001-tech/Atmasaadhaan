@@ -64,6 +64,8 @@ import {
   parseRssOrAtomFeed,
 } from '../src/utils/feeds.js';
 import {
+  ALL_INDEXABLE_PATHS,
+  buildLlmsTxt,
   buildRobotsTxt,
   buildSitemapXml,
   resolveSiteBaseUrl,
@@ -92,6 +94,19 @@ import {
   normalizeEmailInput,
   validateEmailAddressStrict,
 } from '../src/utils/emailValidation.js';
+import {
+  buildNewStudentStory,
+  DEFAULT_ATMA_PLACE_ID,
+  DEFAULT_GOOGLE_LISTING_SNAPSHOT,
+  GoogleListingSnapshot,
+  GooglePlaceReviewRaw,
+  mapGooglePlaceReviewsToStories,
+  mergeLiveGoogleReviews,
+  mergeUniqueStudentStories,
+  parseGoogleReviewsFeedPayload,
+  StudentStoryItem,
+  validateTestimonialSubmission,
+} from '../src/utils/testimonials.js';
 
 const IS_SERVERLESS = Boolean(
   process.env.VERCEL ||
@@ -118,6 +133,9 @@ interface PortalStore {
   bookFeedUrl: string;
   lastBookSyncAt: string;
   programs: ProgramItem[];
+  submittedStories: StudentStoryItem[];
+  syncedGoogleReviews: StudentStoryItem[];
+  googleListing: GoogleListingSnapshot;
   notifications: NotificationEvent[];
   emailLogs: EmailAttemptLog[];
   sadhakFormSchema?: SadhakFormSchema | null;
@@ -125,6 +143,8 @@ interface PortalStore {
 
 let inMemoryStoreCache: PortalStore | null = null;
 let lastBlogSyncCheckMs = 0;
+let lastGoogleSyncCheckMs = 0;
+let googlePlacesSyncLatchedError = false;
 
 function buildInitialStore(): PortalStore {
   return {
@@ -135,6 +155,9 @@ function buildInitialStore(): PortalStore {
     bookFeedUrl: OFFICIAL_LINKS.amazonBooks,
     lastBookSyncAt: '',
     programs: DEFAULT_PROGRAMS_AND_SEVA,
+    submittedStories: [],
+    syncedGoogleReviews: [],
+    googleListing: { ...DEFAULT_GOOGLE_LISTING_SNAPSHOT },
     notifications: [],
     emailLogs: [],
   };
@@ -207,6 +230,22 @@ function hydrateStoreFromParsed(parsed: Partial<PortalStore>): PortalStore {
     hydratedBloggers.unshift(OFFICIAL_BLOGGER_PARTNER);
   }
 
+  const hydratedGoogleListing: GoogleListingSnapshot = {
+    ...DEFAULT_GOOGLE_LISTING_SNAPSHOT,
+    ...(parsed.googleListing && typeof parsed.googleListing === 'object'
+      ? parsed.googleListing
+      : {}),
+    placeId:
+      parsed.googleListing?.placeId && parsed.googleListing.placeId.trim()
+        ? parsed.googleListing.placeId.trim()
+        : DEFAULT_ATMA_PLACE_ID,
+    reviewsUri:
+      parsed.googleListing?.reviewsUri || OFFICIAL_LINKS.googleListing,
+    writeAReviewUri:
+      parsed.googleListing?.writeAReviewUri || OFFICIAL_LINKS.googleListing,
+    placeUri: parsed.googleListing?.placeUri || OFFICIAL_LINKS.googleListing,
+  };
+
   return {
     blogs: [...customOrRssBlogs, ...seed.blogs],
     bloggers: hydratedBloggers,
@@ -220,6 +259,13 @@ function hydrateStoreFromParsed(parsed: Partial<PortalStore>): PortalStore {
     lastBookSyncAt:
       typeof parsed.lastBookSyncAt === 'string' ? parsed.lastBookSyncAt : '',
     programs: mergedPrograms,
+    submittedStories: Array.isArray(parsed.submittedStories)
+      ? mergeUniqueStudentStories([], parsed.submittedStories)
+      : [],
+    syncedGoogleReviews: Array.isArray(parsed.syncedGoogleReviews)
+      ? mergeLiveGoogleReviews([], parsed.syncedGoogleReviews)
+      : [],
+    googleListing: hydratedGoogleListing,
     notifications: Array.isArray(parsed.notifications)
       ? parsed.notifications.slice(0, 200)
       : [],
@@ -311,6 +357,22 @@ function isSafePublicHttpUrl(rawUrl: string): boolean {
 
 const BLOG_AUTO_SYNC_TTL_MS = 45 * 1000;
 const BOOK_AUTO_SYNC_TTL_MS = 3 * 60 * 1000;
+const GOOGLE_REVIEWS_AUTO_SYNC_TTL_MS = 60 * 1000;
+
+function resolveServerGoogleMapsApiKey(): string {
+  const candidates = [
+    process.env.GOOGLE_MAPS_API_KEY,
+    process.env.VITE_GOOGLE_MAPS_API_KEY,
+    process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY,
+  ];
+  for (const candidate of candidates) {
+    const clean = String(candidate || '').trim();
+    if (clean && !clean.startsWith('MY_')) {
+      return clean;
+    }
+  }
+  return '';
+}
 
 async function resolveFeedUrlsForPartner(
   partner: Pick<BloggerPartner, 'feedUrl' | 'websiteUrl'>
@@ -568,6 +630,200 @@ async function syncBooksFromFeed(store: PortalStore, overrideFeedUrl?: string) {
   }
 }
 
+async function syncGoogleListingReviews(
+  store: PortalStore,
+  force = false,
+  overrideFeedUrl?: string
+): Promise<{
+  googleListing: GoogleListingSnapshot;
+  syncedGoogleReviews: StudentStoryItem[];
+  addedCount: number;
+  message: string;
+}> {
+  const now = Date.now();
+  const checkedAt = new Date(now).toISOString();
+
+  if (typeof overrideFeedUrl === 'string') {
+    store.googleListing.reviewsFeedUrl = overrideFeedUrl.trim();
+  }
+
+  if (
+    !force &&
+    !overrideFeedUrl &&
+    lastGoogleSyncCheckMs > 0 &&
+    now - lastGoogleSyncCheckMs < GOOGLE_REVIEWS_AUTO_SYNC_TTL_MS
+  ) {
+    return {
+      googleListing: store.googleListing,
+      syncedGoogleReviews: store.syncedGoogleReviews,
+      addedCount: 0,
+      message: 'Google reviews already synced within the last minute.',
+    };
+  }
+
+  lastGoogleSyncCheckMs = now;
+  let incomingReviews: StudentStoryItem[] = [];
+  let updatedRating = store.googleListing.rating;
+  let updatedCount = store.googleListing.userRatingCount;
+  let updatedReviewsUri = store.googleListing.reviewsUri;
+  let updatedWriteUri = store.googleListing.writeAReviewUri;
+  let updatedPlaceUri = store.googleListing.placeUri;
+  let updatedDisplayName = store.googleListing.displayName;
+  let updatedPlaceId = store.googleListing.placeId || DEFAULT_ATMA_PLACE_ID;
+  let syncSource: GoogleListingSnapshot['syncSource'] =
+    store.googleListing.syncSource || 'cached';
+
+  // 1. Live Google Places API (New) lookup — auto-updates rating, review count & reviews
+  const apiKey = resolveServerGoogleMapsApiKey();
+  if (apiKey && (!googlePlacesSyncLatchedError || force)) {
+    try {
+      const detailsUrl = `https://places.googleapis.com/v1/places/${encodeURIComponent(
+        updatedPlaceId
+      )}?languageCode=en`;
+      const detailsResp = await fetch(detailsUrl, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Goog-Api-Key': apiKey,
+          'X-Goog-FieldMask':
+            'id,displayName,rating,userRatingCount,reviews,googleMapsUri,googleMapsLinks',
+          'X-Goog-Maps-Solution-ID': 'gmp_mcp_codeassist_v1_aistudio',
+        },
+        signal: AbortSignal.timeout(8000),
+      });
+
+      if (detailsResp.status === 429 || detailsResp.status === 403 || detailsResp.status === 400) {
+        googlePlacesSyncLatchedError = true;
+      } else if (detailsResp.ok) {
+        googlePlacesSyncLatchedError = false;
+        const data = (await detailsResp.json()) as {
+          id?: string;
+          displayName?: { text?: string };
+          rating?: number;
+          userRatingCount?: number;
+          googleMapsUri?: string;
+          googleMapsLinks?: {
+            placeUri?: string;
+            writeAReviewUri?: string;
+            reviewsUri?: string;
+          };
+          reviews?: GooglePlaceReviewRaw[];
+        };
+
+        if (typeof data.id === 'string' && data.id) {
+          updatedPlaceId = data.id;
+        }
+        if (typeof data.displayName?.text === 'string' && data.displayName.text) {
+          updatedDisplayName = data.displayName.text;
+        }
+        if (typeof data.rating === 'number' && Number.isFinite(data.rating)) {
+          updatedRating = data.rating;
+        }
+        if (
+          typeof data.userRatingCount === 'number' &&
+          Number.isFinite(data.userRatingCount)
+        ) {
+          updatedCount = data.userRatingCount;
+        }
+        if (data.googleMapsLinks?.reviewsUri) {
+          updatedReviewsUri = data.googleMapsLinks.reviewsUri;
+        }
+        if (data.googleMapsLinks?.writeAReviewUri) {
+          updatedWriteUri = data.googleMapsLinks.writeAReviewUri;
+        }
+        if (data.googleMapsLinks?.placeUri || data.googleMapsUri) {
+          updatedPlaceUri = data.googleMapsLinks?.placeUri || data.googleMapsUri || updatedPlaceUri;
+        }
+
+        if (Array.isArray(data.reviews) && data.reviews.length > 0) {
+          const mapped = mapGooglePlaceReviewsToStories(
+            data.reviews,
+            updatedReviewsUri || OFFICIAL_LINKS.googleListing
+          );
+          incomingReviews = mergeLiveGoogleReviews(incomingReviews, mapped);
+        }
+        syncSource = 'google-places-live';
+      }
+    } catch {
+      // Preserve existing snapshot cleanly on transient failure
+    }
+  }
+
+  // 2. Optional external Google Business Reviews JSON/RSS feed if connected
+  const customFeed = (store.googleListing.reviewsFeedUrl || '').trim();
+  if (customFeed && isSafePublicHttpUrl(customFeed)) {
+    try {
+      const feedResp = await fetch(customFeed, {
+        headers: {
+          'User-Agent': 'AtmaSaadhaanPortal/1.0',
+          Accept: 'application/json, application/xml, text/xml, */*',
+        },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (feedResp.ok) {
+        const payload = await feedResp.text();
+        const parsedFeed = parseGoogleReviewsFeedPayload(
+          payload,
+          updatedReviewsUri || OFFICIAL_LINKS.googleListing
+        );
+        if (parsedFeed.reviews.length > 0) {
+          incomingReviews = mergeLiveGoogleReviews(
+            incomingReviews,
+            parsedFeed.reviews
+          );
+          syncSource = 'custom-feed';
+        }
+        if (typeof parsedFeed.rating === 'number') {
+          updatedRating = parsedFeed.rating;
+        }
+        if (typeof parsedFeed.userRatingCount === 'number') {
+          updatedCount = Math.max(updatedCount, parsedFeed.userRatingCount);
+        }
+      }
+    } catch {
+      // Skip failing custom feed
+    }
+  }
+
+  const prevLen = store.syncedGoogleReviews.length;
+  const nextGoogleReviews = mergeLiveGoogleReviews(
+    store.syncedGoogleReviews,
+    incomingReviews
+  );
+  const addedCount = nextGoogleReviews.length - prevLen;
+
+  store.syncedGoogleReviews = nextGoogleReviews;
+  store.googleListing = {
+    ...store.googleListing,
+    placeId: updatedPlaceId,
+    displayName: updatedDisplayName,
+    rating: updatedRating,
+    userRatingCount: updatedCount,
+    reviewsUri: updatedReviewsUri,
+    writeAReviewUri: updatedWriteUri,
+    placeUri: updatedPlaceUri,
+    lastSyncedAt: checkedAt,
+    syncSource,
+  };
+  writeStore(store);
+
+  const message =
+    addedCount > 0
+      ? `Synced ${addedCount} new review(s) from your Google listing (${updatedRating.toFixed(
+          1
+        )}★ · ${updatedCount} total).`
+      : `Synced live with Google Listing (${updatedRating.toFixed(
+          1
+        )}★ · ${updatedCount} total reviews).`;
+
+  return {
+    googleListing: store.googleListing,
+    syncedGoogleReviews: store.syncedGoogleReviews,
+    addedCount,
+    message,
+  };
+}
+
 export function createApiApp(): express.Express {
   const app = express();
   app.set('trust proxy', 1);
@@ -590,20 +846,7 @@ export function createApiApp(): express.Express {
     return '';
   };
 
-  const resolveGoogleMapsApiKey = () => {
-    const candidates = [
-      process.env.VITE_GOOGLE_MAPS_API_KEY,
-      process.env.GOOGLE_MAPS_API_KEY,
-      process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY,
-    ];
-    for (const candidate of candidates) {
-      const clean = String(candidate || '').trim();
-      if (clean && !clean.startsWith('MY_')) {
-        return clean;
-      }
-    }
-    return '';
-  };
+  const resolveGoogleMapsApiKey = () => resolveServerGoogleMapsApiKey();
 
   // RUNTIME HEALTH CHECK (no secrets exposed)
   app.get('/api/health', (_req, res) => {
@@ -867,6 +1110,109 @@ export function createApiApp(): express.Express {
     store.programs = programs;
     writeStore(store);
     res.json({ programs: store.programs });
+  });
+
+  // TESTIMONIALS, LIVE STUDENT STORIES & GOOGLE LISTING REVIEWS AUTO-SYNC API
+  app.get('/api/testimonials', async (req, res) => {
+    const store = readStore();
+    const force = req.query.refresh === '1' || req.query.refresh === 'true';
+    const synced = await syncGoogleListingReviews(store, force);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      submittedStories: store.submittedStories,
+      syncedGoogleReviews: synced.syncedGoogleReviews,
+      googleListing: synced.googleListing,
+      addedGoogleReviews: synced.addedCount,
+    });
+  });
+
+  app.post('/api/testimonials', (req, res) => {
+    const validation = validateTestimonialSubmission(req.body);
+    if (!validation.ok) {
+      res.status(400).json({ error: validation.error });
+      return;
+    }
+
+    const newStory = buildNewStudentStory(validation.data);
+    const store = readStore();
+    store.submittedStories = mergeUniqueStudentStories(
+      store.submittedStories,
+      [newStory]
+    );
+    writeStore(store);
+
+    res.status(201).json({
+      story: newStory,
+      submittedStories: store.submittedStories,
+    });
+  });
+
+  app.post('/api/google-reviews/sync', async (req, res) => {
+    const store = readStore();
+    const { feedUrl, clientPlaceSnapshot } = req.body || {};
+    const override = typeof feedUrl === 'string' ? feedUrl : undefined;
+    const synced = await syncGoogleListingReviews(store, true, override);
+
+    if (clientPlaceSnapshot && typeof clientPlaceSnapshot === 'object') {
+      const snap = clientPlaceSnapshot as {
+        placeId?: unknown;
+        displayName?: unknown;
+        rating?: unknown;
+        userRatingCount?: unknown;
+        googleMapsURI?: unknown;
+        reviews?: unknown;
+      };
+      const ratingNum = Number(snap.rating);
+      const countNum = Number(snap.userRatingCount);
+      if (Number.isFinite(ratingNum) && ratingNum >= 1 && ratingNum <= 5) {
+        store.googleListing.rating = Number(ratingNum.toFixed(1));
+      }
+      if (Number.isFinite(countNum) && countNum >= 0 && countNum < 100000) {
+        store.googleListing.userRatingCount = Math.round(countNum);
+      }
+      if (typeof snap.displayName === 'string' && snap.displayName.trim()) {
+        store.googleListing.displayName = snap.displayName.trim().slice(0, 120);
+      }
+      if (
+        typeof snap.googleMapsURI === 'string' &&
+        isSafePublicHttpUrl(snap.googleMapsURI)
+      ) {
+        store.googleListing.placeUri = snap.googleMapsURI;
+        store.googleListing.reviewsUri = snap.googleMapsURI;
+      }
+      if (Array.isArray(snap.reviews) && snap.reviews.length > 0) {
+        const mapped = mapGooglePlaceReviewsToStories(
+          snap.reviews.slice(0, 10) as GooglePlaceReviewRaw[],
+          store.googleListing.reviewsUri || OFFICIAL_LINKS.googleListing
+        );
+        store.syncedGoogleReviews = mergeLiveGoogleReviews(
+          store.syncedGoogleReviews,
+          mapped
+        );
+      }
+      store.googleListing.lastSyncedAt = new Date().toISOString();
+      store.googleListing.syncSource = 'google-places-live';
+      writeStore(store);
+
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
+        googleListing: store.googleListing,
+        syncedGoogleReviews: store.syncedGoogleReviews,
+        addedCount: synced.addedCount,
+        message: `Synced live with Google Listing (${store.googleListing.rating.toFixed(
+          1
+        )}★ · ${store.googleListing.userRatingCount} total reviews).`,
+      });
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      googleListing: synced.googleListing,
+      syncedGoogleReviews: synced.syncedGoogleReviews,
+      addedCount: synced.addedCount,
+      message: synced.message,
+    });
   });
 
   // GOOGLE MAPS RUNTIME CONFIG
@@ -2837,6 +3183,8 @@ export function createApiApp(): express.Express {
     return resolveSiteBaseUrl(requestOrigin, process.env.APP_URL);
   };
 
+  app.locals.getSeoStoreBlogs = () => readStore().blogs;
+
   app.get('/robots.txt', (req, res) => {
     res.type('text/plain').send(buildRobotsTxt(resolveRequestBaseUrl(req)));
   });
@@ -2844,7 +3192,19 @@ export function createApiApp(): express.Express {
   app.get('/sitemap.xml', (req, res) => {
     res
       .type('application/xml')
-      .send(buildSitemapXml(resolveRequestBaseUrl(req)));
+      .send(
+        buildSitemapXml(
+          resolveRequestBaseUrl(req),
+          ALL_INDEXABLE_PATHS,
+          readStore().blogs
+        )
+      );
+  });
+
+  app.get('/llms.txt', (req, res) => {
+    res
+      .type('text/plain; charset=utf-8')
+      .send(buildLlmsTxt(resolveRequestBaseUrl(req), readStore().blogs));
   });
 
   app.use(

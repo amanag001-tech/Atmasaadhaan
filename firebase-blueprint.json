@@ -1,0 +1,142 @@
+{
+  "entities": {
+    "StudentStory": {
+      "title": "StudentStory",
+      "description": "Public student testimonial reflection shared live across AtmaSaadhaan without exposing private PII (email stays off Firestore).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique document ID matching the story ID.",
+          "minLength": 3,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the student or practitioner.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "initials": {
+          "type": "string",
+          "description": "Avatar initials derived from the name.",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "roleAndLocation": {
+          "type": "string",
+          "description": "Student role and city or country label.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "programTitle": {
+          "type": "string",
+          "description": "Course, 51-Day program, or 1-on-1 session title.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "description": "Story category bucket.",
+          "enum": ["ttc", "sadhana-51", "sessions"]
+        },
+        "cohortOrDate": {
+          "type": "string",
+          "description": "Formatted date or cohort label.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "rating": {
+          "type": "number",
+          "description": "Integer star rating from 1 to 5."
+        },
+        "beforeState": {
+          "type": "string",
+          "description": "Optional starting point before practice.",
+          "maxLength": 400
+        },
+        "outcome": {
+          "type": "string",
+          "description": "Summary outcome line.",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "quote": {
+          "type": "string",
+          "description": "Student story quote body.",
+          "minLength": 10,
+          "maxLength": 1600
+        },
+        "accent": {
+          "type": "string",
+          "description": "Card accent token.",
+          "enum": ["primary", "secondary", "tertiary"]
+        },
+        "isUserSubmitted": {
+          "type": "boolean",
+          "description": "Indicates reflection submitted via the live form."
+        },
+        "publishedTimestamp": {
+          "type": "string",
+          "description": "ISO-8601 timestamp string for chronological ordering.",
+          "minLength": 4,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-validated Firestore creation timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "initials",
+        "roleAndLocation",
+        "programTitle",
+        "category",
+        "cohortOrDate",
+        "rating",
+        "outcome",
+        "quote",
+        "accent",
+        "isUserSubmitted",
+        "publishedTimestamp",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized academy administrator UID document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/student_stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StudentStory" },
+      "description": "Public student reflections persisted live across all visitors, browsers, and deployments."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Strict allowlist of academy admin UIDs permitted to moderate or remove stories."
+    }
+  }
+}

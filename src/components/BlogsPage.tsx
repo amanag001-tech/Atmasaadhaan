@@ -21,6 +21,10 @@ import {
   getBlogCategoryVisualVariant,
   MasterPracticeVisual,
 } from './MasterPracticeVisual';
+import {
+  groupBlogLinesIntoBlocks,
+  tokenizeRichInlineText,
+} from '../utils/blogFormatting';
 
 interface BlogsPageProps {
   blogs: BlogPost[];
@@ -73,33 +77,126 @@ const BlogArticleCover: React.FC<{
   );
 };
 
-const renderMarkdownOrParagraph = (line: string, idx: number) => {
-  const trimmed = line.trim();
-  if (trimmed.startsWith('### ')) {
-    return (
-      <h3
-        key={idx}
-        className="font-serif text-xl font-semibold text-on-surface pt-3"
-      >
-        {trimmed.slice(4)}
-      </h3>
-    );
-  }
-  if (trimmed.startsWith('## ')) {
-    return (
-      <h2
-        key={idx}
-        className="font-serif text-2xl md:text-3xl font-semibold text-primary pt-5"
-      >
-        {trimmed.slice(3)}
-      </h2>
-    );
-  }
-  return (
-    <p key={idx} className="text-base md:text-[17px] text-on-surface-variant leading-relaxed">
-      {trimmed}
-    </p>
-  );
+const renderRichInlineContent = (text: string, keyPrefix: string) =>
+  tokenizeRichInlineText(text).map((token, idx) => {
+    const key = `${keyPrefix}-${idx}`;
+    switch (token.type) {
+      case 'bold':
+        return (
+          <strong key={key} className="font-semibold text-on-surface">
+            {token.text}
+          </strong>
+        );
+      case 'highlight':
+        return (
+          <mark
+            key={key}
+            className="bg-primary/20 text-on-surface border-b border-primary/50 px-1.5 py-0.5 rounded-sm font-medium"
+          >
+            {token.text}
+          </mark>
+        );
+      case 'italic':
+        return (
+          <em key={key} className="italic text-on-surface">
+            {token.text}
+          </em>
+        );
+      case 'link':
+        return (
+          <a
+            key={key}
+            href={token.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline underline-offset-2 hover:text-secondary transition-colors font-medium"
+          >
+            {token.text}
+          </a>
+        );
+      case 'text':
+      default:
+        return <React.Fragment key={key}>{token.text}</React.Fragment>;
+    }
+  });
+
+const renderBlogContentBlocks = (lines: string[]) => {
+  const blocks = groupBlogLinesIntoBlocks(lines);
+  return blocks.map((block, idx) => {
+    const key = `block-${idx}`;
+    switch (block.type) {
+      case 'hr':
+        return (
+          <hr
+            key={key}
+            className="border-t border-outline-variant/20 my-2"
+          />
+        );
+      case 'h2':
+        return (
+          <h2
+            key={key}
+            className="font-serif text-2xl md:text-3xl font-semibold text-primary leading-snug pt-5 border-t border-outline-variant/15 first:border-t-0 first:pt-0"
+          >
+            {renderRichInlineContent(block.text, key)}
+          </h2>
+        );
+      case 'h3':
+        return (
+          <h3
+            key={key}
+            className="font-serif text-xl md:text-2xl font-semibold text-on-surface leading-snug pt-3"
+          >
+            {renderRichInlineContent(block.text, key)}
+          </h3>
+        );
+      case 'ul':
+        return (
+          <ul
+            key={key}
+            className="flex flex-col gap-2.5 pl-6 list-disc marker:text-primary text-base md:text-[17px] text-on-surface-variant leading-relaxed"
+          >
+            {block.items.map((item, itemIdx) => (
+              <li key={`${key}-li-${itemIdx}`} className="pl-1">
+                {renderRichInlineContent(item, `${key}-li-${itemIdx}`)}
+              </li>
+            ))}
+          </ul>
+        );
+      case 'ol':
+        return (
+          <ol
+            key={key}
+            className="flex flex-col gap-2.5 pl-6 list-decimal marker:text-primary marker:font-semibold text-base md:text-[17px] text-on-surface-variant leading-relaxed"
+          >
+            {block.items.map((item, itemIdx) => (
+              <li key={`${key}-oli-${itemIdx}`} className="pl-1">
+                {renderRichInlineContent(item, `${key}-oli-${itemIdx}`)}
+              </li>
+            ))}
+          </ol>
+        );
+      case 'blockquote':
+        return (
+          <blockquote
+            key={key}
+            className="border-l-2 border-primary/60 pl-4 py-1 text-base md:text-[17px] italic text-on-surface leading-relaxed"
+          >
+            {renderRichInlineContent(block.text, key)}
+          </blockquote>
+        );
+      case 'p':
+      default:
+        return (
+          <p
+            key={key}
+            className="text-base md:text-[17px] text-on-surface-variant leading-relaxed"
+          >
+            {renderRichInlineContent(block.text, key)}
+          </p>
+        );
+    }
+  });
 };
 
 export const BlogsPage: React.FC<BlogsPageProps> = ({
@@ -392,9 +489,7 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({
               </>
             ) : (
               <div className="flex flex-col gap-4">
-                {selectedPost.content.map((line, i) =>
-                  renderMarkdownOrParagraph(line, i)
-                )}
+                {renderBlogContentBlocks(selectedPost.content)}
               </div>
             )}
           </div>
