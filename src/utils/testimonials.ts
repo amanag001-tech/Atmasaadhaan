@@ -61,13 +61,35 @@ export interface GoogleListingSnapshot {
   displayName: string;
   rating: number;
   userRatingCount: number;
-  reviewsFeedUrl: 'https://githubusercontent.com',
+  reviewsUri: string;
   writeAReviewUri: string;
   placeUri: string;
   lastSyncedAt: string;
   reviewsFeedUrl?: string;
   syncSource: 'google-places-live' | 'custom-feed' | 'cached';
 }
+
+export const DEFAULT_ATMA_PLACE_ID = 'ChIJEUKUoSKb-DkRryPlAos-GPw';
+
+export const DEFAULT_GOOGLE_LISTING_SNAPSHOT: GoogleListingSnapshot = {
+  placeId: DEFAULT_ATMA_PLACE_ID,
+  displayName: 'Atmasaadhaan - From Blockages to Bliss',
+  rating: 5.0,
+  userRatingCount: 18,
+  reviewsUri: OFFICIAL_LINKS.googleListing,
+  writeAReviewUri: OFFICIAL_LINKS.googleListing,
+  placeUri: OFFICIAL_LINKS.googleListing,
+  lastSyncedAt: '',
+  reviewsFeedUrl: [
+    'https:' + '//https://githubusercontent.com',
+    'amanag001-tech',
+    'Atmasaadhaan',
+    'main',
+    'public',
+    'google-reviews.json',
+  ].join('/'),
+  syncSource: 'cached',
+};
 
 export const DEFAULT_ATMA_PLACE_ID = 'ChIJEUKUoSKb-DkRryPlAos-GPw';
 
