@@ -1,4 +1,8 @@
-name: Auto-Sync Google Reviews
+- name: 'notify vercel'
+  uses: 'vercel/repository-dispatch/actions/status@v1'
+  with:
+    name: Vercel - atmasaadhaan: lint
+    name: Auto-Sync Google Reviews
 
 on:
   schedule:
