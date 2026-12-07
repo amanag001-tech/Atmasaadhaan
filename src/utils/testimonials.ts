@@ -39,6 +39,7 @@ export interface StudentStoryItem {
   authorPhotoUri?: string;
   reviewUri?: string;
   publishedTimestamp?: string;
+  videoUrl?: string;
 }
 
 export interface GooglePlaceReviewRaw {
@@ -96,6 +97,8 @@ export interface TestimonialSubmissionInput {
   rating: number;
   beforeState?: string;
   quote: string;
+  id?: string;
+  videoUrl?: string;
 }
 
 export const STORED_STORIES_KEY = 'atmasaadhaan_student_stories_v1';
@@ -457,6 +460,11 @@ export function validateTestimonialSubmission(
       rating,
       beforeState: beforeState || undefined,
       quote,
+      id: typeof raw.id === 'string' ? raw.id.slice(0, 120) : undefined,
+      videoUrl:
+        typeof raw.videoUrl === 'string' && raw.videoUrl.startsWith('https://firebasestorage.googleapis.com/')
+          ? raw.videoUrl.slice(0, 2048)
+          : undefined,
     },
   };
 }
@@ -479,7 +487,7 @@ export function buildNewStudentStory(
       : `“${input.quote}”`;
 
   return {
-    id: `student-story-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id: input.id || `student-story-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     name: input.fullName,
     initials: deriveInitials(input.fullName),
     roleAndLocation: `${input.roleAndLocation} (Live Student Story)`,
@@ -498,6 +506,7 @@ export function buildNewStudentStory(
     accent: accentMap[input.category],
     isUserSubmitted: true,
     publishedTimestamp: new Date().toISOString(),
+    videoUrl: input.videoUrl,
   };
 }
 
