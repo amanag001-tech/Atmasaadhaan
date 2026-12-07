@@ -18,11 +18,17 @@ interface SacredLocationMapProps {
   onPlaceDetailsSynced?: (snapshot: ClientGooglePlaceSnapshot) => void;
 }
 
-// Google Maps' share/embed URL displays the verified Place ID without loading
-// the Maps JavaScript API. This avoids client API-key, billing, referrer and
-// quota errors from blocking the public location map.
-const GOOGLE_MAPS_EMBED_URL =
-  'https://maps.google.com/maps?q=place_id%3AChIJEUKUoSKb-DkRryPlAos-GPw&z=15&output=embed&iwloc=near';
+const ATMA_PLACE_ID = 'ChIJEUKUoSKb-DkRryPlAos-GPw';
+const MAPS_EMBED_API_KEY = (
+  import.meta.env.VITE_GOOGLE_MAPS_EMBED_API_KEY as string | undefined
+)?.trim();
+
+// Maps Embed API place mode uses the verified Place ID and explicitly renders
+// the place marker. The key must be a dedicated, website-restricted Embed API
+// key; never commit a key to source control.
+const GOOGLE_MAPS_EMBED_URL = MAPS_EMBED_API_KEY
+  ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(MAPS_EMBED_API_KEY)}&q=place_id%3A${ATMA_PLACE_ID}&zoom=16&language=en&region=IN`
+  : `https://maps.google.com/maps?q=place_id%3A${ATMA_PLACE_ID}&z=16&output=embed&iwloc=near`;
 
 export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
   compact = false,
@@ -43,7 +49,7 @@ export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
             {title}
           </h3>
           <p className="text-xs sm:text-sm text-on-surface-variant">
-            Kolkata, West Bengal, India · Live Online Worldwide
+            AtmaSaadhaan verified Google Business location · Kolkata, West Bengal, India
           </p>
         </div>
         <a
@@ -62,7 +68,7 @@ export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
         className={`relative w-full ${compact ? 'h-[320px] sm:h-[360px]' : 'h-[360px] lg:h-[430px]'} bg-surface-container-low`}
       >
         <iframe
-          title="AtmaSaadhaan — Kolkata Google Map"
+          title="AtmaSaadhaan exact Google Business location"
           src={GOOGLE_MAPS_EMBED_URL}
           loading="lazy"
           referrerPolicy="strict-origin-when-cross-origin"
