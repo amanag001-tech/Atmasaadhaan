@@ -5,20 +5,16 @@ import {
   Plus,
   RefreshCw,
   ShoppingCart,
-  Star,
   Trash2,
   X,
 } from 'lucide-react';
 import { useExchangeRate } from '../context/ExchangeRateContext';
-import {
-  ASSETS,
-  BOOKS_CATALOG_SUMMARY,
-  OFFICIAL_LINKS,
-} from '../data/atmasaadhaanData';
+import { ASSETS, OFFICIAL_LINKS } from '../data/atmasaadhaanData';
 import { BookFormatOption, BookItem } from '../types';
 import { BookCoverArt } from './BookCoverArt';
 import { BookExcerptModal } from './BookExcerptModal';
-import { BookFormatsGrid } from './BookFormatsGrid';
+import { convertUsdToInr, formatInr } from '../utils/pricing';
+import { getFormatUrl, getLiveFormats, splitBooks } from '../utils/bookStatus';
 
 interface BooksPageProps {
   books: BookItem[];
@@ -52,6 +48,7 @@ export const BooksPage: React.FC<BooksPageProps> = ({
   onDeleteBook,
 }) => {
   const { rate } = useExchangeRate();
+  const { live: liveBooks, upcoming: upcomingBooks } = splitBooks(books);
   const [selectedBook, setSelectedBook] = useState<BookItem | null>(null);
   const [selectedFormatByBook, setSelectedFormatByBook] = useState<
     Record<string, BookFormatOption['type']>
@@ -126,6 +123,134 @@ export const BooksPage: React.FC<BooksPageProps> = ({
       })
     : 'Recent';
 
+  const renderBookCard = (book: BookItem, isLive: boolean) => {
+    const liveFormats = getLiveFormats(book);
+    const chosen =
+      liveFormats.find((f) => f.type === selectedFormatByBook[book.id]) ??
+      liveFormats.find((f) => f.type === 'kindle-ebook') ??
+      liveFormats[0];
+    const usd = chosen?.priceUsd ?? 0;
+    const priceText = !chosen
+      ? ''
+      : chosen.type === 'kindle-plus' || usd === 0
+      ? 'Free with Kindle Unlimited'
+      : `$${usd.toFixed(2)} · ~${formatInr(convertUsdToInr(usd, rate))}`;
+
+    return (
+      <article
+        key={book.id}
+        className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-lg hover:-translate-y-1 transition-transform duration-200 relative"
+      >
+        <button
+          type="button"
+          onClick={() => setSelectedBook(book)}
+          className="h-72 bg-surface-container-high relative overflow-hidden flex items-center justify-center p-4 w-full group"
+        >
+          <BookCoverArt book={book} className="group-hover:scale-105 transition-transform duration-300" />
+          <span
+            className={`absolute top-3 right-3 px-2.5 py-1 rounded text-[11px] font-bold ${
+              isLive ? 'bg-surface-container-lowest/90 text-tertiary' : 'bg-primary text-on-primary'
+            }`}
+          >
+            {isLive ? 'Live on Amazon' : 'Upcoming'}
+          </span>
+        </button>
+
+        <div className="p-6 flex flex-col flex-1 justify-between gap-4">
+          <div className="flex flex-col gap-2">
+            {book.id.startsWith('book-') && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  aria-label={`Remove '${book.title}'`}
+                  onClick={() => onDeleteBook(book.id)}
+                  className="p-1 rounded text-on-surface-variant hover:text-error"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+            <h2 className="font-serif text-xl lg:text-2xl font-semibold text-on-surface">
+              {book.title}
+            </h2>
+            <p className="text-sm text-on-surface-variant leading-relaxed">
+              {book.description}
+            </p>
+          </div>
+
+          <div className="pt-4 border-t border-surface-variant/30 flex flex-col gap-3">
+            {isLive && chosen ? (
+              <>
+                <label
+                  htmlFor={`edition-${book.id}`}
+                  className="text-[10px] font-bold uppercase tracking-wider text-secondary"
+                >
+                  Buy from Amazon
+                </label>
+                <select
+                  id={`edition-${book.id}`}
+                  value={chosen.type}
+                  onChange={(e) =>
+                    setSelectedFormatByBook((prev) => ({
+                      ...prev,
+                      [book.id]: e.target.value as BookFormatOption['type'],
+                    }))
+                  }
+                  className="px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
+                >
+                  {liveFormats.map((fmt) => (
+                    <option key={fmt.type} value={fmt.type}>
+                      {fmt.label}
+                      {fmt.priceUsd > 0 ? ` — $${fmt.priceUsd.toFixed(2)}` : ' — Kindle Unlimited'}
+                    </option>
+                  ))}
+                </select>
+                <span className="font-serif text-base font-semibold text-primary tabular-nums">
+                  {priceText}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBook(book)}
+                    className="px-3 py-2 rounded-lg bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-variant transition-colors inline-flex items-center gap-1"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Details</span>
+                  </button>
+                  <a
+                    href={getFormatUrl(book, chosen)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 justify-center px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <ShoppingCart className="w-3.5 h-3.5" />
+                    <span>Buy {chosen.label} on Amazon</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              </>
+            ) : isLive ? (
+              <a
+                href={book.amazonUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container transition-colors inline-flex items-center justify-center gap-1.5"
+              >
+                <ShoppingCart className="w-3.5 h-3.5" />
+                <span>Buy on Amazon</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            ) : (
+              <span className="text-xs font-semibold text-secondary">
+                Coming soon — the Amazon buy link appears here automatically.
+              </span>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-20 flex flex-col gap-12">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -134,13 +259,10 @@ export const BooksPage: React.FC<BooksPageProps> = ({
             Authentic Indian Yoga Lineage Texts · Amazon USA · UK · EU · AU · IN
           </span>
           <h1 className="font-serif text-4xl lg:text-5xl font-semibold text-on-surface leading-tight">
-            Published Books on Amazon Worldwide ({books.length})
+            Books by Chandra Prakash Kediya
           </h1>
           <p className="text-base text-on-surface-variant leading-relaxed">
-            Currently {BOOKS_CATALOG_SUMMARY.totalPublished} manuals by founder Chandra Prakash Kediya are published—{BOOKS_CATALOG_SUMMARY.liveOnAmazon} live worldwide on Amazon in Kindle, Paperback, and Hardcover (listed in USD $ and converted INR)—covering{' '}
-            <strong className="text-on-surface">Pranashastra: Breath | Bandha | Inner Vision</strong>,{' '}
-            <strong className="text-on-surface">Shatkarma: Accent Path to Enlightenment</strong>, and{' '}
-            <strong className="text-on-surface">Mudrashastra: The Science of Sacred Gestures</strong> ({BOOKS_CATALOG_SUMMARY.mudrashastraPublished} published, {BOOKS_CATALOG_SUMMARY.mudrashastraPendingRelease} upcoming).
+            Practical guides to breath, purification and sacred gestures from the yogic tradition. Choose your edition and buy securely on Amazon, worldwide.
           </p>
         </div>
 
@@ -394,158 +516,53 @@ export const BooksPage: React.FC<BooksPageProps> = ({
         </form>
       )}
 
-      {/* Publication Status Overview Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-surface-container rounded-2xl p-5 border border-outline-variant/20 flex flex-col gap-1">
-          <span className="font-serif text-2xl font-semibold text-primary tabular-nums">
-            {books.length} Published
-          </span>
-          <span className="text-xs text-on-surface-variant">
-            Under Chandra Prakash Kediya on Amazon
-          </span>
-        </div>
+      {/* Publication status (updates automatically) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-surface-container rounded-2xl p-5 border border-tertiary/30 flex flex-col gap-1">
           <span className="font-serif text-2xl font-semibold text-tertiary tabular-nums">
-            {BOOKS_CATALOG_SUMMARY.liveOnAmazon} Live Now
+            {liveBooks.length} Live now
           </span>
           <span className="text-xs text-on-surface-variant">
-            Available on Amazon Paperback &amp; Kindle
+            Available on Amazon in Kindle, Paperback &amp; Hardcover
           </span>
         </div>
         <div className="bg-surface-container rounded-2xl p-5 border border-secondary/30 flex flex-col gap-1">
           <span className="font-serif text-2xl font-semibold text-secondary tabular-nums">
-            5th · 14th · 23rd
+            {upcomingBooks.length} Upcoming
           </span>
           <span className="text-xs text-on-surface-variant">
-            Monthly Schedule: eBook 5th · Paperback 14th · Hardcover 23rd
-          </span>
-        </div>
-        <div className="bg-surface-container rounded-2xl p-5 border border-outline-variant/20 flex flex-col gap-1">
-          <span className="font-serif text-2xl font-semibold text-on-surface tabular-nums">
-            Mudrashastra: 7 / 11
-          </span>
-          <span className="text-xs text-on-surface-variant">
-            7 published · 4 pending release
+            Buy links appear here automatically once a book is live
           </span>
         </div>
       </div>
 
-      {/* Books Grid */}
+      {/* Released books, oldest first */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {books.map((book) => (
-          <article
-            key={book.id}
-            className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-lg hover:-translate-y-1 transition-transform duration-200 relative"
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedBook(book)}
-              className="h-72 bg-surface-container-high relative overflow-hidden flex items-center justify-center p-4 w-full group"
-            >
-              <BookCoverArt book={book} className="group-hover:scale-105 transition-transform duration-300" />
-              <span
-                className={`absolute top-3 right-3 px-2.5 py-1 rounded text-[11px] font-bold ${
-                  book.statusBadge === 'Going Live in Dec'
-                    ? 'bg-primary text-on-primary'
-                    : 'bg-surface-container-lowest/90 text-tertiary'
-                }`}
-              >
-                {book.statusBadge || book.publishedMonth || book.tag}
-              </span>
-            </button>
-
-            <div className="p-6 flex flex-col flex-1 justify-between gap-4">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1 text-secondary font-semibold">
-                    <Star className="w-3.5 h-3.5 text-secondary" />
-                    {book.reviewsCount}
-                  </span>
-                  {book.id.startsWith('book-') && (
-                    <button
-                      type="button"
-                      aria-label={`Remove '${book.title}'`}
-                      onClick={() => onDeleteBook(book.id)}
-                      className="p-1 rounded text-on-surface-variant hover:text-error"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-                <h2 className="font-serif text-xl lg:text-2xl font-semibold text-on-surface">
-                  {book.title}
-                </h2>
-                <p className="text-sm text-on-surface-variant leading-relaxed">
-                  {book.description}
-                </p>
-
-                {book.formats && book.formats.length > 0 && (
-                  <div className="pt-1 flex flex-col gap-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-secondary">
-                      Amazon Editions (Auto Rate ₹{rate}/$1 USD)
-                    </span>
-                    <BookFormatsGrid
-                      formats={book.formats}
-                      exchangeRate={rate}
-                      compact
-                      selectedType={selectedFormatByBook[book.id] || 'kindle-ebook'}
-                      onSelectType={(t) =>
-                        setSelectedFormatByBook((prev) => ({
-                          ...prev,
-                          [book.id]: t,
-                        }))
-                      }
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-4 border-t border-surface-variant/30 flex items-center justify-between gap-3">
-                <div>
-                  <span className="font-serif text-base font-semibold text-primary tabular-nums block">
-                    {book.usdDisplay}
-                  </span>
-                  <span className="text-[11px] font-semibold text-secondary tabular-nums block">
-                    {book.priceDisplay}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedBook(book)}
-                    className="px-3 py-2 rounded-lg bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-variant transition-colors inline-flex items-center gap-1"
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>Details</span>
-                  </button>
-                  <a
-                    href={book.amazonUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
-                  >
-                    <ShoppingCart className="w-3.5 h-3.5" />
-                    <span>Amazon</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </article>
-        ))}
+        {liveBooks.map((book) => renderBookCard(book, true))}
       </div>
 
-      {/* Mudrashastra Pending Release Note + Amazon Store Banner */}
+      {upcomingBooks.length > 0 && (
+        <section className="flex flex-col gap-6" aria-labelledby="upcoming-books-heading">
+          <h2
+            id="upcoming-books-heading"
+            className="font-serif text-3xl font-semibold text-on-surface"
+          >
+            Upcoming books
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {upcomingBooks.map((book) => renderBookCard(book, false))}
+          </div>
+        </section>
+      )}
+
       <div className="bg-surface-container-low rounded-2xl p-8 border border-outline-variant/20 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-secondary">
-            Mudrashastra Series · 7 Published &amp; 4 Pending Release
-          </span>
           <h3 className="font-serif text-2xl font-semibold text-on-surface">
-            Browse All Published Books Under Chandra Prakash Kediya
+            Browse every book on Amazon
           </h3>
           <p className="text-sm text-on-surface-variant">
-            8 titles are currently live on Amazon, Book 7 releases per AtmaSaadhaan’s monthly edition calendar (<strong className="text-on-surface">eBook: 5th</strong> / Dec 5 · <strong className="text-on-surface">Paperback: 14th</strong> / Dec 14 · <strong className="text-on-surface">Hardcover Premium: 23rd</strong> / Dec 23), and 4 remaining volumes of <strong className="text-on-surface">Mudrashastra: The Science of Sacred Gestures</strong> are pending future release.
+            {liveBooks.length} {liveBooks.length === 1 ? 'title is' : 'titles are'} live now
+            {upcomingBooks.length > 0 ? `, with ${upcomingBooks.length} more on the way.` : '.'}
           </p>
         </div>
         <a
@@ -554,7 +571,7 @@ export const BooksPage: React.FC<BooksPageProps> = ({
           rel="noopener noreferrer"
           className="px-6 py-3 rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container transition-colors inline-flex items-center gap-2 shrink-0 whitespace-nowrap"
         >
-          <span>Open Amazon Books (amoz.onl/6E0)</span>
+          <span>Open Amazon Store</span>
           <ExternalLink className="w-4 h-4" />
         </a>
       </div>
