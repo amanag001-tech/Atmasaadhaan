@@ -1,0 +1,16 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Student videos are public because published testimonials are displayed publicly.
+    // Uploads are create-only, limited to supported video MIME types and 50 MB.
+    match /student-testimonials/{fileName} {
+      allow read: if true;
+      allow create: if
+        request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 50 * 1024 * 1024 &&
+        request.resource.contentType.matches('video/(mp4|quicktime|webm)');
+      allow update, delete: if false;
+    }
+  }
+}
