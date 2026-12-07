@@ -45,8 +45,10 @@ interface SacredLocationMapProps {
 }
 
 const KOLKATA_DEFAULT_CENTER = { lat: 22.5726, lng: 88.3639 };
+// Use the verified Google Place ID so the keyless fallback points to the
+// actual AtmaSaadhaan listing rather than a broad Kolkata text search.
 const INTERACTIVE_EMBED_URL =
-  'https://maps.google.com/maps?q=AtmaSaadhaan%2C%20Kolkata%2C%20West%20Bengal%2C%20India&t=m&z=13&output=embed&iwloc=near';
+  'https://maps.google.com/maps?q=place_id%3AChIJEUKUoSKb-DkRryPlAos-GPw&z=15&output=embed&iwloc=near';
 
 const sanitizeMapsApiKey = (raw?: string | null): string => {
   const trimmed = (raw || '').trim();
