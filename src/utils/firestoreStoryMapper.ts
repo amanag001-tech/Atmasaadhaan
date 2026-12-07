@@ -15,6 +15,7 @@ export interface FirestoreStudentStoryPayload {
   accent: 'primary' | 'secondary' | 'tertiary';
   isUserSubmitted: true;
   publishedTimestamp: string;
+  videoUrl?: string;
 }
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9_-]+$/;
@@ -114,6 +115,11 @@ export function sanitizeStoryForFirestorePayload(
     publishedTimestamp,
   };
 
+  const videoUrl = cleanString(story.videoUrl, 2048);
+  if (videoUrl.startsWith('https://firebasestorage.googleapis.com/')) {
+    payload.videoUrl = videoUrl;
+  }
+
   const beforeState = cleanString(story.beforeState, 400);
   if (beforeState.length > 0) {
     payload.beforeState = beforeState;
@@ -189,6 +195,10 @@ export function parseFirestoreStoryDoc(
     accent,
     isUserSubmitted: true,
     publishedTimestamp: resolveTimestampString(raw),
+    videoUrl:
+      typeof raw.videoUrl === 'string' && raw.videoUrl.startsWith('https://firebasestorage.googleapis.com/')
+        ? raw.videoUrl.slice(0, 2048)
+        : undefined,
   };
 }
 
