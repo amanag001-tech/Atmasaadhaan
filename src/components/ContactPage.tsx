@@ -47,15 +47,15 @@ export const ContactPage: React.FC<ContactPageProps> = ({
           Connect With AtmaSaadhaan · USA · UK · Europe · Australia · India
         </span>
         <h1 className="font-serif text-4xl lg:text-5xl font-semibold text-on-surface leading-tight">
-          Contact &amp; Personal Guidance Inquiry
+          Tell Us How We Can Help
         </h1>
         <p className="text-base text-on-surface-variant">
-          Located in Kolkata, India and guiding international students live online. Submit your inquiry below via Web3Forms, chat on WhatsApp, or email us at {OFFICIAL_LINKS.email}.
+          Whatever brings you here — a calmer mind, better health, a new skill, guidance on a life question, or a programme for your team — we would love to hear from you. Tell us a little about what you need and we will reply personally. Prefer to talk? Message us on WhatsApp or write to {OFFICIAL_LINKS.email}. We are based in Kolkata, India, and guide people of every age and background, live online, around the world.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Web3Forms Contact & Inquiry Form */}
+        {/* Contact & inquiry form */}
         <div className="lg:col-span-7 bg-surface-container rounded-3xl p-6 lg:p-10 border border-outline-variant/20">
           <InquiryWeb3Form
             idPrefix="contact"
