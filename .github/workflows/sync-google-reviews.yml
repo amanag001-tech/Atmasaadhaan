@@ -21,7 +21,7 @@ jobs:
           node-version: '20'
 
       - name: Install Playwright Chromium
-        run: npm install --no-save playwright && npx playwright install chromium
+        run: npm install --no-save --legacy-peer-deps playwright && npx playwright install --with-deps chromium
 
       - name: Fetch Latest Google Reviews
         run: node scripts/fetch-google-reviews.mjs
