@@ -1,13 +1,12 @@
 {
   "$schema": "https://vercel.sh",
-  "buildCommand": "npm run build",
+  "buildCommand": "bun run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
     "api/index.ts": {
       "maxDuration": 60,
-      "memory": 1024,
       "includeFiles": "{data,server,src}/**"
     }
   },
