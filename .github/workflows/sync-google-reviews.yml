@@ -1,20 +1,21 @@
-- name: 'notify vercel'
-  uses: 'vercel/repository-dispatch/actions/status@v1'
-  with:
-    name: Vercel - atmasaadhaan: lint
-    name: Auto-Sync Google Reviews
+name: Auto-Sync Google Reviews
 
 on:
   schedule:
-    - cron: '0 7 */2 * *'
+    - cron: '0 2 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: sync-google-reviews
+  cancel-in-progress: false
+
 jobs:
   sync-reviews:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,18 +23,16 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
-      - name: Install Playwright Chromium
-        run: npm install --no-save --legacy-peer-deps playwright && npx playwright install --with-deps chromium
-
-      - name: Fetch Latest Google Reviews
+      - name: Fetch latest Google reviews
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
         run: node scripts/fetch-google-reviews.mjs
 
-      - name: Commit updated reviews feed
+      - name: Commit updated reviews
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/google-reviews.json
-          git diff --staged --quiet || git commit -m "chore: auto-sync Google reviews"
-          git push
+          git diff --staged --quiet || (git commit -m "chore: auto-sync Google reviews" && git push)
