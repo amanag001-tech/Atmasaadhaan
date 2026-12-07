@@ -167,6 +167,10 @@ export interface BookFormatOption {
   usdDisplay: string;
   note?: string;
   available: boolean;
+  /** Dedicated Amazon link for this edition (falls back to the book's main link). */
+  url?: string;
+  /** ISO date (YYYY-MM-DD). The edition goes live automatically on this date. Never shown to visitors. */
+  releaseDate?: string;
 }
 
 export interface BookItem {
@@ -191,6 +195,8 @@ export interface BookItem {
   pages: number;
   language: string;
   publishedMonth?: string;
+  /** True while the book has no live edition yet (shown under Upcoming books). */
+  upcoming?: boolean;
   excerpt: string[];
   chapters: string[];
 }
