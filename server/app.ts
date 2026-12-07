@@ -663,13 +663,13 @@ async function syncGoogleListingReviews(
   if (
     !overrideFeedUrl &&
     lastGoogleSyncCheckMs > 0 &&
-    now - lastGoogleSyncCheckMs < GOOGLE_REVIEWS_AUTO_SYNC_TTL_MS
+    now - lastGoogleSyncCheckMs < (force ? 30 * 1000 : GOOGLE_REVIEWS_AUTO_SYNC_TTL_MS)
   ) {
     return {
       googleListing: store.googleListing,
       syncedGoogleReviews: store.syncedGoogleReviews,
       addedCount: 0,
-      message: 'Google reviews refresh is rate limited to once every 15 minutes per server instance.',
+      message: force ? 'Please wait 30 seconds between manual sync requests.' : 'Showing saved reviews until the next automatic refresh.',
     };
   }
 
@@ -686,8 +686,11 @@ async function syncGoogleListingReviews(
     store.googleListing.syncSource || 'cached';
 
   let liveSyncSucceeded = false;
+  let googleSyncError = '';
   // 1. Live Google Places API (New) lookup — auto-updates rating, review count & reviews
   const apiKey = resolveServerGoogleMapsApiKey();
+  if (!apiKey) googleSyncError = 'Google Places API key is not configured.';
+  else if (Date.now() < googlePlacesErrorCooldownUntilMs) googleSyncError = 'Google Places API is temporarily in error cooldown.';
   if (apiKey && Date.now() >= googlePlacesErrorCooldownUntilMs) {
     try {
       const detailsUrl = `https://places.googleapis.com/v1/places/${encodeURIComponent(
@@ -705,6 +708,7 @@ async function syncGoogleListingReviews(
         signal: AbortSignal.timeout(8000),
       });
 
+      if (!detailsResp.ok) googleSyncError = `Google Places API returned HTTP ${detailsResp.status}.`;
       if (detailsResp.status === 429 || detailsResp.status === 403 || detailsResp.status === 400) {
         googlePlacesErrorCooldownUntilMs = Date.now() + 5 * 60 * 1000;
       } else if (detailsResp.ok) {
@@ -759,7 +763,7 @@ async function syncGoogleListingReviews(
         liveSyncSucceeded = true;
       }
     } catch {
-      // Preserve existing snapshot cleanly on transient failure
+      googleSyncError = 'Google Places API request failed or timed out.';
     }
   }
 
@@ -823,7 +827,7 @@ async function syncGoogleListingReviews(
   writeStore(store);
 
   const message =
-    !liveSyncSucceeded ? 'Google review refresh unavailable; showing saved data.' :
+    !liveSyncSucceeded ? `${googleSyncError || 'Google review refresh unavailable'} Showing saved data.` :
     addedCount > 0
       ? `Synced ${addedCount} new review(s) from your Google listing (${updatedRating.toFixed(
           1
@@ -1131,8 +1135,7 @@ export function createApiApp(): express.Express {
   // TESTIMONIALS, LIVE STUDENT STORIES & GOOGLE LISTING REVIEWS AUTO-SYNC API
   app.get('/api/testimonials', async (req, res) => {
     const store = readStore();
-    const force = req.query.refresh === '1' || req.query.refresh === 'true';
-    const synced = await syncGoogleListingReviews(store, force);
+    const synced = await syncGoogleListingReviews(store, false);
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       submittedStories: store.submittedStories,
