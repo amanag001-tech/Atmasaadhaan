@@ -71,11 +71,12 @@ if (typeof window !== 'undefined') {
   };
 
   (window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () => {
-    if (Date.now() - lastMapsDomainErrorAt < 2500) {
-      window.dispatchEvent(new CustomEvent('gmp-domain-auth-error'));
-      return;
-    }
-    window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+    // Google invokes this callback for key, billing, API activation, and
+    // HTTP-referrer authorization failures. Treat it as an authentication
+    // failure so the map component unmounts the failed JS map and switches
+    // to its keyless embedded-map fallback instead of leaving Google's
+    // development-only watermark/error dialog on the page.
+    window.dispatchEvent(new CustomEvent('gmp-domain-auth-error'));
   };
 }
 
