@@ -18,17 +18,10 @@ interface SacredLocationMapProps {
   onPlaceDetailsSynced?: (snapshot: ClientGooglePlaceSnapshot) => void;
 }
 
-const ATMA_PLACE_ID = 'ChIJEUKUoSKb-DkRryPlAos-GPw';
-const MAPS_EMBED_API_KEY = (
-  import.meta.env.VITE_GOOGLE_MAPS_EMBED_API_KEY as string | undefined
-)?.trim();
-
-// Maps Embed API place mode uses the verified Place ID and explicitly renders
-// the place marker. The key must be a dedicated, website-restricted Embed API
-// key; never commit a key to source control.
-const GOOGLE_MAPS_EMBED_URL = MAPS_EMBED_API_KEY
-  ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(MAPS_EMBED_API_KEY)}&q=place_id%3A${ATMA_PLACE_ID}&zoom=16&language=en&region=IN`
-  : `https://maps.google.com/maps?q=place_id%3A${ATMA_PLACE_ID}&z=16&output=embed&iwloc=near`;
+// Fixed business coordinates confirmed by the owner; no Places API lookup needed.
+const ATMA_COORDINATES = '22.721157486080642,88.3467084668411';
+const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(ATMA_COORDINATES)}&z=17&t=m&output=embed&iwloc=A`;
+const GOOGLE_MAPS_PIN_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ATMA_COORDINATES)}`;
 
 export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
   compact = false,
@@ -53,7 +46,7 @@ export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
           </p>
         </div>
         <a
-          href={OFFICIAL_LINKS.googleListing}
+          href={GOOGLE_MAPS_PIN_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="px-4 py-2 rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1.5 shrink-0"
