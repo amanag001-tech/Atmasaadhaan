@@ -370,7 +370,7 @@ function isSafePublicHttpUrl(rawUrl: string): boolean {
 
 const BLOG_AUTO_SYNC_TTL_MS = 45 * 1000;
 const BOOK_AUTO_SYNC_TTL_MS = 3 * 60 * 1000;
-const GOOGLE_REVIEWS_AUTO_SYNC_TTL_MS = 60 * 1000;
+const GOOGLE_REVIEWS_AUTO_SYNC_TTL_MS = 15 * 60 * 1000;
 
 function resolveServerGoogleMapsApiKey(): string {
   const candidates = [
@@ -661,7 +661,6 @@ async function syncGoogleListingReviews(
   }
 
   if (
-    !force &&
     !overrideFeedUrl &&
     lastGoogleSyncCheckMs > 0 &&
     now - lastGoogleSyncCheckMs < GOOGLE_REVIEWS_AUTO_SYNC_TTL_MS
@@ -670,7 +669,7 @@ async function syncGoogleListingReviews(
       googleListing: store.googleListing,
       syncedGoogleReviews: store.syncedGoogleReviews,
       addedCount: 0,
-      message: 'Google reviews already synced within the last minute.',
+      message: 'Google reviews refresh is rate limited to once every 15 minutes per server instance.',
     };
   }
 
@@ -686,9 +685,10 @@ async function syncGoogleListingReviews(
   let syncSource: GoogleListingSnapshot['syncSource'] =
     store.googleListing.syncSource || 'cached';
 
+  let liveSyncSucceeded = false;
   // 1. Live Google Places API (New) lookup — auto-updates rating, review count & reviews
   const apiKey = resolveServerGoogleMapsApiKey();
-  if (apiKey && (Date.now() >= googlePlacesErrorCooldownUntilMs || force)) {
+  if (apiKey && Date.now() >= googlePlacesErrorCooldownUntilMs) {
     try {
       const detailsUrl = `https://places.googleapis.com/v1/places/${encodeURIComponent(
         updatedPlaceId
@@ -756,6 +756,7 @@ async function syncGoogleListingReviews(
           incomingReviews = mergeLiveGoogleReviews(incomingReviews, mapped);
         }
         syncSource = 'google-places-live';
+        liveSyncSucceeded = true;
       }
     } catch {
       // Preserve existing snapshot cleanly on transient failure
@@ -785,6 +786,7 @@ async function syncGoogleListingReviews(
             parsedFeed.reviews
           );
           syncSource = 'custom-feed';
+          liveSyncSucceeded = true;
         }
         if (typeof parsedFeed.rating === 'number') {
           updatedRating = parsedFeed.rating;
@@ -815,12 +817,13 @@ async function syncGoogleListingReviews(
     reviewsUri: updatedReviewsUri,
     writeAReviewUri: updatedWriteUri,
     placeUri: updatedPlaceUri,
-    lastSyncedAt: checkedAt,
-    syncSource,
+    lastSyncedAt: liveSyncSucceeded ? checkedAt : store.googleListing.lastSyncedAt,
+    syncSource: liveSyncSucceeded ? syncSource : 'cached',
   };
   writeStore(store);
 
   const message =
+    !liveSyncSucceeded ? 'Google review refresh unavailable; showing saved data.' :
     addedCount > 0
       ? `Synced ${addedCount} new review(s) from your Google listing (${updatedRating.toFixed(
           1
@@ -1136,6 +1139,7 @@ export function createApiApp(): express.Express {
       syncedGoogleReviews: synced.syncedGoogleReviews,
       googleListing: synced.googleListing,
       addedGoogleReviews: synced.addedCount,
+      message: synced.message,
     });
   });
 
