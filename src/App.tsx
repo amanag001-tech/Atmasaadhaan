@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { AboutPage } from './components/AboutPage';
 import { AiHelpChatbox } from './components/AiHelpChatbox';
 import { AudienceLandingPage, AudienceSlug } from './components/AudienceLandingPage';
@@ -1222,6 +1223,7 @@ export default function App(props: AppProps = {}) {
     <PreferencesProvider>
       <ExchangeRateProvider>
         <AppContent {...props} />
+        <SpeedInsights />
       </ExchangeRateProvider>
     </PreferencesProvider>
   );
