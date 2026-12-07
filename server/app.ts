@@ -177,7 +177,11 @@ function hydrateStoreFromParsed(parsed: Partial<PortalStore>): PortalStore {
         b.id === 'from-blockages-to-bliss'
     );
   const mergedBooks = parsedBooksValid
-    ? parsed.books!.map((b) => seedBooksById.get(b.id) ?? b)
+    ? [
+        ...parsed.books!.map((b) => seedBooksById.get(b.id) ?? b),
+        // New catalogue entries (e.g. an upcoming volume) that the saved store doesn't have yet.
+        ...seed.books.filter((b) => !parsed.books!.some((p) => p.id === b.id)),
+      ]
     : seed.books;
 
   const parsedProgramsValid =
