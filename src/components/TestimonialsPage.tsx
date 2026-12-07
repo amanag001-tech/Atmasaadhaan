@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { storage } from '../firebase';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -140,6 +142,8 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
   const [rating, setRating] = useState(5);
   const [beforeState, setBeforeState] = useState('');
   const [quote, setQuote] = useState('');
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [videoConsent, setVideoConsent] = useState(false);
   const [botcheck, setBotcheck] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [emailFieldResetKey, setEmailFieldResetKey] = useState(0);
@@ -209,6 +213,10 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
       setFormError('Unable to submit automated form entry.');
       return;
     }
+    if (videoFile && !videoConsent) {
+      setFormError('Please confirm that you agree to have your video displayed publicly on AtmaSaadhaan.');
+      return;
+    }
 
     const matchedOption = PROGRAM_OPTIONS.find(
       (opt) => opt.title === selectedProgram
@@ -251,11 +259,27 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
       return;
     }
 
-    let publishedStory = buildNewStudentStory(validation.data);
+    let videoUrl: string | undefined;
+    if (videoFile) {
+      try {
+        const safeExtension = videoFile.name.split('.').pop()?.toLowerCase() || 'mp4';
+        const uploadName = `${Date.now()}-${Math.random().toString(36).slice(2, 12)}.${safeExtension}`;
+        const videoRef = ref(storage, `student-testimonials/${uploadName}`);
+        const uploaded = await uploadBytes(videoRef, videoFile, { contentType: videoFile.type });
+        videoUrl = await getDownloadURL(uploaded.ref);
+      } catch {
+        setSubmitting(false);
+        setFormError('Your video could not be uploaded. Please try a smaller MP4, MOV or WebM file, or submit your written review without a video.');
+        return;
+      }
+    }
+
+    const submissionPayload: TestimonialSubmissionInput = { ...validation.data, videoUrl };
+    let publishedStory = buildNewStudentStory(submissionPayload);
     let savedToServer = false;
     if (onPublishStudentStory) {
       try {
-        const saved = await onPublishStudentStory(validation.data);
+        const saved = await onPublishStudentStory(submissionPayload);
         if (saved?.story) {
           publishedStory = saved.story;
         }
@@ -330,6 +354,8 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
       setEmailFieldResetKey((k) => k + 1);
       setBeforeState('');
       setQuote('');
+      setVideoFile(null);
+      setVideoConsent(false);
       setRating(5);
     }
   };
@@ -717,6 +743,18 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
                     <p className="text-sm text-on-surface leading-relaxed">
                       {story.quote}
                     </p>
+                    {story.videoUrl && (
+                      <video
+                        controls
+                        preload="metadata"
+                        playsInline
+                        className="w-full rounded-xl border border-outline-variant/25 bg-black"
+                        aria-label={`Video testimonial from ${story.name}`}
+                      >
+                        <source src={story.videoUrl} />
+                        Your browser does not support embedded videos.
+                      </video>
+                    )}
 
                     {story.beforeState && (
                       <div className="pt-3 border-t border-outline-variant/15 flex flex-col gap-1.5 text-xs">
@@ -1016,6 +1054,50 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
               placeholder="Share what changed in your practice, mindset, or daily routine..."
               className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/30 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary resize-y"
             />
+          </div>
+
+          <div className="flex flex-col gap-2 rounded-2xl border border-outline-variant/25 bg-surface-container-low p-4">
+            <label htmlFor="testimonial-video" className="text-xs font-semibold text-on-surface">
+              Video testimonial (optional)
+            </label>
+            <input
+              id="testimonial-video"
+              type="file"
+              accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
+              onChange={(e) => {
+                const file = e.target.files?.[0] || null;
+                if (!file) { setVideoFile(null); setVideoConsent(false); return; }
+                const allowed = ['video/mp4', 'video/quicktime', 'video/webm'];
+                if (!allowed.includes(file.type)) {
+                  setFormError('Please choose an MP4, MOV or WebM video.');
+                  e.currentTarget.value = '';
+                  return;
+                }
+                if (file.size > 50 * 1024 * 1024) {
+                  setFormError('Please choose a video smaller than 50 MB.');
+                  e.currentTarget.value = '';
+                  return;
+                }
+                setFormError(null);
+                setVideoFile(file);
+              }}
+              className="block w-full text-xs text-on-surface-variant file:mr-3 file:rounded-full file:border-0 file:bg-primary-container file:px-4 file:py-2 file:text-xs file:font-semibold file:text-on-primary"
+            />
+            <p className="text-xs text-on-surface-variant">MP4, MOV or WebM · Maximum 50 MB. Your video is optional.</p>
+            {videoFile && (
+              <>
+                <p className="text-xs text-on-surface">Selected: {videoFile.name}</p>
+                <label className="flex items-start gap-2 text-xs text-on-surface-variant">
+                  <input
+                    type="checkbox"
+                    checked={videoConsent}
+                    onChange={(e) => setVideoConsent(e.target.checked)}
+                    className="mt-0.5"
+                  />
+                  <span>I confirm I own or have permission to share this video, and I consent to its public display on the AtmaSaadhaan website.</span>
+                </label>
+              </>
+            )}
           </div>
 
           {formError && (
