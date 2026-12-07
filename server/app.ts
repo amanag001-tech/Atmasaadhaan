@@ -1142,7 +1142,7 @@ export function createApiApp(): express.Express {
     }
     const validation = validateTestimonialSubmission(req.body);
     if (!validation.ok) {
-      res.status(400).json({ error: validation.error });
+      res.status(400).json({ error: (validation as { ok: false; error: string }).error });
       return;
     }
 
@@ -2231,7 +2231,7 @@ export function createApiApp(): express.Express {
     }
     const validation = validateNotificationPayload(req.body);
     if (!validation.ok) {
-      res.status(400).json({ error: validation.error });
+      res.status(400).json({ error: (validation as { ok: false; error: string }).error });
       return;
     }
 
