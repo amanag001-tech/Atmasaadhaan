@@ -68,7 +68,8 @@ service cloud.firestore {
         'accent',
         'isUserSubmitted',
         'publishedTimestamp',
-        'createdAt'
+        'createdAt',
+        'videoUrl'
       ]) &&
       data.id is string && isValidId(data.id) &&
       data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
@@ -83,7 +84,59 @@ service cloud.firestore {
       data.quote is string && data.quote.size() >= 10 && data.quote.size() <= 1600 &&
       data.accent is string && data.accent in ['primary', 'secondary', 'tertiary'] &&
       data.isUserSubmitted is bool && data.isUserSubmitted == true &&
-      data.publishedTimestamp is string && data.publishedTimestamp.size() >= 4 && data.publishedTimestamp.size() <= 60;
+      data.publishedTimestamp is string && data.publishedTimestamp.size() >= 4 && data.publishedTimestamp.size() <= 60 &&
+      (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*
+    }
+
+    function isValidStudentStoryCreate(data, storyId) {
+      return isValidId(storyId) &&
+        data.id == storyId &&
+        isValidStoryFields(data) &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time;
+    }
+
+    function isValidStudentStoryUpdate(data, storyId) {
+      return isValidId(storyId) &&
+        data.id == storyId &&
+        data.id == existing().id &&
+        isValidStoryFields(data) &&
+        data.createdAt == existing().createdAt;
+    }
+
+    // Public student stories (zero PII stored; public create with strict schema validation, admin-only edit/delete)
+    match /student_stories/{storyId} {
+      allow get: if isValidId(storyId) && existing().isUserSubmitted == true;
+      allow list: if existing().isUserSubmitted == true;
+      allow create: if isValidStudentStoryCreate(incoming(), storyId);
+      allow update: if isAdmin() &&
+        isValidStudentStoryUpdate(incoming(), storyId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'initials',
+          'roleAndLocation',
+          'programTitle',
+          'category',
+          'cohortOrDate',
+          'rating',
+          'beforeState',
+          'outcome',
+          'quote',
+          'accent',
+          'videoUrl'
+        ]);
+      allow delete: if isValidId(storyId) && isAdmin();
+    }
+
+    // Admin UID registry (strictly admin-readable/writable)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isSignedIn() && request.auth.uid == adminId));
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}
+) && data.videoUrl.size() <= 2048));
     }
 
     function isValidStudentStoryCreate(data, storyId) {
