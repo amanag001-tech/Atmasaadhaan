@@ -769,7 +769,7 @@ async function syncGoogleListingReviews(
 
   // 2. Optional external Google Business Reviews JSON/RSS feed if connected
   const customFeed = (store.googleListing.reviewsFeedUrl || '').trim();
-  if (customFeed && isSafePublicHttpUrl(customFeed)) {
+  if (customFeed && customFeed !== 'https://atmasaadhaan.com/google-reviews.json' && isSafePublicHttpUrl(customFeed)) {
     try {
       const feedResp = await fetch(customFeed, {
         headers: {
