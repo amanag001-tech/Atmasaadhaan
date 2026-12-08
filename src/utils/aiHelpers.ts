@@ -208,12 +208,12 @@ export function sanitizeRecommendationPayload(
   };
 }
 
-export const PRIMARY_GEMINI_TEXT_MODEL = 'gemini-4-hydrogen';
-export const FALLBACK_GEMINI_TEXT_MODEL = 'gemini-3.1-flash-lite';
+export const PRIMARY_GEMINI_TEXT_MODEL = 'gemini-3-flash-preview';
+export const FALLBACK_GEMINI_TEXT_MODEL = 'gemini-3.1-flash-lite-preview';
 export const SECONDARY_GEMINI_TEXT_MODEL = 'gemini-2.5-flash';
 export const TERTIARY_GEMINI_TEXT_MODEL = 'gemini-2.5-flash-lite';
-export const PRIMARY_GEMINI_TTS_MODEL = 'gemini-3.8-flash-lite-tts';
-export const FALLBACK_GEMINI_TTS_MODEL = 'gemini-3.8-flash-tts';
+export const PRIMARY_GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+export const FALLBACK_GEMINI_TTS_MODEL = 'gemini-2.5-pro-preview-tts';
 export const SECONDARY_GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
 
 export interface NormalizedChatHistoryTurn {
