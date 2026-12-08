@@ -768,7 +768,7 @@ export function mergeAllTestimonials(
 ): StudentStoryItem[] {
   const uniqueSubmitted = mergeUniqueStudentStories([], submittedStories);
   const seededNonGoogle = seedStories.filter((s) => s.category !== 'google');
-  const seededGoogle = seedStories.filter((s) => s.category === 'google');
+  const seededGoogle: StudentStoryItem[] = [];
   const mergedGoogle = mergeLiveGoogleReviews(seededGoogle, liveGoogleReviews);
 
   return mergeUniqueStudentStories(
