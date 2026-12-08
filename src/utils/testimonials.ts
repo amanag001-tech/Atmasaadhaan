@@ -79,7 +79,7 @@ export const DEFAULT_GOOGLE_LISTING_SNAPSHOT: GoogleListingSnapshot = {
   placeId: DEFAULT_ATMA_PLACE_ID,
   displayName: 'Atmasaadhaan - From Blockages to Bliss',
   rating: 5.0,
-  userRatingCount: 22,
+  userRatingCount: 23,
   reviewsUri: OFFICIAL_LINKS.googleListing,
   writeAReviewUri: OFFICIAL_LINKS.googleListing,
   placeUri: OFFICIAL_LINKS.googleListing,
