@@ -1700,7 +1700,7 @@ export const BOOKS: BookItem[] = [
     formatLabel: 'Coming soon',
     formats: [],
     upcoming: true,
-    coverImage: ASSETS.logo,
+    coverImage: '/images/Mudrashastra%20The%20Science%20of%20Sacred%20Gestures%20Part%208%20Ebook%20cover.jpg',
     amazonUrl: OFFICIAL_LINKS.amazonBooks,
     pages: 0,
     language: 'English',
