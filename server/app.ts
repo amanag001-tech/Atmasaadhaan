@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { GoogleGenAI, Type } from '@google/genai';
 import crypto from 'crypto';
 import dns from 'dns/promises';
 import express from 'express';
@@ -1418,8 +1418,6 @@ export function createApiApp(): express.Express {
 
   const ALLOWED_VOICES = new Set(['Kore', 'Zephyr', 'Charon', 'Puck', 'Fenrir']);
 
-  const supportsThinkingLevelLow = (modelName: string) =>
-    modelName === PRIMARY_GEMINI_TEXT_MODEL || modelName.startsWith('gemini-4-');
 
   const supportsSpeechMetadata = (modelName: string) =>
     modelName.startsWith('gemini-3.8');
@@ -1551,9 +1549,7 @@ export function createApiApp(): express.Express {
                 'pranayamaFocus',
               ],
             },
-            ...(supportsThinkingLevelLow(modelName)
-              ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
-              : {}),
+
           },
         });
         const json = parseGeminiJsonResponse<Record<string, unknown>>(resp.text);
@@ -1607,9 +1603,7 @@ export function createApiApp(): express.Express {
               },
               required: ['title', 'script'],
             },
-            ...(supportsThinkingLevelLow(modelName)
-              ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
-              : {}),
+
           },
         });
         const json = parseGeminiJsonResponse<{
