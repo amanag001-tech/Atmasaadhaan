@@ -2265,6 +2265,40 @@ export function createApiApp(): express.Express {
     res.json(result);
   });
 
+  app.post('/api/registration-document-email', async (req, res) => {
+    const {document, dataBase64, referenceCode, fullName, email, itemTitle} = req.body || {};
+    const mime = String(document?.mimeType || '').toLowerCase();
+    const filename = path.basename(String(document?.originalName || 'document')).replace(/[^\w. ()-]/g,'_').slice(0,140);
+    const encoded = String(dataBase64 || '');
+    if (!ALLOWED_SADHAK_MIME_TYPES[mime] || encoded.length > 4194304 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || !/^ATMA-\d{6}$/.test(String(referenceCode)) || !fullName || !email) return res.status(400).json({error:'Invalid registration document.'});
+    const buffer = Buffer.from(encoded,'base64');
+    if (!buffer.length || buffer.length > 3*1024*1024 || !hasValidFileSignature(buffer,mime)) return res.status(400).json({error:'Invalid document contents.'});
+    const subject = 'TTC registration document — '+referenceCode;
+    const body = ['Registration: '+referenceCode,'Applicant: '+String(fullName).slice(0,160),'Email: '+String(email).slice(0,160),'Course: '+String(itemTitle || '').slice(0,240),'Document: '+String(document.slotLabel || '').slice(0,160)].join('\n');
+    const to = 'AtmaSaadhaan@gmail.com';
+    if (isResendConfigured()) {
+      try {
+        const from = resolveResendFromAddress(process.env.RESEND_FROM_EMAIL,process.env.SMTP_FROM_EMAIL);
+        for (const sender of [...new Set([from,DEFAULT_RESEND_FROM])]) {
+          const r = await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:sender,to:[to],subject,text:body,attachments:[{filename,content:encoded}]}),signal:AbortSignal.timeout(9000)});
+          if(r.ok) return res.json({ok:true});
+          if(r.status!==403) break;
+        }
+      } catch { console.warn('Registration attachment Resend request failed'); }
+    }
+    if (isSmtpConfigured()) {
+      try {
+        const user = process.env.GMAIL_SMTP_USER || process.env.SMTP_USER || resolveRecipientEmail();
+        const pass = process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS;
+        const port = Number(process.env.SMTP_PORT || 465);
+        const transport = nodemailer.createTransport(process.env.SMTP_HOST ? {host:process.env.SMTP_HOST,port,secure:port===465,auth:{user,pass}} : {service:'gmail',auth:{user,pass}});
+        await transport.sendMail({from:process.env.SMTP_FROM_EMAIL || user,to,subject,text:body,attachments:[{filename,content:buffer,contentType:mime}]});
+        return res.json({ok:true});
+      } catch { console.warn('Registration attachment SMTP request failed'); }
+    }
+    return res.status(503).json({error:'Document email delivery failed. Please retry.'});
+  });
+
   app.post('/api/notifications/events', async (req, res) => {
     if (req.body?.botcheck === true || req.body?.botcheck === 'true') {
       res.status(400).json({ error: 'Spam verification failed.' });
