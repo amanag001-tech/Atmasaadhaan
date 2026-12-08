@@ -36,6 +36,9 @@ export function splitBooks(books: BookItem[], now: Date = new Date()) {
     const book = isMudrashastraPart9(original) ? enrichPart9(original, now) : original;
     (isBookLive(book, now) ? live : upcoming).push(book);
   }
+  const seriesSlots = upcoming.map((book, index) => ({book, index, volume: /mudrashastra/i.test(book.title) ? Number(book.title.normalize('NFKC').match(/(?:part|book|vol(?:ume)?\.?)\s*(\d+)\b/i)?.[1] || 0) : 0})).filter(entry => entry.volume > 0);
+  const orderedSeries = [...seriesSlots].sort((a, b) => a.volume - b.volume);
+  seriesSlots.forEach((entry, index) => { upcoming[entry.index] = orderedSeries[index].book; });
   return { live, upcoming };
 }
 
