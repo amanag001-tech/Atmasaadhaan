@@ -399,7 +399,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
                 </span>
               </div>
               <span className="text-[11px] text-on-surface-variant">
-                {googleListing.userRatingCount} Verified Google Reviews · Live Sync
+                {googleListing.userRatingCount} Google Reviews · {googleListing.syncSource === 'cached' ? 'Saved count' : 'Synced count'}
               </span>
             </div>
             <ArrowUpRight className="w-4 h-4 text-primary shrink-0" />
@@ -440,7 +440,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-on-surface-variant">
           <div className="flex flex-wrap items-center gap-2">
             <span>
-              Auto-syncing live from Google Listing (
+              Google Listing (
               <a
                 href={googleListing.placeUri || OFFICIAL_LINKS.googleListing}
                 target="_blank"
