@@ -28,16 +28,11 @@ interface AiHelpChatboxProps {
   onNavigate: (path: PagePath) => void;
 }
 
-const QUICK_PROMPTS = [
-  'Which TTC course is best for beginners?',
-  'Tell me about 1-on-1 healing & astrology',
-  'Sunday meditation & Kolkata sanctuary',
-];
 
 const INITIAL_GREETING: ChatMessage = {
   id: 'welcome-msg',
   role: 'model',
-  text: 'Namaste! I am the AtmaSaadhaan AI Guide. Ask me about our 11 TTC courses, 1-on-1 sessions, Sunday Community Meditation, payment options, or finding your ideal yogic path.',
+  text: 'Namaste! I am the AtmaSaadhaan Guide. Ask me anything. I can help you explore your questions, personal goals, and suitable learning or wellness pathways.',
   suggestedRoutes: [
     { path: 'ttc-courses', label: 'View All TTC Courses' },
     { path: 'personal-sessions', label: 'Explore 1-on-1 Sessions' },
@@ -246,7 +241,7 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
               </span>
               <div>
                 <h2 className="font-serif text-base font-semibold text-on-surface leading-tight">
-                  AtmaSaadhaan AI Guide
+                  AtmaSaadhaan Guide
                 </h2>
                 <p className="text-[11px] text-on-surface-variant">
                   Courses, Healing Sessions &amp; Voice Help
@@ -353,23 +348,7 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
               </div>
             ))}
 
-            {messages.length === 1 && !loading && (
-              <div className="flex flex-col gap-1.5 pt-1">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant px-1">
-                  Quick Questions
-                </span>
-                {QUICK_PROMPTS.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    onClick={() => void sendMessage(prompt)}
-                    className="text-left px-3.5 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/20 text-xs text-on-surface transition-colors"
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-            )}
+
 
             {loading && (
               <div className="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-surface-container-low border border-outline-variant/20 text-xs text-on-surface-variant">
@@ -414,7 +393,7 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about Yoga TTC, fees, sessions..."
+              placeholder="Ask anything..."
               disabled={loading}
               className="flex-1 px-3.5 py-2.5 rounded-full bg-surface-container border border-outline-variant/25 text-xs sm:text-sm text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary"
             />
@@ -440,7 +419,7 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
         className="px-4 py-3 rounded-full bg-primary-container text-on-primary shadow-2xl border border-primary/40 hover:bg-secondary-container hover:text-on-secondary-container transition-all inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
       >
         <MessageCircleHeart className="w-4 h-4" />
-        <span>{open ? 'Hide AI Help' : 'AI Help Chat'}</span>
+        <span>{open ? 'Hide Guide' : 'AtmaSaadhaan Guide'}</span>
       </button>
     </div>
   );
