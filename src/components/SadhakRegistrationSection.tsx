@@ -1,3 +1,4 @@
+export const registrationDocumentContents = new Map<string, string>();
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
@@ -263,33 +264,13 @@ export const SadhakRegistrationSection: React.FC<
         }
 
         const base64 = await readFileAsBase64(file);
-        const resp = await fetch('/api/sadhak-uploads', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            slotKey: question.id,
-            slotLabel: question.title,
-            fileName: file.name,
-            mimeType: file.type,
-            dataBase64: base64,
-          }),
-        });
-
-        const payload = (await resp.json().catch(() => ({}))) as {
-          ok?: boolean;
-          file?: SadhakUploadedFile;
-          error?: string;
-        };
-
-        if (!resp.ok || !payload.file) {
-          setUploadErrors((prev) => ({
-            ...prev,
-            [question.id]:
-              payload.error || 'Could not upload file. Please try again.',
-          }));
+        if (file.size > 3 * 1024 * 1024) {
+          setUploadErrors(prev => ({...prev,[question.id]:'Please select a file under 3 MB for email delivery.'}));
           continue;
         }
-
+        const id = crypto.randomUUID();
+        const payload = {file: {id, slotKey: question.id, slotLabel: question.title, originalName:file.name, storedName:'', mimeType:file.type, sizeBytes:file.size, url:'', uploadedAt:new Date().toISOString()}};
+        registrationDocumentContents.set(id, base64);
         if (maxFiles === 1 && existingForSlot.length > 0) {
           existingForSlot.forEach((oldFile) => onRemoveUploadedFile(oldFile.id));
         }
