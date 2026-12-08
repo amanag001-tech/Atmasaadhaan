@@ -117,7 +117,7 @@ import {
   getProgramVisualVariant,
   MasterPracticeVisual,
 } from './MasterPracticeVisual';
-import { SadhakRegistrationSection } from './SadhakRegistrationSection';
+import { SadhakRegistrationSection, registrationDocumentContents } from './SadhakRegistrationSection';
 import {
   normalizeEmailInput,
   STANDARD_EMAIL_REGEX,
@@ -708,10 +708,13 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
       ? SUNDAY_SESSION_META.title
       : currentProgram?.title || 'Group Program Registration';
 
-  const buildAndSaveRegistration = (
+  const sendingDocumentsRef = useRef(false);
+  const deliveredDocumentsRef = useRef(new Set<string>());
+  const documentReferenceRef = useRef(`ATMA-${Math.floor(100000 + Math.random() * 900000)}`);
+  const buildAndSaveRegistration = async (
     overrideAstrologyForm?: AstrologyConsultationIntakeInput,
     overrideChart?: ReturnType<typeof generateBirthChart>
-  ): SeekerRegistration | null => {
+  ): Promise<SeekerRegistration | null> => {
     setError('');
     if (!fullName.trim()) {
       setError('Please enter your full name before continuing.');
@@ -881,9 +884,25 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
         month: 'short',
         year: 'numeric',
       }),
-      referenceCode: `ATMA-${Math.floor(100000 + Math.random() * 900000)}`,
+      referenceCode: mode === 'course-registration' ? documentReferenceRef.current : `ATMA-${Math.floor(100000 + Math.random() * 900000)}`,
     };
 
+    if (sendingDocumentsRef.current) return null;
+    sendingDocumentsRef.current = true;
+    try {
+      for (const document of newRecord.uploadedDocuments || []) {
+        if (deliveredDocumentsRef.current.has(document.id)) continue;
+        const dataBase64 = registrationDocumentContents.get(document.id);
+        if (!dataBase64) throw new Error('Please reselect the registration document.');
+        const resp = await fetch('/api/registration-document-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document,dataBase64,referenceCode:newRecord.referenceCode,fullName:newRecord.fullName,email:newRecord.email,itemTitle:newRecord.itemTitle})});
+        if (!resp.ok) throw new Error('Could not email '+document.originalName+'. Please retry before proceeding.');
+        deliveredDocumentsRef.current.add(document.id);
+        registrationDocumentContents.delete(document.id);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Document delivery failed. Please retry.');
+      return null;
+    } finally { sendingDocumentsRef.current = false; }
     onSaveRegistration(newRecord);
     setPendingRecord(newRecord);
     return newRecord;
@@ -970,7 +989,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
       return;
     }
 
-    const record = buildAndSaveRegistration(overrideForm, overrideChart);
+    const record = await buildAndSaveRegistration(overrideForm, overrideChart);
     if (!record) return;
 
     if (displayFinalLocal === 0 || mode === 'session-booking') {
@@ -1051,7 +1070,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
       }
     }
 
-    const record = pendingRecord || buildAndSaveRegistration();
+    const record = pendingRecord || await buildAndSaveRegistration();
     if (!record) return;
 
     const resolvedGateway = normalizeGatewaySelection(gateway, {
