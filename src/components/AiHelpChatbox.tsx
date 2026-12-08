@@ -232,6 +232,20 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
     const finish = window.setTimeout(() => { void endRef.current(); }, 60000);
     return () => { window.clearTimeout(warning); window.clearTimeout(finish); };
   }, [started, loading, ending, activity, deliveryFailed, messages.length]);
+  useEffect(() => {
+    if (!started || !consent || ending || deliveryFailed) return;
+    const onLeave = (event: PageTransitionEvent) => {
+      if (event.persisted || endingRef.current) return;
+      const payload = JSON.stringify({profile, consent, messages: messages.map(({role,text})=>({role,text}))});
+      const blob = new Blob([payload], {type:'application/json'});
+      if (blob.size > 60000) return;
+      if (!navigator.sendBeacon('/api/ai/guide-record', blob)) {
+        void fetch('/api/ai/guide-record', {method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true}).catch(()=>{});
+      }
+    };
+    window.addEventListener('pagehide', onLeave);
+    return () => window.removeEventListener('pagehide', onLeave);
+  }, [started, consent, ending, deliveryFailed, profile, messages]);
   const handleOpenAudioStudio = () => {
     setOpen(false);
     if (currentPath !== 'home') {
