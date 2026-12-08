@@ -1442,7 +1442,7 @@ export function createApiApp(): express.Express {
           model: modelName,
           history: validHistory,
           config: {
-            systemInstruction: `${buildSanctuarySystemInstruction()}\n\nCurrent page viewed by user: ${String(currentPath || 'home')}.\nRespond strictly in JSON matching the schema. Include up to 3 relevant portal route slugs in suggestedRoutePaths when helpful.`,
+            systemInstruction: `${buildSanctuarySystemInstruction()}\n\nCurrent page viewed by user: ${String(currentPath || 'home')}.\nAnswer general questions directly in the visitor’s language, even outside yoga. Recommend relevant AtmaSaadhaan offerings only when genuinely useful; never pressure, invent details, diagnose or promise cures. For serious health concerns recommend appropriate professional help. Respond strictly in JSON matching the schema. Include up to 3 relevant portal route slugs in suggestedRoutePaths when helpful.`,
             responseMimeType: 'application/json',
             responseSchema: {
               type: Type.OBJECT,
@@ -2105,6 +2105,40 @@ export function createApiApp(): express.Express {
     store.emailLogs = [logEntry, ...(store.emailLogs || [])].slice(0, 100);
     return logEntry;
   }
+
+  const guideEmailCooldown = new Map<string, number>();
+  app.post('/api/ai/guide-record', async (req, res) => {
+    const { profile, messages, consent } = req.body || {};
+    const name = String(profile?.name || '').trim().slice(0, 120);
+    const country = String(profile?.country || '').trim().slice(0, 100);
+    const phone = String(profile?.phone || '').trim().slice(0, 40);
+    const email = String(profile?.email || '').trim().slice(0, 160);
+    if (consent !== true || !name || !country || !/^[+0-9 ()-]{7,40}$/.test(phone) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !Array.isArray(messages)) {
+      return res.status(400).json({error:'Please provide valid contact details and consent.'});
+    }
+    const key = req.ip || 'unknown';
+    const now = Date.now();
+    for (const [k,v] of guideEmailCooldown) if (now-v > 60000) guideEmailCooldown.delete(k);
+    if (guideEmailCooldown.has(key)) return res.status(429).json({error:'Please wait one minute before retrying.'});
+    guideEmailCooldown.set(key, now);
+    const transcript = messages.slice(-100).map((m: any) => (m?.role === 'user' ? 'Visitor: ' : 'Guide: ') + String(m?.text || '').slice(0,4000)).join('\n\n').slice(0,60000);
+    const body = ['AtmaSaadhaan Guide conversation', 'Name: '+name, 'Country: '+country, 'Phone: '+phone, 'Email: '+email, 'Consent: confirmed', 'Date: '+new Date().toISOString(), '', transcript].join('\n');
+    try {
+      if (isResendConfigured()) {
+        const r = await fetch('https://api.resend.com/emails', {method:'POST', headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'}, body:JSON.stringify({from:resolveResendFromAddress(process.env.RESEND_FROM_EMAIL,process.env.SMTP_FROM_EMAIL),to:[resolveRecipientEmail()],subject:'AtmaSaadhaan Guide conversation',text:body}),signal:AbortSignal.timeout(12000)});
+        if (r.ok) return res.json({ok:true});
+      }
+      if (isSmtpConfigured()) {
+        const user = process.env.GMAIL_SMTP_USER || process.env.SMTP_USER || resolveRecipientEmail();
+        const pass = process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS;
+        const port = Number(process.env.SMTP_PORT || 465);
+        const transport = nodemailer.createTransport(process.env.SMTP_HOST ? {host:process.env.SMTP_HOST,port,secure:port===465,auth:{user,pass}} : {service:'gmail',auth:{user,pass}});
+        await transport.sendMail({from:process.env.SMTP_FROM_EMAIL || user,to:resolveRecipientEmail(),subject:'AtmaSaadhaan Guide conversation',text:body});
+        return res.json({ok:true});
+      }
+    } catch { /* Do not expose email credentials or visitor data. */ }
+    return res.status(503).json({error:'Conversation delivery unavailable. Please retry before closing.'});
+  });
 
   app.get('/api/notifications/events', (_req, res) => {
     const store = readStore();
