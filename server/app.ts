@@ -2123,18 +2123,22 @@ export function createApiApp(): express.Express {
     const body = ['AtmaSaadhaan Guide conversation', 'Name: '+name, 'Country: '+country, 'Phone: '+phone, 'Email: '+email, 'Consent: confirmed', 'Date: '+new Date().toISOString(), '', transcript].join('\n');
     try {
       if (isResendConfigured()) {
-        const r = await fetch('https://api.resend.com/emails', {method:'POST', headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'}, body:JSON.stringify({from:resolveResendFromAddress(process.env.RESEND_FROM_EMAIL,process.env.SMTP_FROM_EMAIL),to:[resolveRecipientEmail()],subject:'AtmaSaadhaan Guide conversation',text:body}),signal:AbortSignal.timeout(12000)});
+        const r = await fetch('https://api.resend.com/emails', {method:'POST', headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'}, body:JSON.stringify({from:resolveResendFromAddress(process.env.RESEND_FROM_EMAIL,process.env.SMTP_FROM_EMAIL),to:['AtmaSaadhaan@gmail.com'],subject:'AtmaSaadhaan Guide conversation',text:body}),signal:AbortSignal.timeout(12000)});
         if (r.ok) return res.json({ok:true});
+        console.warn('Guide email Resend rejected:', r.status);
       }
+    } catch { console.warn('Guide email Resend request failed'); }
+    try {
       if (isSmtpConfigured()) {
         const user = process.env.GMAIL_SMTP_USER || process.env.SMTP_USER || resolveRecipientEmail();
         const pass = process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS;
         const port = Number(process.env.SMTP_PORT || 465);
         const transport = nodemailer.createTransport(process.env.SMTP_HOST ? {host:process.env.SMTP_HOST,port,secure:port===465,auth:{user,pass}} : {service:'gmail',auth:{user,pass}});
-        await transport.sendMail({from:process.env.SMTP_FROM_EMAIL || user,to:resolveRecipientEmail(),subject:'AtmaSaadhaan Guide conversation',text:body});
+        await transport.sendMail({from:process.env.SMTP_FROM_EMAIL || user,to:'AtmaSaadhaan@gmail.com',subject:'AtmaSaadhaan Guide conversation',text:body});
         return res.json({ok:true});
       }
-    } catch { /* Do not expose email credentials or visitor data. */ }
+    } catch (err) { console.warn('Guide SMTP delivery failed:', (err as {code?:string})?.code || 'unknown'); }
+    guideEmailCooldown.delete(key);
     return res.status(503).json({error:'Conversation delivery unavailable. Please retry before closing.'});
   });
 
