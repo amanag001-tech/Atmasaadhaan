@@ -14,6 +14,7 @@ export function getLiveFormats(book: BookItem, now: Date = new Date()): BookForm
 
 /** A book is live once at least one edition is live. Books with no edition list are live unless flagged upcoming. */
 export function isBookLive(book: BookItem, now: Date = new Date()): boolean {
+  if (isMudrashastraPart9(book) && now < new Date('2027-02-01T00:00:00+05:30')) return false;
   if (book.formats && book.formats.length > 0) {
     return getLiveFormats(book, now).length > 0;
   }
@@ -28,8 +29,20 @@ export function getFormatUrl(book: BookItem, fmt: BookFormatOption): string {
 export function splitBooks(books: BookItem[], now: Date = new Date()) {
   const live: BookItem[] = [];
   const upcoming: BookItem[] = [];
-  for (const book of books) {
+  let part9Seen = false;
+  for (const original of books) {
+    if (isMudrashastraPart9(original) && part9Seen) continue;
+    if (isMudrashastraPart9(original)) part9Seen = true;
+    const book = isMudrashastraPart9(original) ? enrichPart9(original, now) : original;
     (isBookLive(book, now) ? live : upcoming).push(book);
   }
   return { live, upcoming };
+}
+
+function isMudrashastraPart9(book: BookItem): boolean {
+  return /mudrashastra/i.test(book.title) && /(?:part|book|vol(?:ume)?\.?)\s*9\b/i.test(book.title.normalize('NFKC'));
+}
+function enrichPart9(book: BookItem, now: Date): BookItem {
+  const upcoming = now < new Date('2027-02-01T00:00:00+05:30');
+  return {...book, title:'Mudrashastra: The Science of Sacred Gestures (Part 9)', description:'Volume 9 explores the transition from meditation to union and the Tantric path, integrating sacred Mudras with Mantra, ritual and living awareness. Detailed practice guidance covers gestures such as Sumukha and Surabhi Mudra, their symbolism, preparation, technique, awareness and precautions, emphasizing gradual development rather than mechanical practice.', chapters:['From Meditation to Union','The Tantric Path','Tantric Mudras: Mantra and Ritual Integration','Sumukha and Surabhi Mudra'], excerpt:['Explore the integration of sacred gestures, mantra, ritual and awareness as practice moves from structure toward experience.'], ...(upcoming ? {upcoming:true,tag:'Upcoming',statusBadge:'Upcoming',publishedMonth:'February 2027',priceDisplay:'Coming February 2027',usdDisplay:'Coming February 2027',formats:(book.formats || []).map(f=>({...f,available:false}))} : {})};
 }
