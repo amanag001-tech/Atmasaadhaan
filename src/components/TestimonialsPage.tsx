@@ -640,7 +640,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
                       selected ? 'text-on-primary/85' : 'text-on-surface-variant/75'
                     }`}
                   >
-                    ({counts[tab.id]})
+                    ({tab.id === 'google' ? googleListing.userRatingCount : counts[tab.id]})
                   </span>
                 </button>
               );
@@ -673,6 +673,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
           </div>
         </div>
 
+        {activeCategory === 'google' && <div className="mb-5 text-sm text-on-surface-variant flex flex-wrap items-center justify-between gap-3"><span>Showing {counts.google} available individual reviews of {googleListing.userRatingCount} reported on Google. Saved reviews remain visible when live sync is unavailable.</span><a className="text-primary underline font-semibold" href={googleListing.reviewsUri || OFFICIAL_LINKS.googleListing} target="_blank" rel="noopener noreferrer">Read all reviews on Google ↗</a></div>}
         {/* Stories Grid */}
         {filteredStories.length === 0 ? (
           <div className="bg-surface-container rounded-2xl p-10 border border-outline-variant/20 text-center flex flex-col items-center gap-4">
