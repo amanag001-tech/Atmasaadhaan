@@ -3,6 +3,14 @@
   "userRatingCount": 22,
   "reviews": [
     {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT2xCbk1rOU1aa1I2YUZORWFVSkJhWEJPV2kxR1QzYxAB",
+      "author": "casting Mukesh",
+      "rating": 5,
+      "text": "One of the best Healing and Spiritual awakening Institute",
+      "date": "19 hours ago",
+      "publishTime": "2026-12-07T07:27:44Z"
+    },
+    {
       "id": "owner-confirmed-casting-mukesh-dec-2026",
       "author": "casting Mukesh",
       "rating": 5,
@@ -138,6 +146,5 @@
       "publishTime": "2025-05-26T16:23:17Z"
     }
   ],
-  "syncedAt": "2026-12-07T05:58:09.496Z",
-  "snapshotSource": "Owner-confirmed Google review screenshot and existing review export"
+  "syncedAt": "2026-12-08T02:50:50.560Z"
 }
