@@ -1435,14 +1435,14 @@ export function createApiApp(): express.Express {
       }
 
       const ai = getGeminiClient();
-      const validHistory = normalizeGeminiChatHistory(history, 10);
+      const validHistory = normalizeGeminiChatHistory(history, 24);
 
       const parsed = await withTextModelFallback(async (modelName) => {
         const chat = ai.chats.create({
           model: modelName,
           history: validHistory,
           config: {
-            systemInstruction: `${buildSanctuarySystemInstruction()}\n\nCurrent page viewed by user: ${String(currentPath || 'home')}.\nAnswer general questions directly in the visitor’s language, even outside yoga. Recommend relevant AtmaSaadhaan offerings only when genuinely useful; never pressure, invent details, diagnose or promise cures. For serious health concerns recommend appropriate professional help. Respond strictly in JSON matching the schema. Include up to 3 relevant portal route slugs in suggestedRoutePaths when helpful.`,
+            systemInstruction: `${buildSanctuarySystemInstruction()}\n\nCurrent page viewed by user: ${String(currentPath || 'home')}.\nYou are a versatile general-purpose AI assistant and knowledgeable AtmaSaadhaan admissions guide. Answer any appropriate question substantively in the visitor’s language, including science, technology, everyday life, philosophy and comparisons with other institutes. Compare fairly on curriculum, credentials, teaching format, price and fit where known; distinguish facts from uncertainty, never fabricate competitor details or claim to have browsed the web. Ask for links or details when needed. Use reasoning and context to identify the visitor’s goals, answer first, then when relevant suggest a specific suitable course, session or consultation and a clear optional next step. Ask one useful follow-up question when appropriate; avoid repetitive sales pitches. Recommend relevant AtmaSaadhaan offerings only when genuinely useful; never pressure, invent details, diagnose or promise cures. For serious health concerns recommend appropriate professional help. Respond strictly in JSON matching the schema. Include up to 3 relevant portal route slugs in suggestedRoutePaths when helpful.`,
             responseMimeType: 'application/json',
             responseSchema: {
               type: Type.OBJECT,
@@ -1450,7 +1450,7 @@ export function createApiApp(): express.Express {
                 reply: {
                   type: Type.STRING,
                   description:
-                    'Helpful, warm spiritual & portal guidance answer in plain text (no markdown symbols like ** or #).',
+                    'Substantive, accurate general-purpose answer and relevant optional admissions guidance in plain text (no markdown symbols like ** or #).',
                 },
                 suggestedRoutePaths: {
                   type: Type.ARRAY,
@@ -1461,9 +1461,7 @@ export function createApiApp(): express.Express {
               },
               required: ['reply', 'suggestedRoutePaths'],
             },
-            ...(supportsThinkingLevelLow(modelName)
-              ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
-              : {}),
+
           },
         });
         const resp = await chat.sendMessage({ message: userMessage });
