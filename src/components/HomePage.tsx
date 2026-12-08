@@ -1788,7 +1788,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     {googleListing.rating.toFixed(1)}
                   </span>
                   <span className="text-xs text-on-surface-variant">
-                    {googleListing.userRatingCount} Google Reviews · Live Sync
+                    {googleListing.userRatingCount} Google Reviews · {googleListing.syncSource === 'cached' ? 'Saved count' : 'Synced count'}
                   </span>
                 </div>
                 <a
