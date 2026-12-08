@@ -48,6 +48,10 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
   const [consent, setConsent] = useState(false);
   const [started, setStarted] = useState(false);
   const [ending, setEnding] = useState(false);
+  const [idleWarning, setIdleWarning] = useState(false);
+  const [activity, setActivity] = useState(0);
+  const [deliveryFailed, setDeliveryFailed] = useState(false);
+  const endingRef = useRef(false);
   const [recordStatus, setRecordStatus] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_GREETING]);
   const [input, setInput] = useState('');
@@ -206,19 +210,28 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
   };
 
   const handleReset = async () => {
-    if (!started || ending || loading) return;
-    setEnding(true); setError('');
+    if (!started || endingRef.current || loading) return;
+    endingRef.current = true; setEnding(true); setIdleWarning(false); setError('');
     try {
       const resp = await fetch('/api/ai/guide-record', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profile,consent,messages:messages.map(({role,text})=>({role,text}))})});
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || 'Unable to deliver conversation.');
       setRecordStatus('Thank you. Your conversation has been sent to the AtmaSaadhaan team.');
-      setStarted(false); setConsent(false); setProfile({name:'',country:'',phone:'',email:''});
+      setStarted(false); setDeliveryFailed(false); setConsent(false); setProfile({name:'',country:'',phone:'',email:''});
       setMessages([INITIAL_GREETING]); setLastFailedPrompt(''); setInput('');
-    } catch (err) { setError(err instanceof Error ? err.message : 'Please retry sending your conversation.'); }
-    finally { setEnding(false); }
+    } catch (err) { setDeliveryFailed(true); setOpen(true); setError(err instanceof Error ? err.message : 'Please retry sending your conversation.'); }
+    finally { endingRef.current = false; setEnding(false); }
   };
 
+  const endRef = useRef(handleReset);
+  useEffect(() => { endRef.current = handleReset; });
+  useEffect(() => {
+    setIdleWarning(false);
+    if (!started || loading || ending || deliveryFailed) return;
+    const warning = window.setTimeout(() => setIdleWarning(true), 45000);
+    const finish = window.setTimeout(() => { void endRef.current(); }, 60000);
+    return () => { window.clearTimeout(warning); window.clearTimeout(finish); };
+  }, [started, loading, ending, activity, deliveryFailed, messages.length]);
   const handleOpenAudioStudio = () => {
     setOpen(false);
     if (currentPath !== 'home') {
@@ -296,7 +309,7 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
             {recordStatus && <p role="status" className="text-sm">{recordStatus}</p>}
             <p className="text-sm">Namaste! Introduce yourself to begin. This is an AI-powered guide.</p>
             {(['name','country','phone','email'] as const).map(field=><label key={field} className="text-xs flex flex-col gap-1">{{name:'Full name',country:'Country',phone:'Contact number (with country code)',email:'Email address'}[field]}<input required maxLength={field==='email'?160:120} type={field==='email'?'email':field==='phone'?'tel':'text'} pattern={field==='phone'?'[+0-9 ()-]{7,40}':undefined} value={profile[field]} onChange={e=>setProfile(prev=>({...prev,[field]:e.target.value}))} className="p-2 rounded-lg border border-outline-variant/25 bg-surface-container-low"/></label>)}
-            <label className="flex gap-2 text-xs"><input required type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>I agree that my contact details and conversation will be emailed to the AtmaSaadhaan team for guidance and follow-up. Please avoid sharing confidential medical or financial details.</label>
+            <label className="flex gap-2 text-xs"><input required type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>I agree that my contact details and conversation will be emailed to the AtmaSaadhaan team for guidance and follow-up when I end the chat or after 60 seconds of inactivity. Please avoid sharing confidential medical or financial details.</label>
             <button className="rounded-full p-3 bg-primary-container text-on-primary text-sm" type="submit">Start Conversation</button>
           </form> : <>
           {/* Messages */}
@@ -400,6 +413,7 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
             )}
           </div>
 
+          {idleWarning && <div role="status" className="p-2 text-xs text-on-surface bg-surface-container-high">This conversation will end in 15 seconds and your record will be emailed. <button type="button" className="underline font-semibold" onClick={()=>setActivity(v=>v+1)}>Keep chatting</button></div>}
           {/* Input */}
           <form
             onSubmit={handleSubmit}
@@ -412,21 +426,21 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
               id="ai-help-chat-input"
               type="text"
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(e) => { setInput(e.target.value); setActivity(v=>v+1); }}
               placeholder="Ask anything..."
-              disabled={loading}
+              disabled={loading || ending || deliveryFailed}
               className="flex-1 px-3.5 py-2.5 rounded-full bg-surface-container border border-outline-variant/25 text-xs sm:text-sm text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary"
             />
             <button
               type="submit"
-              disabled={loading || !input.trim()}
+              disabled={loading || ending || deliveryFailed || !input.trim()}
               aria-label="Send message to AI assistant"
               className="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center hover:bg-secondary-container hover:text-on-secondary-container disabled:opacity-50 transition-colors shrink-0"
             >
               <Send className="w-4 h-4" />
             </button>
           </form>
-          <button type="button" disabled={ending || loading} onClick={()=>void handleReset()} className="p-2 text-xs text-primary underline">{ending ? "Sending record..." : "End Conversation & Send Record"}</button>
+          <button type="button" disabled={ending || loading} onClick={()=>void handleReset()} className="p-2 text-xs text-primary underline">{ending ? "Sending record..." : deliveryFailed ? "Retry Sending Record" : "End Conversation & Send Record"}</button>
           </>}
         </div>
       )}
