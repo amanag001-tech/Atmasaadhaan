@@ -1,7 +1,14 @@
 {
   "rating": 5,
-  "userRatingCount": 21,
+  "userRatingCount": 22,
   "reviews": [
+    {
+      "id": "owner-confirmed-casting-mukesh-dec-2026",
+      "author": "casting Mukesh",
+      "rating": 5,
+      "text": "One of the best Healing and Spiritual awakening Institute",
+      "date": "December 2026"
+    },
     {
       "id": "Ci9DQUlRQUNvZENodHljRjlvT25CWGFXRnVWazU2UmpWdldteDRkSEZ6VlY5ZmVXYxAB",
       "author": "Real Sanatani",
@@ -131,5 +138,6 @@
       "publishTime": "2025-05-26T16:23:17Z"
     }
   ],
-  "syncedAt": "2026-12-07T05:58:09.496Z"
+  "syncedAt": "2026-12-07T05:58:09.496Z",
+  "snapshotSource": "Owner-confirmed Google review screenshot and existing review export"
 }
