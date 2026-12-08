@@ -8,7 +8,6 @@ import {
   RefreshCw,
   Send,
   Sparkles,
-  Trash2,
   Volume2,
   X,
 } from 'lucide-react';
@@ -45,6 +44,11 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
   onNavigate,
 }) => {
   const [open, setOpen] = useState(false);
+  const [profile, setProfile] = useState({name:'',country:'',phone:'',email:''});
+  const [consent, setConsent] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [ending, setEnding] = useState(false);
+  const [recordStatus, setRecordStatus] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_GREETING]);
   const [input, setInput] = useState('');
   const [lastFailedPrompt, setLastFailedPrompt] = useState('');
@@ -61,7 +65,7 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
 
   const sendMessage = async (textToSend: string, appendUserMsg = true) => {
     const clean = textToSend.trim();
-    if (!clean || loading) return;
+    if (!clean || loading || !started || ending) return;
 
     const priorConversation = messages.filter((m) => m.id !== 'welcome-msg');
     const historyForApi: Array<{ role: 'user' | 'model'; text: string }> = [];
@@ -201,10 +205,18 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
     void sendMessage(input);
   };
 
-  const handleReset = () => {
-    setMessages([INITIAL_GREETING]);
-    setError('');
-    setLastFailedPrompt('');
+  const handleReset = async () => {
+    if (!started || ending || loading) return;
+    setEnding(true); setError('');
+    try {
+      const resp = await fetch('/api/ai/guide-record', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profile,consent,messages:messages.map(({role,text})=>({role,text}))})});
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Unable to deliver conversation.');
+      setRecordStatus('Thank you. Your conversation has been sent to the AtmaSaadhaan team.');
+      setStarted(false); setConsent(false); setProfile({name:'',country:'',phone:'',email:''});
+      setMessages([INITIAL_GREETING]); setLastFailedPrompt(''); setInput('');
+    } catch (err) { setError(err instanceof Error ? err.message : 'Please retry sending your conversation.'); }
+    finally { setEnding(false); }
   };
 
   const handleOpenAudioStudio = () => {
@@ -262,11 +274,12 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
               <button
                 type="button"
                 onClick={handleReset}
-                aria-label="Reset AI chat conversation"
-                title="Clear conversation"
+                aria-label="End conversation and send record"
+                title="End conversation and send record"
+                disabled={!started || ending || loading}
                 className="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <span className="text-xs">End</span>
               </button>
               <button
                 type="button"
@@ -279,6 +292,13 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
             </div>
           </div>
 
+          {!started ? <form className="flex-1 overflow-y-auto p-4 flex flex-col gap-3" onSubmit={e=>{e.preventDefault();if(consent){setStarted(true);setRecordStatus('');}}}>
+            {recordStatus && <p role="status" className="text-sm">{recordStatus}</p>}
+            <p className="text-sm">Namaste! Introduce yourself to begin. This is an AI-powered guide.</p>
+            {(['name','country','phone','email'] as const).map(field=><label key={field} className="text-xs flex flex-col gap-1">{{name:'Full name',country:'Country',phone:'Contact number (with country code)',email:'Email address'}[field]}<input required maxLength={field==='email'?160:120} type={field==='email'?'email':field==='phone'?'tel':'text'} pattern={field==='phone'?'[+0-9 ()-]{7,40}':undefined} value={profile[field]} onChange={e=>setProfile(prev=>({...prev,[field]:e.target.value}))} className="p-2 rounded-lg border border-outline-variant/25 bg-surface-container-low"/></label>)}
+            <label className="flex gap-2 text-xs"><input required type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>I agree that my contact details and conversation will be emailed to the AtmaSaadhaan team for guidance and follow-up. Please avoid sharing confidential medical or financial details.</label>
+            <button className="rounded-full p-3 bg-primary-container text-on-primary text-sm" type="submit">Start Conversation</button>
+          </form> : <>
           {/* Messages */}
           <div
             ref={scrollRef}
@@ -406,6 +426,8 @@ export const AiHelpChatbox: React.FC<AiHelpChatboxProps> = ({
               <Send className="w-4 h-4" />
             </button>
           </form>
+          <button type="button" disabled={ending || loading} onClick={()=>void handleReset()} className="p-2 text-xs text-primary underline">{ending ? "Sending record..." : "End Conversation & Send Record"}</button>
+          </>}
         </div>
       )}
 
