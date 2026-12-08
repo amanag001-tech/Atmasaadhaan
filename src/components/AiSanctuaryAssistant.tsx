@@ -24,6 +24,18 @@ const INTENTIONS = [
   'Become a Certified Yoga or Meditation Teacher',
   'Energy Healing (Reiki, Chakra & Sound)',
   'Kundalini Awakening & Deeper Inner Clarity',
+  'Yoga Postures, Flexibility & Mobility',
+  'Meditation, Concentration & Emotional Balance',
+  'Yoga Nidra, Rest & Relaxation',
+  'Reiki Training & Personal Energy Practice',
+  'Chakra Awareness & Grounding',
+  'Sound Healing & Relaxation',
+  'Kundalini Yoga or Activation Facilitator Training',
+  'Mindfulness & Daily Awareness',
+  'Swar Vigyan & Breath Awareness',
+  'Astrology & Spiritual Self-Reflection',
+  'Personal Mentorship & Spiritual Growth',
+  'Other — describe your goal below',
 ];
 
 const PRACTICE_STYLES = [
@@ -53,6 +65,7 @@ export const AiSanctuaryAssistant: React.FC<AiSanctuaryAssistantProps> = ({
 
   // Pathway Recommender State
   const [intention, setIntention] = useState(INTENTIONS[0]);
+  const [customGoal, setCustomGoal] = useState('');
   const [experience, setExperience] = useState('Beginner');
   const [dailyMinutes, setDailyMinutes] = useState('20 minutes daily');
   const [recLoading, setRecLoading] = useState(false);
@@ -96,7 +109,7 @@ export const AiSanctuaryAssistant: React.FC<AiSanctuaryAssistantProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
-        body: JSON.stringify({ intention, experience, dailyMinutes }),
+        body: JSON.stringify({ intention: [intention, customGoal.trim()].filter(Boolean).join(' — '), experience, dailyMinutes }),
       });
       const rawText = await resp.text();
       let data: { error?: unknown; recommendation?: unknown } = {};
@@ -320,6 +333,7 @@ export const AiSanctuaryAssistant: React.FC<AiSanctuaryAssistantProps> = ({
                 </select>
               </div>
 
+              <label className="flex flex-col gap-1 text-xs font-semibold">Tell us more about your goal (optional)<textarea maxLength={1000} value={customGoal} onChange={e => setCustomGoal(e.target.value)} className="p-3 rounded-xl bg-surface-container border border-outline-variant/25" placeholder="Describe what you would like support with" /></label>
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1.5">
                   <label
@@ -373,7 +387,7 @@ export const AiSanctuaryAssistant: React.FC<AiSanctuaryAssistantProps> = ({
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4" />
-                    <span>Get AI Pathway Recommendation</span>
+                    <span>Get Pathway Recommendation</span>
                   </>
                 )}
               </button>
