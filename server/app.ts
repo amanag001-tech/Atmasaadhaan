@@ -708,7 +708,11 @@ async function syncGoogleListingReviews(
         signal: AbortSignal.timeout(8000),
       });
 
-      if (!detailsResp.ok) googleSyncError = `Google Places API returned HTTP ${detailsResp.status}.`;
+      if (!detailsResp.ok) {
+        const errorBody = await detailsResp.json().catch(() => null);
+        const reason = String(errorBody?.error?.details?.find((d: any) => typeof d?.reason === 'string')?.reason || errorBody?.error?.status || '').replace(/[^A-Z0-9_]/g,'').slice(0,100);
+        googleSyncError = `Google Places API returned HTTP ${detailsResp.status}${reason ? ` (${reason})` : ''}.`;
+      }
       if (detailsResp.status === 429 || detailsResp.status === 403 || detailsResp.status === 400) {
         googlePlacesErrorCooldownUntilMs = Date.now() + 5 * 60 * 1000;
       } else if (detailsResp.ok) {
