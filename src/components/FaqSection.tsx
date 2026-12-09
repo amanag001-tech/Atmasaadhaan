@@ -20,6 +20,13 @@ const FILTER_TABS: { id: FilterTab; label: string }[] = [
   { id: '51-day-program', label: '51-Day Program' },
   { id: 'energy-exchange', label: 'Energy Exchange' },
   { id: 'session-logistics', label: 'Session Logistics' },
+  { id: 'yoga-ttc', label: 'Yoga TTC' },
+  { id: 'breath-meditation', label: 'Pranayama, Meditation & Mindfulness' },
+  { id: 'kundalini-chakra', label: 'Kundalini, Chakra & KAP' },
+  { id: 'reiki-sound', label: 'Reiki & Sound Healing' },
+  { id: 'yoga-nidra', label: 'Yoga Nidra' },
+  { id: 'personal-sessions', label: '1-on-1 & Astrology' },
+  { id: 'enrollment', label: 'Enrollment & Safety' },
 ];
 
 export const FaqSection: React.FC<FaqSectionProps> = ({ onNavigate }) => {
@@ -28,7 +35,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ onNavigate }) => {
 
   const visibleFaqs = useMemo(() => {
     if (activeFilter === 'all') {
-      return HOME_FAQS;
+      return HOME_FAQS.slice(0, 8);
     }
     return HOME_FAQS.filter((item) => item.category === activeFilter);
   }, [activeFilter]);
@@ -101,7 +108,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ onNavigate }) => {
 
         {/* Accordion List */}
         <div className="flex flex-col gap-3" data-testid="faq-list">
-          {visibleFaqs.map((faq) => {
+          {visibleFaqs.slice(0, 8).map((faq) => {
             const isOpen = openFaqId === faq.id;
             const panelId = `${faq.id}-panel`;
             const buttonId = `${faq.id}-button`;
@@ -166,6 +173,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ onNavigate }) => {
             </span>
           </p>
           <div className="flex flex-wrap items-center gap-2.5">
+            <button type="button" onClick={() => onNavigate('faq')} className="px-4 py-2 rounded-full bg-primary-container text-on-primary text-xs font-semibold">View All FAQs</button>
             <button
               type="button"
               onClick={() => onNavigate('programs-and-sunday-seva')}
