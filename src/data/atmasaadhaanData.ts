@@ -1638,7 +1638,7 @@ export const BOOKS: BookItem[] = [
         priceInr: 0,
         usdDisplay: '$0.00 (Included)',
         note: 'Kindle Unlimited',
-        available: false,
+        available: true,
       },
       {
         type: 'kindle-ebook',
