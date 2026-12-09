@@ -266,6 +266,19 @@ function AppContent({
   const [lastBlogSyncAt, setLastBlogSyncAt] = useState<string>('');
 
   const [books, setBooks] = useState<BookItem[]>(BOOKS);
+  const ensurePart9 = (incoming: BookItem[]): BookItem[] => {
+    const seed = BOOKS.find(book => book.id === 'mudrashastra-book-9');
+    if (!seed) return incoming;
+    const matches = (book: BookItem) => /mudrashastra/i.test(book.title) && /(?:part|book|vol(?:ume)?\.?)\s*9\b/i.test(book.title.normalize('NFKC'));
+    if (!incoming.some(matches)) return [...incoming, seed];
+    let seen = false;
+    return incoming.flatMap(book => {
+      if (!matches(book)) return [book];
+      if (seen) return [];
+      seen = true;
+      return [{...seed, ...book, coverImage: seed.coverImage}];
+    });
+  };
   const [bookFeedUrl, setBookFeedUrl] = useState<string>(
     OFFICIAL_LINKS.amazonBooks
   );
@@ -346,7 +359,7 @@ function AppContent({
       .then((data) => {
         if (!active || !data) return;
         if (Array.isArray(data.books) && data.books.length > 0) {
-          setBooks(data.books);
+          setBooks(ensurePart9(data.books));
         }
         if (typeof data.bookFeedUrl === 'string' && data.bookFeedUrl) {
           setBookFeedUrl(data.bookFeedUrl);
@@ -428,7 +441,7 @@ function AppContent({
         .then((data) => {
           if (!active || !data) return;
           if (Array.isArray(data.books) && data.books.length > 0) {
-            setBooks(data.books);
+            setBooks(ensurePart9(data.books));
           }
           if (typeof data.bookFeedUrl === 'string' && data.bookFeedUrl) {
             setBookFeedUrl(data.bookFeedUrl);
@@ -760,7 +773,7 @@ function AppContent({
     });
     if (resp.ok) {
       const data = await resp.json();
-      if (Array.isArray(data.books)) setBooks(data.books);
+      if (Array.isArray(data.books)) setBooks(ensurePart9(data.books));
       if (typeof data.bookFeedUrl === 'string') setBookFeedUrl(data.bookFeedUrl);
       if (typeof data.lastBookSyncAt === 'string') {
         setLastBookSyncAt(data.lastBookSyncAt);
@@ -913,7 +926,7 @@ function AppContent({
     });
     if (resp.ok) {
       const data = await resp.json();
-      if (Array.isArray(data.books)) setBooks(data.books);
+      if (Array.isArray(data.books)) setBooks(ensurePart9(data.books));
     }
   };
 
@@ -923,7 +936,7 @@ function AppContent({
     });
     if (resp.ok) {
       const data = await resp.json();
-      if (Array.isArray(data.books)) setBooks(data.books);
+      if (Array.isArray(data.books)) setBooks(ensurePart9(data.books));
     }
   };
 
