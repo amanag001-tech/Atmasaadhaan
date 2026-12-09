@@ -27,6 +27,7 @@ export const ALL_INDEXABLE_PATHS: PagePath[] = [
   'introduction-institute',
   'about-institute',
   'about-founder',
+  'dream-project',
   'ttc-courses',
   'yoga-ttc',
   'pranayama',
@@ -811,6 +812,8 @@ export function buildRouteSeoMetadata(
         jsonLd: buildGlobalJsonLdGraph(baseUrl),
       };
 
+    case 'dream-project':
+      return { title: fitSeoTitle('Dream Project | AtmaSaadhaan Mountain Campus'), description: fitSeoDescription('Explore the proposed 1,000-acre sacred mountain university with waterfalls, 20 campus zones and interactive aerial views.'), canonicalUrl, ogType: 'website', imageUrl: defaultImage, jsonLd: buildGlobalJsonLdGraph(baseUrl) };
     case 'about-founder':
       return {
         title: fitSeoTitle('About the Teacher & Indian Lineage | Chandra P Kediya'),
