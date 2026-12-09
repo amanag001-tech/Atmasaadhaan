@@ -95,6 +95,7 @@ const VALID_PATHS: PagePath[] = [
   'introduction-institute',
   'about-institute',
   'about-founder',
+  'dream-project',
   'ttc-courses',
   'yoga-ttc',
   'pranayama',
@@ -1012,6 +1013,8 @@ function AppContent({
         return <AboutPage initialSection="introduction" onNavigate={navigate} />;
       case 'about-institute':
         return <AboutPage initialSection="institute" onNavigate={navigate} />;
+      case 'dream-project':
+        return <section className="max-w-7xl mx-auto px-4 py-8"><h1 className="text-3xl font-bold mb-3">AtmaSaadhaan Dream Project</h1><p className="mb-4 text-on-surface-variant">A proposed 1,000-acre sacred mountain university surrounded by natural waterfalls, forests and streams. Explore the conceptual campus below.</p><a className="underline text-primary" href="/dream-campus-explorer.html" target="_blank" rel="noopener noreferrer">Open full-screen campus explorer</a><iframe title="AtmaSaadhaan interactive mountain campus" src="/dream-campus-explorer.html" loading="lazy" className="w-full rounded-xl border border-outline-variant mt-4" style={{height:'min(85vh, 1000px)',minHeight:560}} /><p className="mt-4 text-sm text-on-surface-variant">Future vision only. No site has been acquired or surveyed; all capacities and models are conceptual.</p></section>;
       case 'about-founder':
         return <AboutPage initialSection="founder" onNavigate={navigate} />;
       case 'ttc-courses':
