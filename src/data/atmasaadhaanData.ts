@@ -2201,4 +2201,335 @@ export const HOME_FAQS: FaqItem[] = [
     answer:
       'You only need a quiet corner at home, a yoga mat or firm chair cushion, comfortable loose clothing, a stable internet connection with camera/microphone on Zoom, and a light blanket for Yoga Nidra relaxation. For Sound Healing TTC, singing bowls can be sourced locally with our sizing guide before Level 2.',
   },
+  ...[
+  {
+    "id": "faq-yoga-ttc-1",
+    "category": "yoga-ttc",
+    "categoryLabel": "Yoga Teacher Training",
+    "question": "Which yoga teacher training level should I choose?",
+    "answer": "Start with a foundational course if you are new to yoga or teaching. Advanced training is better suited to students with relevant prior study. Contact us with your experience to confirm the appropriate level and prerequisites."
+  },
+  {
+    "id": "faq-yoga-ttc-2",
+    "category": "yoga-ttc",
+    "categoryLabel": "Yoga Teacher Training",
+    "question": "Can I enroll if I am not flexible?",
+    "answer": "Yes. Yoga training is about learning safe movement, alignment, breath and awareness, not achieving advanced postures. Discuss injuries or mobility limitations before enrollment."
+  },
+  {
+    "id": "faq-yoga-ttc-3",
+    "category": "yoga-ttc",
+    "categoryLabel": "Yoga Teacher Training",
+    "question": "Will I learn how to teach a class?",
+    "answer": "Teacher training combines personal practice with teaching methodology. Check your chosen syllabus for sequencing, cueing, anatomy, assessment and practicum requirements."
+  },
+  {
+    "id": "faq-yoga-ttc-4",
+    "category": "yoga-ttc",
+    "categoryLabel": "Yoga Teacher Training",
+    "question": "Can I study for personal growth without becoming a teacher?",
+    "answer": "Yes. You can study to deepen your own practice even if you do not intend to teach."
+  },
+  {
+    "id": "faq-yoga-ttc-5",
+    "category": "yoga-ttc",
+    "categoryLabel": "Yoga Teacher Training",
+    "question": "Are manuals and assessments included?",
+    "answer": "Study resources and assessment requirements vary by course. Review the selected course details and confirm what is included before registering."
+  },
+  {
+    "id": "faq-breath-meditation-1",
+    "category": "breath-meditation",
+    "categoryLabel": "Pranayama, Meditation & Mindfulness",
+    "question": "What is the difference between pranayama and meditation?",
+    "answer": "Pranayama works with conscious breathing; meditation develops attention and awareness. They complement one another and can be studied separately."
+  },
+  {
+    "id": "faq-breath-meditation-2",
+    "category": "breath-meditation",
+    "categoryLabel": "Pranayama, Meditation & Mindfulness",
+    "question": "Can I learn pranayama without yoga experience?",
+    "answer": "Yes. Begin with gentle breathing under guidance and progress gradually rather than attempting advanced retention immediately."
+  },
+  {
+    "id": "faq-breath-meditation-3",
+    "category": "breath-meditation",
+    "categoryLabel": "Pranayama, Meditation & Mindfulness",
+    "question": "What if breathwork makes me dizzy?",
+    "answer": "Stop the technique, return to natural breathing and rest. Do not force breath retention. Seek medical advice for persistent or severe symptoms and inform your teacher."
+  },
+  {
+    "id": "faq-breath-meditation-4",
+    "category": "breath-meditation",
+    "categoryLabel": "Pranayama, Meditation & Mindfulness",
+    "question": "Do I need to stop thinking during meditation?",
+    "answer": "No. Meditation involves noticing thoughts and returning attention gently, rather than forcing the mind to become blank."
+  },
+  {
+    "id": "faq-breath-meditation-5",
+    "category": "breath-meditation",
+    "categoryLabel": "Pranayama, Meditation & Mindfulness",
+    "question": "What is Swar Vigyan?",
+    "answer": "Swar Vigyan is a traditional yogic study of breath flow, nostril patterns and their relationship to practice and daily awareness. It is not a medical diagnostic method."
+  },
+  {
+    "id": "faq-breath-meditation-6",
+    "category": "breath-meditation",
+    "categoryLabel": "Pranayama, Meditation & Mindfulness",
+    "question": "Can I study mindfulness for everyday life?",
+    "answer": "Yes. Mindfulness practices can be integrated into ordinary activities, work and relationships without requiring advanced yoga postures."
+  },
+  {
+    "id": "faq-kundalini-chakra-1",
+    "category": "kundalini-chakra",
+    "categoryLabel": "Kundalini, Chakra Healing & KAP",
+    "question": "How is Kundalini Yoga different from KAP?",
+    "answer": "Kundalini Yoga uses structured yogic practices such as movement, breath and meditation. Kundalini Activation Process (KAP) focuses on guided experiential practice and facilitation. Explore the respective training syllabi to choose your path."
+  },
+  {
+    "id": "faq-kundalini-chakra-2",
+    "category": "kundalini-chakra",
+    "categoryLabel": "Kundalini, Chakra Healing & KAP",
+    "question": "What is Shaktipaath?",
+    "answer": "Shaktipaath is traditionally understood as transmission of spiritual energy or grace. Experiences differ, and no particular sensation or awakening is guaranteed."
+  },
+  {
+    "id": "faq-kundalini-chakra-3",
+    "category": "kundalini-chakra",
+    "categoryLabel": "Kundalini, Chakra Healing & KAP",
+    "question": "Will Kundalini awaken in one session?",
+    "answer": "No specific awakening, timeline or spiritual outcome can be guaranteed. The emphasis is on gradual practice, awareness and integration."
+  },
+  {
+    "id": "faq-kundalini-chakra-4",
+    "category": "kundalini-chakra",
+    "categoryLabel": "Kundalini, Chakra Healing & KAP",
+    "question": "What if I feel nothing during a session?",
+    "answer": "Sensations are not a requirement for meaningful practice. You do not need to imitate movements or force an experience."
+  },
+  {
+    "id": "faq-kundalini-chakra-5",
+    "category": "kundalini-chakra",
+    "categoryLabel": "Kundalini, Chakra Healing & KAP",
+    "question": "Can I practice if I have anxiety or a mental health condition?",
+    "answer": "Discuss your history with your clinician and facilitator before intensive breathwork or activation. Gentle alternatives may be more appropriate. Stop if distressed; these practices do not replace mental health care."
+  },
+  {
+    "id": "faq-kundalini-chakra-6",
+    "category": "kundalini-chakra",
+    "categoryLabel": "Kundalini, Chakra Healing & KAP",
+    "question": "Can I learn chakra healing without prior experience?",
+    "answer": "Foundational study introduces the traditional chakra framework and relevant practices. Confirm the prerequisites for advanced practitioner training."
+  },
+  {
+    "id": "faq-kundalini-chakra-7",
+    "category": "kundalini-chakra",
+    "categoryLabel": "Kundalini, Chakra Healing & KAP",
+    "question": "What should I do after an intense experience?",
+    "answer": "Rest, eat normally, stay hydrated and return to gentle everyday activities. Seek professional medical support for severe or persistent symptoms."
+  },
+  {
+    "id": "faq-reiki-sound-1",
+    "category": "reiki-sound",
+    "categoryLabel": "Reiki & Sound Healing",
+    "question": "Do I need experience to learn Reiki?",
+    "answer": "Foundational Reiki training is intended to introduce the practice. Confirm level prerequisites before enrolling in advanced certification."
+  },
+  {
+    "id": "faq-reiki-sound-2",
+    "category": "reiki-sound",
+    "categoryLabel": "Reiki & Sound Healing",
+    "question": "Can Reiki be practiced online or at a distance?",
+    "answer": "Distance Reiki is part of some Reiki traditions and may be explored in online training. Evidence does not establish it as a treatment for disease."
+  },
+  {
+    "id": "faq-reiki-sound-3",
+    "category": "reiki-sound",
+    "categoryLabel": "Reiki & Sound Healing",
+    "question": "Do I need to buy singing bowls before joining?",
+    "answer": "Confirm equipment requirements for your chosen level before buying instruments. Beginners can first learn the fundamentals of sound and listening."
+  },
+  {
+    "id": "faq-reiki-sound-4",
+    "category": "reiki-sound",
+    "categoryLabel": "Reiki & Sound Healing",
+    "question": "Can sound healing be uncomfortable?",
+    "answer": "Yes, particularly with sound sensitivity, tinnitus or migraines. Tell the facilitator beforehand, request lower volume and stop if uncomfortable."
+  },
+  {
+    "id": "faq-reiki-sound-5",
+    "category": "reiki-sound",
+    "categoryLabel": "Reiki & Sound Healing",
+    "question": "Can Reiki or sound healing replace medical treatment?",
+    "answer": "No. These are complementary wellness practices and should not replace diagnosis, medication or treatment prescribed by a qualified clinician."
+  },
+  {
+    "id": "faq-yoga-nidra-1",
+    "category": "yoga-nidra",
+    "categoryLabel": "Yoga Nidra",
+    "question": "How is Yoga Nidra different from ordinary sleep?",
+    "answer": "Yoga Nidra is guided relaxation involving systematic attention and awareness. Falling asleep can happen, but it is not the sole purpose of the practice."
+  },
+  {
+    "id": "faq-yoga-nidra-2",
+    "category": "yoga-nidra",
+    "categoryLabel": "Yoga Nidra",
+    "question": "Do I need to lie flat?",
+    "answer": "No. A supported reclining or seated position may be suitable if lying flat is uncomfortable."
+  },
+  {
+    "id": "faq-yoga-nidra-3",
+    "category": "yoga-nidra",
+    "categoryLabel": "Yoga Nidra",
+    "question": "Can I learn to guide Yoga Nidra sessions?",
+    "answer": "Yoga Nidra training is available for those wishing to deepen practice and develop guidance skills. Check the syllabus and certification requirements."
+  },
+  {
+    "id": "faq-yoga-nidra-4",
+    "category": "yoga-nidra",
+    "categoryLabel": "Yoga Nidra",
+    "question": "What is a Sankalpa?",
+    "answer": "A Sankalpa is a short, meaningful intention used in some Yoga Nidra traditions. It is not a guarantee of a particular outcome."
+  },
+  {
+    "id": "faq-personal-sessions-1",
+    "category": "personal-sessions",
+    "categoryLabel": "One-on-One Healing & Astrology",
+    "question": "How do I choose the right personal session?",
+    "answer": "Share your goals and relevant limitations through the personal session inquiry. We can help you choose among yoga, breathwork, meditation, Reiki, chakra healing, sound healing, Yoga Nidra, Kundalini guidance and astrology."
+  },
+  {
+    "id": "faq-personal-sessions-2",
+    "category": "personal-sessions",
+    "categoryLabel": "One-on-One Healing & Astrology",
+    "question": "What happens in my first private session?",
+    "answer": "The session begins with discussion of your goals and relevant background, followed by suitable guided practice or consultation. You can ask questions and request adjustments."
+  },
+  {
+    "id": "faq-personal-sessions-3",
+    "category": "personal-sessions",
+    "categoryLabel": "One-on-One Healing & Astrology",
+    "question": "Can I request a gentler practice or stop at any time?",
+    "answer": "Yes. Participation is voluntary. Tell the facilitator about discomfort and pause or stop whenever needed."
+  },
+  {
+    "id": "faq-personal-sessions-4",
+    "category": "personal-sessions",
+    "categoryLabel": "One-on-One Healing & Astrology",
+    "question": "How many sessions will I need?",
+    "answer": "There is no universal number. Choose further sessions based on your goals, comfort and experience; no guaranteed healing timeline is offered."
+  },
+  {
+    "id": "faq-personal-sessions-5",
+    "category": "personal-sessions",
+    "categoryLabel": "One-on-One Healing & Astrology",
+    "question": "What details are needed for Vedic astrology or Lal-Kitab?",
+    "answer": "Provide your birth date, birth time and birthplace as accurately as possible, along with your questions. Mention uncertainty in birth time."
+  },
+  {
+    "id": "faq-personal-sessions-6",
+    "category": "personal-sessions",
+    "categoryLabel": "One-on-One Healing & Astrology",
+    "question": "Can astrology guarantee marriage, wealth or health outcomes?",
+    "answer": "No. Astrology is a traditional interpretive practice, not a scientifically reliable prediction method. Use it for reflection rather than replacing medical, legal or financial advice."
+  },
+  {
+    "id": "faq-personal-sessions-7",
+    "category": "personal-sessions",
+    "categoryLabel": "One-on-One Healing & Astrology",
+    "question": "Are private sessions recorded?",
+    "answer": "Confirm recording arrangements and consent before the session. Do not assume a recording will be available."
+  },
+  {
+    "id": "faq-personal-sessions-8",
+    "category": "personal-sessions",
+    "categoryLabel": "One-on-One Healing & Astrology",
+    "question": "Can I reschedule a private appointment?",
+    "answer": "Contact the team as early as possible. Confirm the applicable rescheduling and cancellation terms before payment."
+  },
+  {
+    "id": "faq-enrollment-1",
+    "category": "enrollment",
+    "categoryLabel": "Enrollment, Support & Safety",
+    "question": "How do I register for a course or program?",
+    "answer": "Open the relevant course or program page, review the details and follow its registration instructions. Contact us if you need help choosing a course."
+  },
+  {
+    "id": "faq-enrollment-2",
+    "category": "enrollment",
+    "categoryLabel": "Enrollment, Support & Safety",
+    "question": "Can I pay in installments?",
+    "answer": "Installment options may be available for eligible teacher training courses. Confirm the current payment terms before enrolling."
+  },
+  {
+    "id": "faq-enrollment-3",
+    "category": "enrollment",
+    "categoryLabel": "Enrollment, Support & Safety",
+    "question": "Are fees refundable if I cannot attend?",
+    "answer": "Refund and cancellation terms depend on the offering. Request the applicable written terms before paying."
+  },
+  {
+    "id": "faq-enrollment-4",
+    "category": "enrollment",
+    "categoryLabel": "Enrollment, Support & Safety",
+    "question": "Can I join during pregnancy or with an injury?",
+    "answer": "Consult your healthcare professional and inform the teacher before joining. Some postures, breath retention and intensive practices may be unsuitable."
+  },
+  {
+    "id": "faq-enrollment-5",
+    "category": "enrollment",
+    "categoryLabel": "Enrollment, Support & Safety",
+    "question": "Is a certificate automatically issued after payment?",
+    "answer": "No. Certification depends on completing the applicable training and assessment requirements. Confirm the credential and its recognition with any employer or professional body."
+  },
+  {
+    "id": "faq-enrollment-6",
+    "category": "enrollment",
+    "categoryLabel": "Enrollment, Support & Safety",
+    "question": "Can I ask questions after enrolling?",
+    "answer": "Contact the team through the listed support channels. Confirm the support arrangements and duration for your chosen course."
+  },
+  {
+    "id": "faq-enrollment-7",
+    "category": "enrollment",
+    "categoryLabel": "Enrollment, Support & Safety",
+    "question": "What if I miss a class or my internet disconnects?",
+    "answer": "Contact the instructor to confirm replay availability, attendance requirements and any make-up options for your course."
+  },
+  {
+    "id": "faq-enrollment-8",
+    "category": "enrollment",
+    "categoryLabel": "Enrollment, Support & Safety",
+    "question": "Can I join from another country?",
+    "answer": "Online offerings welcome international students. Confirm your local session time, language, payment options and any course-specific requirements."
+  },
+  {
+    "id": "faq-51-day-program-1",
+    "category": "51-day-program",
+    "categoryLabel": "51-Day & 7-Day Programs",
+    "question": "What is the difference between the 51-day and 7-day programs?",
+    "answer": "The 51-day program explores a sustained chakra and Kundalini-oriented sadhana. The seven-day offerings focus on specific mantra practices such as Maha Mrityunjaya, Gayatri or Ram Naam Japa."
+  },
+  {
+    "id": "faq-51-day-program-2",
+    "category": "51-day-program",
+    "categoryLabel": "51-Day & 7-Day Programs",
+    "question": "Do I need to know Sanskrit mantras before joining?",
+    "answer": "No prior mastery is necessary for foundational mantra practice. Ask for pronunciation guidance and practice at a comfortable pace."
+  },
+  {
+    "id": "faq-51-day-program-3",
+    "category": "51-day-program",
+    "categoryLabel": "51-Day & 7-Day Programs",
+    "question": "Can I attend Sunday meditation before joining a longer program?",
+    "answer": "Yes. The donation-based Sunday Community Meditation offers an opportunity to experience guided practice and ask questions before choosing a longer program."
+  },
+  {
+    "id": "faq-51-day-program-4",
+    "category": "51-day-program",
+    "categoryLabel": "51-Day & 7-Day Programs",
+    "question": "What if I miss a day of sadhana?",
+    "answer": "Do not force yourself to double the practice. Contact the facilitator for guidance on resuming safely and confirm replay or make-up arrangements."
+  }
+],
 ];
