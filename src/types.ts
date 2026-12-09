@@ -401,7 +401,14 @@ export type FaqCategory =
   | '51-day-program'
   | 'energy-exchange'
   | 'session-logistics'
-  | 'international-overseas';
+  | 'international-overseas'
+  | 'yoga-ttc'
+  | 'breath-meditation'
+  | 'kundalini-chakra'
+  | 'reiki-sound'
+  | 'yoga-nidra'
+  | 'personal-sessions'
+  | 'enrollment';
 
 export interface FaqItem {
   id: string;
