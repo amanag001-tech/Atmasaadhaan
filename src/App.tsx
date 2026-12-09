@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { AboutPage } from './components/AboutPage';
+import { DreamProjectPage } from './components/DreamProjectPage';
 import { AiHelpChatbox } from './components/AiHelpChatbox';
 import { AudienceLandingPage, AudienceSlug } from './components/AudienceLandingPage';
 import { BlessingBanner } from './components/BlessingBanner';
@@ -1014,7 +1015,7 @@ function AppContent({
       case 'about-institute':
         return <AboutPage initialSection="institute" onNavigate={navigate} />;
       case 'dream-project':
-        return <section className="max-w-7xl mx-auto px-4 py-8"><h1 className="text-3xl font-bold mb-3">AtmaSaadhaan Dream Project</h1><p className="mb-4 text-on-surface-variant">A proposed 1,000-acre sacred mountain university surrounded by natural waterfalls, forests and streams. Explore the conceptual campus below.</p><a className="underline text-primary" href="/dream-campus-explorer.html" target="_blank" rel="noopener noreferrer">Open full-screen campus explorer</a><iframe title="AtmaSaadhaan interactive mountain campus" src="/dream-campus-explorer.html" loading="lazy" className="w-full rounded-xl border border-outline-variant mt-4" style={{height:'min(85vh, 1000px)',minHeight:560}} /><p className="mt-4 text-sm text-on-surface-variant">Future vision only. No site has been acquired or surveyed; all capacities and models are conceptual.</p></section>;
+        return <DreamProjectPage />;
       case 'about-founder':
         return <AboutPage initialSection="founder" onNavigate={navigate} />;
       case 'ttc-courses':
