@@ -14,6 +14,7 @@ export function getLiveFormats(book: BookItem, now: Date = new Date()): BookForm
 
 /** A book is live once at least one edition is live. Books with no edition list are live unless flagged upcoming. */
 export function isBookLive(book: BookItem, now: Date = new Date()): boolean {
+  if (isMudrashastraPart8(book) && book.upcoming) return false;
   if (isMudrashastraPart9(book) && now < new Date('2027-02-01T00:00:00+05:30')) return false;
   if (book.formats && book.formats.length > 0) {
     return getLiveFormats(book, now).length > 0;
@@ -42,7 +43,10 @@ export function splitBooks(books: BookItem[], now: Date = new Date()) {
   return { live, upcoming };
 }
 
-function isMudrashastraPart9(book: BookItem): boolean {
+export function isMudrashastraPart8(book: BookItem): boolean {
+  return /mudrashastra/i.test(book.title) && /(?:part|book|vol(?:ume)?\.?)\s*8\b/i.test(book.title.normalize('NFKC'));
+}
+export function isMudrashastraPart9(book: BookItem): boolean {
   return /mudrashastra/i.test(book.title) && /(?:part|book|vol(?:ume)?\.?)\s*9\b/i.test(book.title.normalize('NFKC'));
 }
 function enrichPart9(book: BookItem, now: Date): BookItem {
