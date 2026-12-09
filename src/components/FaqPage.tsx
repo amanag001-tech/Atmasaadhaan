@@ -26,6 +26,13 @@ const FAQ_TABS: { id: FaqFilter; label: string }[] = [
   { id: '51-day-program', label: '51-Day & 7-Day Programs' },
   { id: 'energy-exchange', label: 'USD, Discounts & Energy Exchange' },
   { id: 'session-logistics', label: 'Live Zoom & 1-on-1 Logistics' },
+  { id: 'yoga-ttc', label: 'Yoga TTC' },
+  { id: 'breath-meditation', label: 'Pranayama, Meditation & Mindfulness' },
+  { id: 'kundalini-chakra', label: 'Kundalini, Chakra & KAP' },
+  { id: 'reiki-sound', label: 'Reiki & Sound Healing' },
+  { id: 'yoga-nidra', label: 'Yoga Nidra' },
+  { id: 'personal-sessions', label: '1-on-1 & Astrology' },
+  { id: 'enrollment', label: 'Enrollment & Safety' },
 ];
 
 export const FaqPage: React.FC<FaqPageProps> = ({ onNavigate }) => {
@@ -60,7 +67,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({ onNavigate }) => {
           Frequently Asked Questions — Worldwide Online Yoga &amp; Healing
         </h1>
         <p className="text-[18px] text-on-surface-variant leading-relaxed">
-          Clear answers about Online Yoga Teacher Training from India certification, global time zones, USD tuition, 10% &amp; 20% seeker codes, Sunday Community Meditation, and 1-on-1 sessions.
+          Explore answers by training module, spiritual program, private session, certification, enrollment and safety.
         </p>
       </header>
 
@@ -102,7 +109,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({ onNavigate }) => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search certificates, time zones, USD, Sunday Seva, beginner readiness..."
+            placeholder="Search yoga, Reiki, Kundalini, certificates, fees, private sessions..."
             className="w-full pl-11 pr-10 py-3 rounded-2xl bg-surface-container border border-outline-variant/25 text-base text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary"
           />
           {searchQuery && (
