@@ -63,6 +63,7 @@ export const Header: React.FC<HeaderProps> = ({
     currentPath === 'introduction-institute' ||
     currentPath === 'about-institute' ||
     currentPath === 'about-founder' ||
+    currentPath === 'dream-project' ||
     currentPath === 'testimonials';
   const isProgramsPage =
     currentPath === 'programs-and-sunday-seva' ||
@@ -180,6 +181,7 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       About Founder
                     </AppLink>
+                    <AppLink to="dream-project" onNavigate={handleNav} className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:bg-surface-variant">Dream Project</AppLink>
                     <AppLink
                       to="testimonials"
                       onNavigate={handleNav}
@@ -533,6 +535,7 @@ export const Header: React.FC<HeaderProps> = ({
               {labels.aboutUs}
             </AppLink>
 
+            <AppLink to="dream-project" onNavigate={handleNav} className="text-left px-4 py-3 min-h-[44px] rounded-lg text-sm font-semibold text-on-surface-variant">Dream Project</AppLink>
             <AppLink
               to="ttc-courses"
               onNavigate={handleNav}
