@@ -21,7 +21,7 @@ interface SacredLocationMapProps {
 // Fixed business coordinates confirmed by the owner; no Places API lookup needed.
 const ATMA_COORDINATES = '22.721157486080642,88.3467084668411';
 const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(ATMA_COORDINATES)}&z=17&t=m&output=embed&iwloc=A`;
-const GOOGLE_MAPS_PIN_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ATMA_COORDINATES)}`;
+const GOOGLE_MAPS_PIN_URL = 'https://www.google.com/maps/place/Atmasaadhaan+-+From+Blockages+to+Bliss/@22.7210486,88.3441443,17z/data=!3m1!4b1!4m6!3m5!1s0x39f89b22a1944211:0xfc183e8b02e523af!8m2!3d22.7210437!4d88.3467192!16s%2Fg%2F11xdqdt9bc';
 
 export const SacredLocationMap: React.FC<SacredLocationMapProps> = ({
   compact = false,
