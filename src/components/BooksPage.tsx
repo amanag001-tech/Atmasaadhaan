@@ -14,7 +14,7 @@ import { BookFormatOption, BookItem } from '../types';
 import { BookCoverArt } from './BookCoverArt';
 import { BookExcerptModal } from './BookExcerptModal';
 import { convertUsdToInr, formatInr } from '../utils/pricing';
-import { getFormatUrl, getLiveFormats, splitBooks } from '../utils/bookStatus';
+import { getFormatUrl, getLiveFormats, splitBooks, isMudrashastraPart8, isMudrashastraPart9 } from '../utils/bookStatus';
 
 interface BooksPageProps {
   books: BookItem[];
@@ -124,6 +124,7 @@ export const BooksPage: React.FC<BooksPageProps> = ({
     : 'Recent';
 
   const renderBookCard = (book: BookItem, isLive: boolean) => {
+    const kindlePreorder = !isLive && (isMudrashastraPart8(book) || isMudrashastraPart9(book));
     const liveFormats = getLiveFormats(book);
     const chosen =
       liveFormats.find((f) => f.type === selectedFormatByBook[book.id]) ??
@@ -152,7 +153,7 @@ export const BooksPage: React.FC<BooksPageProps> = ({
               isLive ? 'bg-surface-container-lowest/90 text-tertiary' : 'bg-primary text-on-primary'
             }`}
           >
-            {isLive ? 'Live on Amazon' : 'Upcoming'}
+            {isLive ? 'Live on Amazon' : 'Pre-Order'}
           </span>
         </button>
 
@@ -240,10 +241,16 @@ export const BooksPage: React.FC<BooksPageProps> = ({
                 <span>Buy on Amazon</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
+            ) : kindlePreorder ? (
+              <>
+                <span className="text-xs font-semibold text-secondary">Kindle eBook · Kindle Unlimited</span>
+                {isMudrashastraPart9(book) && <span className="text-xs text-on-surface-variant">Release: February 2027</span>}
+                <a href={book.amazonUrl} target="_blank" rel="noopener noreferrer" className="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+                  <ShoppingCart className="w-4 h-4" /> Pre-Order on Amazon <ExternalLink className="w-3 h-3" />
+                </a>
+              </>
             ) : (
-              <span className="text-xs font-semibold text-secondary">
-                Coming soon — the Amazon buy link appears here automatically.
-              </span>
+              <span className="text-xs font-semibold text-secondary">Pre-order details coming soon.</span>
             )}
           </div>
         </div>
@@ -528,10 +535,10 @@ export const BooksPage: React.FC<BooksPageProps> = ({
         </div>
         <div className="bg-surface-container rounded-2xl p-5 border border-secondary/30 flex flex-col gap-1">
           <span className="font-serif text-2xl font-semibold text-secondary tabular-nums">
-            {upcomingBooks.length} Upcoming
+            {upcomingBooks.length} Pre-Order
           </span>
           <span className="text-xs text-on-surface-variant">
-            Buy links appear here automatically once a book is live
+            Reserve upcoming titles on Amazon
           </span>
         </div>
       </div>
@@ -547,7 +554,7 @@ export const BooksPage: React.FC<BooksPageProps> = ({
             id="upcoming-books-heading"
             className="font-serif text-3xl font-semibold text-on-surface"
           >
-            Upcoming books
+            Pre-Order Books
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {upcomingBooks.map((book) => renderBookCard(book, false))}
