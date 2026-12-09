@@ -15,12 +15,12 @@ export const BookCoverArt: React.FC<BookCoverArtProps> = ({
   book,
   className = '',
 }) => {
-  const [imgFailed, setImgFailed] = useState(false);
+  const [failedCover, setFailedCover] = useState<string | undefined>();
 
   const hasCustomCover =
     Boolean(book.coverImage) &&
     book.coverImage !== ASSETS.logo &&
-    !imgFailed;
+    failedCover !== book.coverImage;
 
   if (hasCustomCover) {
     return (
@@ -30,7 +30,9 @@ export const BookCoverArt: React.FC<BookCoverArtProps> = ({
         <img
           src={book.coverImage}
           alt={`${book.title} book cover by Chandra Prakash Kediya — AtmaSaadhaan`}
-          onError={() => setImgFailed(true)}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailedCover(book.coverImage)}
           className="w-full h-full object-contain"
         />
       </div>
