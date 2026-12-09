@@ -4,6 +4,7 @@ export type PagePath =
   | 'introduction-institute'
   | 'about-institute'
   | 'about-founder'
+  | 'dream-project'
   | 'ttc-courses'
   | 'yoga-ttc'
   | 'pranayama'
