@@ -1103,6 +1103,8 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
       preferredSlot: record.preferredSlot,
       amountInr: pricing.finalInr,
       amountUsd: pricing.finalUsd,
+      baseFeeInr: baseInr,
+      baseFeeUsd: baseUsd,
       amountLocal: displayFinalLocal,
       billingPeriod,
       courseDuration: mode === 'course-registration' ? currentTier.duration : undefined,
