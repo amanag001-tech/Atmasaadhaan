@@ -577,6 +577,18 @@ function AppContent({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const applyGatewayDiscount = (checkout: PaymentCheckoutContext): PaymentCheckoutContext => {
+    const originalPercent = checkout.originalDiscountPercent ?? checkout.discountPercent ?? 0;
+    const originalInr = checkout.originalDiscountedInr ?? checkout.amountInr;
+    const originalUsd = checkout.originalDiscountedUsd ?? checkout.amountUsd;
+    const reduced = checkout.kind === 'course' && checkout.discountApplied && originalPercent === 20 && checkout.gateway === 'emi';
+    const baseInr = checkout.baseFeeInr ?? Math.round(originalInr / .8);
+    const baseUsd = checkout.baseFeeUsd ?? Math.round(originalUsd / .8);
+    const amountInr = reduced ? baseInr - Math.round(baseInr * .1) : originalInr;
+    const amountUsd = reduced ? baseUsd - Math.round(baseUsd * .1) : originalUsd;
+    return {...checkout, originalDiscountPercent: originalPercent, originalDiscountedInr: originalInr, originalDiscountedUsd: originalUsd, amountInr, amountUsd, discountPercent: reduced ? 10 : originalPercent, amountLocal: checkout.currency === 'INR' ? amountInr : checkout.currency === 'USD' ? amountUsd : convertUsdToCurrency(amountUsd, checkout.currency, rates, rate)};
+  };
+
   const handleProceedToPayment = (checkout: PaymentCheckoutContext) => {
     const normalizedCurrency = normalizeCurrencyCode(checkout.currency || 'INR');
     const normalizedGateway = normalizeGatewaySelection(checkout.gateway, {
@@ -588,11 +600,11 @@ function AppContent({
       rate,
       rates,
     });
-    setPaymentCheckout({
+    setPaymentCheckout(applyGatewayDiscount({
       ...checkout,
       currency: normalizedCurrency,
       gateway: normalizedGateway,
-    });
+    }));
     navigate('payment');
   };
 
@@ -608,7 +620,7 @@ function AppContent({
         rate,
         rates,
       });
-      return { ...prev, gateway: nextGateway };
+      return applyGatewayDiscount({ ...prev, gateway: nextGateway });
     });
   };
 
@@ -633,13 +645,13 @@ function AppContent({
         rate,
         rates,
       });
-      return {
+      return applyGatewayDiscount({
         ...prev,
         currency: code,
         amountInr: nextInr,
         amountLocal: nextLocal,
         gateway: nextGateway,
-      };
+      });
     });
   };
 
