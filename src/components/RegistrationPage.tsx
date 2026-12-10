@@ -1105,6 +1105,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
       amountUsd: pricing.finalUsd,
       amountLocal: displayFinalLocal,
       billingPeriod,
+      courseDuration: mode === 'course-registration' ? currentTier.duration : undefined,
       currency: activeCurrency,
       discountApplied: pricing.applied,
       discountPercent: pricing.discountPercent,
@@ -3605,8 +3606,8 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                       </span>
                       <span className="text-xs text-on-surface-variant block">
                         {activeCurrency === 'INR'
-                          ? '3 Months (0% No-Cost) · 6 · 9 · 12 Month Installments via UPI'
-                          : '3 Months (0% No-Cost) · 6 · 9 · 12 Month Installments via PayPal / Wise (>$20/mo)'}
+                          ? 'Course-duration installments via UPI'
+                          : 'Course-duration installments via PayPal / eligible Wise payments'}
                       </span>
                     </div>
                   </div>
