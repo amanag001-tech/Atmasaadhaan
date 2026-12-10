@@ -1147,6 +1147,10 @@ ${renderHreflangs(loc)}
         )
       : [];
 
+  const registrationEntries = paths === ALL_INDEXABLE_PATHS ? COURSES.flatMap(course => [course.id, ...course.tiers.map(t => course.id + '/' + t.id)]).map(sub => {
+    const loc = cleanBase + '/course-registration/' + sub;
+    return '  <url><loc>' + loc + '</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>';
+  }) : [];
   const articleEntries = combinedPosts.map((post) => {
     const slug = post.slug || post.id;
     const loc = `${cleanBase}/blog/${encodeURIComponent(slug)}`;
@@ -1162,7 +1166,7 @@ ${renderHreflangs(loc)}
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[...entries, ...articleEntries].join('\n')}
+${[...entries, ...registrationEntries, ...articleEntries].join('\n')}
 </urlset>`;
 }
 
@@ -1240,6 +1244,17 @@ ${articleLines}
 `;
 }
 
+function buildRegistrationSeo(path: string, baseUrl: string): RouteSeoMetadata {
+  const [, courseId, tierId, ...rest] = path.replace(/^\/+|\/+$/g, '').split('/');
+  const course = COURSES.find(c => c.id === courseId);
+  const tier = course?.tiers.find(t => t.id === tierId);
+  const generic = buildRouteSeoMetadata('course-registration', baseUrl);
+  if (!course || rest.length || (tierId && !tier)) return generic;
+  const canonicalUrl = baseUrl + '/course-registration/' + course.id + (tier ? '/' + tier.id : '');
+  const name = course.title + (tier ? ' — ' + tier.label : '');
+  return {...generic, canonicalUrl, title: fitSeoTitle('Register: ' + name + ' | AtmaSaadhaan'), description: fitSeoDescription('Register for ' + name + '. ' + course.description), jsonLd: {'@context':'https://schema.org','@type':'WebPage',name,url:canonicalUrl}};
+}
+
 export function injectRouteSeoIntoHtml(
   htmlTemplate: string,
   requestPath: string,
@@ -1260,7 +1275,7 @@ export function injectRouteSeoIntoHtml(
       ? buildBlogArticleSeoMetadata(matchedPost, baseUrl)
       : buildRouteSeoMetadata('blog', baseUrl);
   } else if (cleanPath.startsWith('course-registration')) {
-    meta = buildRouteSeoMetadata('course-registration', baseUrl);
+    meta = buildRegistrationSeo(cleanPath, baseUrl);
   } else if (!cleanPath || cleanPath === 'home') {
     meta = buildRouteSeoMetadata('home', baseUrl);
   } else if (ALL_INDEXABLE_PATHS.includes(cleanPath as PagePath)) {
@@ -1392,7 +1407,7 @@ export function applyRouteSeoToDocument(
   const baseUrl = resolveSiteBaseUrl(undefined, window.location.origin);
   const meta = activeBlogPost
     ? buildBlogArticleSeoMetadata(activeBlogPost, baseUrl)
-    : buildRouteSeoMetadata(path, baseUrl);
+    : path === 'course-registration' ? buildRegistrationSeo(window.location.pathname, baseUrl) : buildRouteSeoMetadata(path, baseUrl);
 
   const imageAlt = activeBlogPost
     ? `${activeBlogPost.title} — ${activeBlogPost.author} | AtmaSaadhaan Blog`
