@@ -62,6 +62,11 @@ export type CurrencyMode = string;
 export type PaymentGateway = 'upi' | 'paypal' | 'wise' | 'card' | 'emi';
 
 export interface PaymentCheckoutContext {
+  originalDiscountedInr?: number;
+  originalDiscountedUsd?: number;
+  originalDiscountPercent?: number;
+  baseFeeInr?: number;
+  baseFeeUsd?: number;
   courseDuration?: string;
   gateway: PaymentGateway;
   kind: 'course' | 'program' | 'session' | 'seva';
