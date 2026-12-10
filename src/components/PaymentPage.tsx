@@ -542,6 +542,7 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({
 
           {activeGateway === 'emi' && emiAllowed && (
             <EmiOptionsPanel
+              courseDuration={checkout.courseDuration}
               amountInr={checkout.amountInr}
               amountUsd={checkout.amountUsd}
               currency={activeCurrency}
