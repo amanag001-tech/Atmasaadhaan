@@ -43,6 +43,7 @@ interface CardAndEmiPanelProps {
   itemTitle: string;
   referenceCode?: string;
   billingPeriod?: string;
+  courseDuration?: string;
   fullName?: string;
   email?: string;
   compact?: boolean;
@@ -833,18 +834,32 @@ export const EmiOptionsPanel: React.FC<CardAndEmiPanelProps> = ({
   itemTitle,
   referenceCode = 'ATMA-EMI',
   compact = false,
+  courseDuration,
 }) => {
   const { rates, rate } = useExchangeRate();
   const activeCurrency = normalizeCurrencyCode(currency);
   const isInrMode = activeCurrency === 'INR';
 
-  const plans = calculateEmiPlans(amountInr, amountUsd);
+  const duration = /^(\d+)\s*(days?|weeks?|months?|years?)$/i.exec((courseDuration || '').trim());
+  const count = duration ? Number(duration[1]) : 0;
+  const unit = duration?.[2].toLowerCase() || '';
+  const weekly = unit.startsWith('week');
+  const maxCount = weekly ? count : unit.startsWith('year') ? count * 12 : unit.startsWith('month') ? count : 0;
+  const plans = maxCount >= 2 ? (weekly ? [maxCount] : [2,3,6,9,12].filter(n => n <= maxCount)).map(n => ({
+    months: n, label: n + (weekly ? ' Weekly Payments' : ' Monthly Payments'),
+    annualInterestRate: 0, isZeroCost: true,
+    monthlyInr: Math.floor(amountInr * 100 / n) / 100,
+    monthlyUsd: Math.floor(amountUsd * 100 / n) / 100,
+    totalInr: amountInr, totalUsd: amountUsd,
+  })) : [];
+  const period = weekly ? 'week' : 'month';
   const [selectedMonths, setSelectedMonths] = useState<number>(3);
   const [emiRequested, setEmiRequested] = useState(false);
 
   const selectedPlan =
-    plans.find((p) => p.months === selectedMonths) || plans[0];
+    plans.find((p) => p.months === selectedMonths) || plans[plans.length - 1];
 
+  if (!selectedPlan) return <p className="text-sm">Installments are unavailable for this duration. Please choose full payment using another payment method.</p>;
   const wiseAllowedForInstallment =
     !isInrMode &&
     isWiseAllowedForPayment({
@@ -876,9 +891,9 @@ export const EmiOptionsPanel: React.FC<CardAndEmiPanelProps> = ({
       );
 
   const emiWhatsappUrl = `${OFFICIAL_LINKS.whatsappPrimary}?text=${encodeURIComponent(
-    `Namaste AtmaSaadhaan, I would like to enroll using the ${selectedPlan.months}-Month EMI Option for "${itemTitle}" (${selectedMonthlyDisplay} / ${formatUsd(
+    `Namaste AtmaSaadhaan, I would like to enroll using the ${selectedPlan.months}-payment ${period}ly installment option for "${itemTitle}" (${selectedMonthlyDisplay} / ${formatUsd(
       selectedPlan.monthlyUsd
-    )} per month, Ref: ${referenceCode}).`
+    )} per ${period}, Ref: ${referenceCode}).`
   )}`;
 
   return (
@@ -886,18 +901,18 @@ export const EmiOptionsPanel: React.FC<CardAndEmiPanelProps> = ({
       <div className="flex flex-col gap-2">
         <span className="text-[11px] font-bold uppercase tracking-widest text-tertiary inline-flex items-center gap-1.5">
           <CalendarClock className="w-3.5 h-3.5 text-tertiary" />
-          <span>Flexible EMI Options · 3 / 6 / 9 / 12 Months</span>
+          <span>Course-duration installment options</span>
         </span>
         <h3 className="font-serif text-2xl font-semibold text-on-surface">
-          Easy Monthly Installments for {totalDisplay}
+          Flexible Installments for {totalDisplay}
           {!isInrMode && activeCurrency !== 'USD'
             ? ` (${formatUsd(amountUsd)})`
             : ''}
         </h3>
         <p className="text-xs text-on-surface-variant leading-relaxed">
           {isInrMode
-            ? 'Start immediately with a 0% No-Cost 3-Month Ashram Split or 6–12 month EMI plan. In INR mode, pay your 1st installment directly via UPI QR below.'
-            : 'Start immediately with a 0% No-Cost 3-Month Ashram Split or 6–12 month EMI plan. Pay your 1st installment via PayPal or Card (Wise unlocks when installment is above $20 USD).'}
+            ? 'First payment is due at enrollment. Remaining payments are due at the beginning of each selected period, before course completion. No automatic debit.'
+            : 'First payment is due at enrollment. Remaining payments are due at the beginning of each selected period, before course completion. No automatic debit.'}
         </p>
       </div>
 
@@ -934,7 +949,7 @@ export const EmiOptionsPanel: React.FC<CardAndEmiPanelProps> = ({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-on-surface">
-                  {plan.months} Months EMI
+                  {plan.months} {weekly ? 'Weekly' : 'Monthly'} Payments
                 </span>
                 <span
                   className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
@@ -950,12 +965,12 @@ export const EmiOptionsPanel: React.FC<CardAndEmiPanelProps> = ({
                 {monthlyFormatted}
                 <span className="text-xs font-sans text-on-surface-variant font-normal">
                   {' '}
-                  / mo
+                  / {period}
                 </span>
               </div>
               <div className="text-xs font-semibold text-secondary tabular-nums">
                 {isInrMode
-                  ? `${formatUsd(plan.monthlyUsd)} / mo · Total ${totalPlanFormatted}`
+                  ? `${formatUsd(plan.monthlyUsd)} / ${period} · Total ${totalPlanFormatted}`
                   : `${formatUsd(plan.monthlyUsd)} / mo · Total ${totalPlanFormatted}`}
               </div>
             </button>
@@ -963,6 +978,7 @@ export const EmiOptionsPanel: React.FC<CardAndEmiPanelProps> = ({
         })}
       </div>
 
+      <p className="text-xs text-on-surface-variant">Final installment adjusts for rounding. Schedule assumes the course starts at or after enrollment; confirm actual start date with AtmaSaadhaan. All payments are manual.</p>
       {/* Selected EMI Installment Breakdown + Strict Rule-Filtered Immediate 1st Payment */}
       <div className="rounded-2xl bg-surface-container-low border border-tertiary/30 p-5 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1013,7 +1029,7 @@ export const EmiOptionsPanel: React.FC<CardAndEmiPanelProps> = ({
               className="w-full py-3 px-4 rounded-full bg-tertiary text-on-tertiary text-xs font-bold uppercase tracking-wider hover:bg-tertiary-fixed transition-colors inline-flex items-center justify-center gap-1.5"
             >
               <MessageCircle className="w-3.5 h-3.5" />
-              <span>Confirm {selectedPlan.months}-Mo INR EMI Plan</span>
+              <span>Confirm {selectedPlan.months}-payment INR Plan</span>
             </a>
           </>
         ) : (
@@ -1056,7 +1072,7 @@ export const EmiOptionsPanel: React.FC<CardAndEmiPanelProps> = ({
                 className="flex-1 min-w-[160px] py-2.5 px-4 rounded-full bg-surface-container-high border border-tertiary/30 text-tertiary text-xs font-bold uppercase tracking-wider hover:bg-tertiary hover:text-on-tertiary transition-colors inline-flex items-center justify-center gap-1.5"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
-                <span>Confirm {selectedPlan.months}-Mo EMI</span>
+                <span>Confirm {selectedPlan.months}-payment Plan</span>
               </a>
             </div>
 
