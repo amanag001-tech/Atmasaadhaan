@@ -6,6 +6,16 @@ export type PagePath =
   | 'about-founder'
   | 'dream-project'
   | 'ttc-courses'
+  | 'multidisciplinary-yttc'
+  | 'vinyasa-yttc'
+  | 'yin-yttc'
+  | 'chair-yttc'
+  | 'senior-yttc'
+  | 'childrens-yttc'
+  | 'chakra-yttc'
+  | 'holistic-wellness-yttc'
+  | 'prenatal-yttc'
+  | 'post-pregnancy-yttc'
   | 'yoga-ttc'
   | 'pranayama'
   | 'meditation'
@@ -100,6 +110,7 @@ export interface CourseTier {
 }
 
 export interface CourseItem {
+  specialized?: boolean;
   id: string;
   path: PagePath;
   title: string;
