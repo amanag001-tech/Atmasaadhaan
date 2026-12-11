@@ -606,7 +606,7 @@ export function buildRouteSeoMetadata(
       return {
         title: fitSeoTitle('Spiritual Energy Healing & 1-on-1 Sessions | AtmaSaadhaan'),
         description: fitSeoDescription(
-          'Book private Spiritual Energy Healing, Reiki, Chakra & Sound Healing, Live Online Pranayama Classes, and Lal-Kitab Astrology from $32 USD worldwide.'
+          'Book private Reiki, Chakra & Sound Healing, online Pranayama and Lal-Kitab Astrology worldwide with mutually coordinated timings.'
         ),
         canonicalUrl,
         ogType: 'website',
@@ -619,7 +619,7 @@ export function buildRouteSeoMetadata(
       return {
         title: fitSeoTitle('51-Day Sadhana & 7-Day Mantra Programs | AtmaSaadhaan'),
         description: fitSeoDescription(
-          'Join the 51-Day Sadhana ($249 USD), new 7-Day Mantra Meditations ($49.99 USD), or Sunday Community Meditation across EST, GMT, CET, AEST & IST.'
+          'Explore 51-Day Sadhana, 7-Day Mantra Meditation and Sunday Community Meditation. View current fees and availability during enrollment.'
         ),
         canonicalUrl,
         ogType: 'website',
@@ -704,7 +704,7 @@ export function buildRouteSeoMetadata(
       return {
         title: fitSeoTitle('Stress-Relief Yoga for Professionals | AtmaSaadhaan'),
         description: fitSeoDescription(
-          'Burnout recovery, desk spine release, Pranayama & Yoga Nidra sessions timed cleanly for EST, GMT, CET, AEST & IST working professionals.'
+          'Explore gentle yoga, Pranayama and Yoga Nidra for working professionals, with flexible scheduling across international time zones.'
         ),
         canonicalUrl,
         ogType: 'website',
@@ -857,7 +857,7 @@ export function buildRouteSeoMetadata(
       return {
         title: fitSeoTitle('FAQ — Online Yoga TTC, 7-Day & 51-Day | AtmaSaadhaan'),
         description: fitSeoDescription(
-          'Answers on Yoga TTC certification, EST/GMT/CET/AEST timings, USD fees, BLISS90/SHANTI10 discounts, 7-Day Mantras & 51-Day Sadhana.'
+          'Answers on Yoga TTC training, flexible international scheduling, enrollment, fees, meditation programs and personal sessions.'
         ),
         canonicalUrl,
         ogType: 'website',
