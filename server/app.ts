@@ -851,6 +851,25 @@ async function syncGoogleListingReviews(
 export function createApiApp(): express.Express {
   const app = express();
   app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  // Administrative endpoints are private by default. Never embed this token in client code.
+  app.use((req, res, next) => {
+    const p = req.path.toLowerCase().replace(/\/+$/, '');
+    const method = req.method.toUpperCase();
+    const privateRead = p === '/api/notifications/events' && (method === 'GET' || method === 'HEAD');
+    const privateWrite = !['GET','HEAD','OPTIONS'].includes(method) && (
+      /^\/api\/(blogs|bloggers|books|programs|google-reviews|sadhak-form)(\/|$)/.test(p) ||
+      /^\/api\/notifications\/(test-connection|dispatch-gmail)(\/|$)/.test(p)
+    );
+    const privateUpload = p.startsWith('/uploads/') || p === '/api/sadhak-uploads';
+    if (privateRead || privateWrite || privateUpload) {
+      res.setHeader('Cache-Control','private, no-store');
+      // Until verified server-side administrator authentication is configured,
+      // deny these operations rather than exposing student data or site editing.
+      return res.status(403).json({error:'Private operation requires administrator access.'});
+    }
+    next();
+  });
   app.use(express.json({ limit: '10mb' }));
 
   const resolveGeminiApiKey = () => {
