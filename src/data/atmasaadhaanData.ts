@@ -126,8 +126,8 @@ export const COURSES: CourseItem[] = [
       "id": "specialized",
       "label": "Specialized Training",
       "duration": "4 Weeks",
-      "priceUsd": 559,
-      "priceInr": convertUsdToInr(559),
+      "priceUsd": 249,
+      "priceInr": convertUsdToInr(249),
       "intro": "Integrate Hatha, Vinyasa, restorative practice and meditation into adaptable classes."
     }
   ],
@@ -176,8 +176,8 @@ export const COURSES: CourseItem[] = [
       "id": "specialized",
       "label": "Specialized Training",
       "duration": "2 Weeks",
-      "priceUsd": 299,
-      "priceInr": convertUsdToInr(299),
+      "priceUsd": 149,
+      "priceInr": convertUsdToInr(149),
       "intro": "Learn breath-led movement, progressive flows and creative sequencing."
     }
   ],
@@ -226,8 +226,8 @@ export const COURSES: CourseItem[] = [
       "id": "specialized",
       "label": "Specialized Training",
       "duration": "2 Weeks",
-      "priceUsd": 299,
-      "priceInr": convertUsdToInr(299),
+      "priceUsd": 149,
+      "priceInr": convertUsdToInr(149),
       "intro": "Explore quiet sustained postures, mindful awareness and individualized support."
     }
   ],
@@ -276,8 +276,8 @@ export const COURSES: CourseItem[] = [
       "id": "specialized",
       "label": "Specialized Training",
       "duration": "1 Week",
-      "priceUsd": 149,
-      "priceInr": convertUsdToInr(149),
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
       "intro": "Design accessible seated and supported yoga classes."
     }
   ],
@@ -326,8 +326,8 @@ export const COURSES: CourseItem[] = [
       "id": "specialized",
       "label": "Specialized Training",
       "duration": "1 Week",
-      "priceUsd": 149,
-      "priceInr": convertUsdToInr(149),
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
       "intro": "Adapt yoga to older adults with varied mobility and balance."
     }
   ],
@@ -376,8 +376,8 @@ export const COURSES: CourseItem[] = [
       "id": "specialized",
       "label": "Specialized Training",
       "duration": "1 Week",
-      "priceUsd": 149,
-      "priceInr": convertUsdToInr(149),
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
       "intro": "Create age-appropriate playful yoga and mindfulness classes."
     }
   ],
@@ -426,8 +426,8 @@ export const COURSES: CourseItem[] = [
       "id": "specialized",
       "label": "Specialized Training",
       "duration": "2 Weeks",
-      "priceUsd": 299,
-      "priceInr": convertUsdToInr(299),
+      "priceUsd": 149,
+      "priceInr": convertUsdToInr(149),
       "intro": "Study traditional chakra symbolism and integrate it into yoga and meditation."
     }
   ],
@@ -476,8 +476,8 @@ export const COURSES: CourseItem[] = [
       "id": "specialized",
       "label": "Specialized Training",
       "duration": "2 Weeks",
-      "priceUsd": 299,
-      "priceInr": convertUsdToInr(299),
+      "priceUsd": 149,
+      "priceInr": convertUsdToInr(149),
       "intro": "Integrate movement, relaxation and sustainable wellness habits within a yoga teaching scope."
     }
   ],
@@ -526,8 +526,8 @@ export const COURSES: CourseItem[] = [
       "id": "specialized",
       "label": "Specialized Training",
       "duration": "1 Week",
-      "priceUsd": 149,
-      "priceInr": convertUsdToInr(149),
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
       "intro": "Learn pregnancy-aware yoga adaptations and supportive relaxation."
     }
   ],
@@ -576,8 +576,8 @@ export const COURSES: CourseItem[] = [
       "id": "specialized",
       "label": "Specialized Training",
       "duration": "1 Week",
-      "priceUsd": 149,
-      "priceInr": convertUsdToInr(149),
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
       "intro": "Explore gradual return to yoga following childbirth with appropriate clinical clearance."
     }
   ],
