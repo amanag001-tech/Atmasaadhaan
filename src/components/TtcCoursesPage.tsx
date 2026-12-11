@@ -43,7 +43,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-16 flex flex-col gap-10">
       <Breadcrumbs
-        items={[{ label: 'All 11 TTC Courses' }]}
+        items={[{ label: 'All TTC Courses' }]}
         onNavigate={onNavigate}
       />
 
@@ -68,7 +68,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
               }}
               className="appearance-none pl-4 pr-9 py-2.5 min-h-[44px] rounded-full bg-surface-container border border-outline-variant/30 text-xs font-semibold text-on-surface focus:outline-none focus:border-primary cursor-pointer"
             >
-              <option value="">All 11 TTC Courses (Select Course)</option>
+              <option value="">All TTC Courses (Select Course)</option>
               {liveCourses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title} ({c.kicker})
@@ -97,7 +97,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
             Online Yoga Teacher Training from India · USA · UK · Europe · Australia
           </span>
           <h1 className="font-serif text-4xl lg:text-5xl font-semibold text-on-surface leading-tight">
-            Online Yoga Teacher Training from India &amp; 11 Sacred Certifications
+            Online Yoga Teacher Training from India &amp; Specialized & Foundational Training
           </h1>
           <p className="text-base text-on-surface-variant leading-relaxed">
             Study authentic Indian yoga lineage live on Zoom—including Yoga TTC, Live Online Pranayama Classes, Online Kundalini Awakening Course tracks, Meditation, and Spiritual Energy Healing. Use any course dropdown below to compare hours and levels. Tuition is clearly listed in USD ($) with live INR conversion (₹{rate}/$1 USD) and PayPal, Card, or Wise checkout.
@@ -110,21 +110,21 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
             <span>·</span>
             <span>Live Online (EST · GMT · CET · AEST) &amp; Kolkata</span>
             <span>·</span>
-            <span>100hr – 500hr &amp; Level 1 – Grand Master</span>
+            <span>50hr – 500hr &amp; Level 1 – Grand Master</span>
           </div>
         </div>
         <div className="lg:col-span-4 rounded-2xl overflow-hidden border border-primary/25 shadow-lg">
           <MasterPracticeVisual
             variant="yoga-ttc"
             className="h-56 w-full"
-            caption="11 Certified Disciplines · Chandra P Kediya"
+            caption="Yoga Teacher Training · Chandra P Kediya"
           />
         </div>
       </section>
 
       {/* 11 TTC Courses Grid with Interactive Drop Box Selector for Every Course */}
-      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {liveCourses.map((course) => {
+      {[false,true].map(specialized=><section key={String(specialized)} className="flex flex-col gap-5"><h2 className="font-serif text-3xl">{specialized?'Specialized Yoga Teacher Training':'Foundational & Advanced Teacher Training'}</h2><div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {liveCourses.filter(c=>Boolean(c.specialized)===specialized).map((course) => {
           const activeTierId =
             selectedTierByCourse[course.id] || course.tiers[0].id;
           const activeTier =
@@ -269,7 +269,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
             </article>
           );
         })}
-      </section>
+      </div></section>)}
 
       <MedicalDisclaimer />
     </div>
