@@ -112,12 +112,14 @@ export const COURSES: CourseItem[] = [
     path: 'yoga-ttc',
     title: 'Yoga TTC',
     shortTitle: 'Yoga',
-    kicker: '200hr · 300hr · 500hr',
+    kicker: '50hr · 100hr · 200hr · 300hr · 500hr',
     locationOrMode: 'Live Online Global & Kolkata',
     description:
       'Authentic Online Yoga Teacher Training from India covering classical Hatha & Ashtanga Asanas, Shatkarma, subtle anatomy, Patanjali Yoga Sutras, and live teaching practicum.',
     highlights: ['Asana Alignment', 'Shatkarma & Bandhas', 'Global Zoom + Replays'],
     tiers: [
+      { id: '50hr', label: '50hr Yoga TTC Foundation', duration: '1 Week', priceUsd: 149, priceInr: convertUsdToInr(149), intro: 'Introductory training in foundational Hatha asanas, safe alignment, basic pranayama, meditation, yoga philosophy and introductory teaching skills.' },
+      { id: '100hr', label: '100hr Yoga TTC Beginner', duration: '2 Weeks', priceUsd: 299, priceInr: convertUsdToInr(299), intro: 'Progressive foundational training in asana sequencing, anatomy, pranayama, meditation, yogic philosophy and supervised introductory teaching practice.' },
       {
         id: '200hr',
         label: '200hr Certified TTC',
@@ -145,7 +147,7 @@ export const COURSES: CourseItem[] = [
     ],
     accent: 'primary',
     fullOverview:
-      'Rooted in traditional yogic wisdom and guided from Kolkata and online worldwide, our Yoga TTC progresses systematically across 200hr, 300hr, and 500hr certifications. Seekers master classical Hatha alignment alongside Shatkarma purification, subtle-body Nadis, Bandhas, Mudras, and Patanjali’s Yoga Sutras.',
+      'Rooted in traditional yogic wisdom and guided from Kolkata and online worldwide, our Yoga TTC progresses systematically across 50hr, 100hr, 200hr, 300hr, and 500hr training levels. Seekers master classical Hatha alignment alongside Shatkarma purification, subtle-body Nadis, Bandhas, Mudras, and Patanjali’s Yoga Sutras.',
     curriculumModules: [
       {
         moduleNumber: '01',
@@ -166,8 +168,8 @@ export const COURSES: CourseItem[] = [
         ],
       },
     ],
-    prerequisites: 'Open to beginners (200hr) and certified teachers (300hr/500hr).',
-    certification: 'AtmaSaadhaan Certified Yoga Teacher Credential (200–500hr)',
+    prerequisites: 'Open to beginners (50hr, 100hr and 200hr) and certified teachers (300hr/500hr).',
+    certification: 'AtmaSaadhaan training certificate (50–100hr); Yoga Teacher Credential (200–500hr)',
     nextCohort: 'Monthly Batch · Kolkata Center & Live Zoom',
   },
   {
