@@ -20,11 +20,12 @@ import { Breadcrumbs } from './Breadcrumbs';
 import { MedicalDisclaimer } from './MedicalDisclaimer';
 
 interface TtcCoursesPageProps {
+  specializedOnly?: boolean;
   onNavigate: (path: PagePath, preselectId?: string) => void;
 }
 
 export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
-  onNavigate,
+  onNavigate, specializedOnly = false,
 }) => {
   const { rate, liveCourses } = useExchangeRate();
   const [selectedTierByCourse, setSelectedTierByCourse] = useState<
@@ -123,7 +124,8 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
       </section>
 
       {/* 11 TTC Courses Grid with Interactive Drop Box Selector for Every Course */}
-      {[false,true].map(specialized=><section key={String(specialized)} className="flex flex-col gap-5"><h2 className="font-serif text-3xl">{specialized?'Specialized Yoga Teacher Training':'Foundational & Advanced Teacher Training'}</h2><div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {!specializedOnly && <AppLink to="specialized-yoga-ttc" onNavigate={onNavigate} className="rounded-2xl border border-primary/30 bg-surface-container p-6 flex flex-col gap-3"><MasterPracticeVisual variant="yoga-ttc" compact className="h-44 w-full"/><h2 className="font-serif text-2xl">Specialized Yoga TTC</h2><p>Explore ten focused yoga teacher training disciplines, from Vinyasa and Yin to accessible and life-stage yoga.</p><span className="text-primary font-semibold">Explore specializations →</span></AppLink>}
+      {[specializedOnly].map(specialized=><section key={String(specialized)} className="flex flex-col gap-5"><h2 className="font-serif text-3xl">{specialized?'Specialized Yoga Teacher Training':'Foundational & Advanced Teacher Training'}</h2><div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {liveCourses.filter(c=>Boolean(c.specialized)===specialized).map((course) => {
           const activeTierId =
             selectedTierByCourse[course.id] || course.tiers[0].id;
