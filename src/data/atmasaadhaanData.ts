@@ -107,6 +107,507 @@ export const PERSONAL_SESSION_NAV_ITEMS: { label: string; path: PagePath }[] = [
 ];
 
 export const COURSES: CourseItem[] = [
+{
+  "id": "multidisciplinary-yttc",
+  "path": "multidisciplinary-yttc",
+  "title": "Multidisciplinary YTTC",
+  "shortTitle": "Multidisciplinary",
+  "kicker": "Specialized Yoga Training",
+  "specialized": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Integrate Hatha, Vinyasa, restorative practice and meditation into adaptable classes.",
+  "highlights": [
+    "Classical foundations",
+    "Comparative styles",
+    "Functional anatomy"
+  ],
+  "tiers": [
+    {
+      "id": "specialized",
+      "label": "Specialized Training",
+      "duration": "4 Weeks",
+      "priceUsd": 559,
+      "priceInr": convertUsdToInr(559),
+      "intro": "Integrate Hatha, Vinyasa, restorative practice and meditation into adaptable classes."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Integrate Hatha, Vinyasa, restorative practice and meditation into adaptable classes. Develop practical teaching skills through guided practice, reflection and supervised instruction.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundations & Practice",
+      "topics": [
+        "Classical foundations",
+        "Comparative styles",
+        "Functional anatomy"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Teaching & Application",
+      "topics": [
+        "Integrated sequencing",
+        "Inclusive modifications",
+        "Supervised teaching"
+      ]
+    }
+  ],
+  "prerequisites": "Foundational yoga experience recommended.",
+  "certification": "AtmaSaadhaan specialized training certificate upon successful completion; no external accreditation implied.",
+  "nextCohort": "Mutually coordinated according to student availability"
+},
+{
+  "id": "vinyasa-yttc",
+  "path": "vinyasa-yttc",
+  "title": "Vinyasa YTTC",
+  "shortTitle": "Vinyasa",
+  "kicker": "Specialized Yoga Training",
+  "specialized": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Learn breath-led movement, progressive flows and creative sequencing.",
+  "highlights": [
+    "Breath and movement",
+    "Transitions",
+    "Alignment"
+  ],
+  "tiers": [
+    {
+      "id": "specialized",
+      "label": "Specialized Training",
+      "duration": "2 Weeks",
+      "priceUsd": 299,
+      "priceInr": convertUsdToInr(299),
+      "intro": "Learn breath-led movement, progressive flows and creative sequencing."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Learn breath-led movement, progressive flows and creative sequencing. Develop practical teaching skills through guided practice, reflection and supervised instruction.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundations & Practice",
+      "topics": [
+        "Breath and movement",
+        "Transitions",
+        "Alignment"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Teaching & Application",
+      "topics": [
+        "Peak-pose planning",
+        "Pacing and cueing",
+        "Teaching practicum"
+      ]
+    }
+  ],
+  "prerequisites": "Foundational yoga experience recommended.",
+  "certification": "AtmaSaadhaan specialized training certificate upon successful completion; no external accreditation implied.",
+  "nextCohort": "Mutually coordinated according to student availability"
+},
+{
+  "id": "yin-yttc",
+  "path": "yin-yttc",
+  "title": "Yin YTTC",
+  "shortTitle": "Yin",
+  "kicker": "Specialized Yoga Training",
+  "specialized": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Explore quiet sustained postures, mindful awareness and individualized support.",
+  "highlights": [
+    "Yin principles",
+    "Anatomical variation",
+    "Props and safe holds"
+  ],
+  "tiers": [
+    {
+      "id": "specialized",
+      "label": "Specialized Training",
+      "duration": "2 Weeks",
+      "priceUsd": 299,
+      "priceInr": convertUsdToInr(299),
+      "intro": "Explore quiet sustained postures, mindful awareness and individualized support."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Explore quiet sustained postures, mindful awareness and individualized support. Develop practical teaching skills through guided practice, reflection and supervised instruction.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundations & Practice",
+      "topics": [
+        "Yin principles",
+        "Anatomical variation",
+        "Props and safe holds"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Teaching & Application",
+      "topics": [
+        "Sequencing",
+        "Mindful facilitation",
+        "Contraindications"
+      ]
+    }
+  ],
+  "prerequisites": "Foundational yoga experience recommended.",
+  "certification": "AtmaSaadhaan specialized training certificate upon successful completion; no external accreditation implied.",
+  "nextCohort": "Mutually coordinated according to student availability"
+},
+{
+  "id": "chair-yttc",
+  "path": "chair-yttc",
+  "title": "Chair YTTC",
+  "shortTitle": "Chair",
+  "kicker": "Specialized Yoga Training",
+  "specialized": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Design accessible seated and supported yoga classes.",
+  "highlights": [
+    "Chair setup",
+    "Seated mobility",
+    "Supported standing"
+  ],
+  "tiers": [
+    {
+      "id": "specialized",
+      "label": "Specialized Training",
+      "duration": "1 Week",
+      "priceUsd": 149,
+      "priceInr": convertUsdToInr(149),
+      "intro": "Design accessible seated and supported yoga classes."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Design accessible seated and supported yoga classes. Develop practical teaching skills through guided practice, reflection and supervised instruction.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundations & Practice",
+      "topics": [
+        "Chair setup",
+        "Seated mobility",
+        "Supported standing"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Teaching & Application",
+      "topics": [
+        "Adaptations",
+        "Fall prevention",
+        "Accessible teaching"
+      ]
+    }
+  ],
+  "prerequisites": "Foundational yoga experience recommended.",
+  "certification": "AtmaSaadhaan specialized training certificate upon successful completion; no external accreditation implied.",
+  "nextCohort": "Mutually coordinated according to student availability"
+},
+{
+  "id": "senior-yttc",
+  "path": "senior-yttc",
+  "title": "Senior YTTC",
+  "shortTitle": "Senior",
+  "kicker": "Specialized Yoga Training",
+  "specialized": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Adapt yoga to older adults with varied mobility and balance.",
+  "highlights": [
+    "Age-related changes",
+    "Balance and mobility",
+    "Safe modifications"
+  ],
+  "tiers": [
+    {
+      "id": "specialized",
+      "label": "Specialized Training",
+      "duration": "1 Week",
+      "priceUsd": 149,
+      "priceInr": convertUsdToInr(149),
+      "intro": "Adapt yoga to older adults with varied mobility and balance."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Adapt yoga to older adults with varied mobility and balance. Develop practical teaching skills through guided practice, reflection and supervised instruction.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundations & Practice",
+      "topics": [
+        "Age-related changes",
+        "Balance and mobility",
+        "Safe modifications"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Teaching & Application",
+      "topics": [
+        "Gentle sequencing",
+        "Screening and referral",
+        "Teaching practice"
+      ]
+    }
+  ],
+  "prerequisites": "Prior foundational yoga teacher training recommended; work within professional scope and seek appropriate specialist guidance.",
+  "certification": "AtmaSaadhaan specialized training certificate upon successful completion; no external accreditation implied.",
+  "nextCohort": "Mutually coordinated according to student availability"
+},
+{
+  "id": "childrens-yttc",
+  "path": "childrens-yttc",
+  "title": "Children's YTTC",
+  "shortTitle": "Children's",
+  "kicker": "Specialized Yoga Training",
+  "specialized": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Create age-appropriate playful yoga and mindfulness classes.",
+  "highlights": [
+    "Child development",
+    "Playful movement",
+    "Age-appropriate breathing"
+  ],
+  "tiers": [
+    {
+      "id": "specialized",
+      "label": "Specialized Training",
+      "duration": "1 Week",
+      "priceUsd": 149,
+      "priceInr": convertUsdToInr(149),
+      "intro": "Create age-appropriate playful yoga and mindfulness classes."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Create age-appropriate playful yoga and mindfulness classes. Develop practical teaching skills through guided practice, reflection and supervised instruction.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundations & Practice",
+      "topics": [
+        "Child development",
+        "Playful movement",
+        "Age-appropriate breathing"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Teaching & Application",
+      "topics": [
+        "Classroom management",
+        "Safeguarding and consent",
+        "Teaching practice"
+      ]
+    }
+  ],
+  "prerequisites": "Prior foundational yoga teacher training recommended; work within professional scope and seek appropriate specialist guidance.",
+  "certification": "AtmaSaadhaan specialized training certificate upon successful completion; no external accreditation implied.",
+  "nextCohort": "Mutually coordinated according to student availability"
+},
+{
+  "id": "chakra-yttc",
+  "path": "chakra-yttc",
+  "title": "Chakra YTTC",
+  "shortTitle": "Chakra",
+  "kicker": "Specialized Yoga Training",
+  "specialized": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study traditional chakra symbolism and integrate it into yoga and meditation.",
+  "highlights": [
+    "Traditional subtle-body models",
+    "Asana and breath",
+    "Mantra and mudra"
+  ],
+  "tiers": [
+    {
+      "id": "specialized",
+      "label": "Specialized Training",
+      "duration": "2 Weeks",
+      "priceUsd": 299,
+      "priceInr": convertUsdToInr(299),
+      "intro": "Study traditional chakra symbolism and integrate it into yoga and meditation."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study traditional chakra symbolism and integrate it into yoga and meditation. Develop practical teaching skills through guided practice, reflection and supervised instruction.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundations & Practice",
+      "topics": [
+        "Traditional subtle-body models",
+        "Asana and breath",
+        "Mantra and mudra"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Teaching & Application",
+      "topics": [
+        "Chakra-themed sequencing",
+        "Grounding",
+        "Ethical facilitation"
+      ]
+    }
+  ],
+  "prerequisites": "Foundational yoga experience recommended.",
+  "certification": "AtmaSaadhaan specialized training certificate upon successful completion; no external accreditation implied.",
+  "nextCohort": "Mutually coordinated according to student availability"
+},
+{
+  "id": "holistic-wellness-yttc",
+  "path": "holistic-wellness-yttc",
+  "title": "Holistic Wellness YTTC",
+  "shortTitle": "Holistic Wellness",
+  "kicker": "Specialized Yoga Training",
+  "specialized": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Integrate movement, relaxation and sustainable wellness habits within a yoga teaching scope.",
+  "highlights": [
+    "Yoga and lifestyle",
+    "Stress awareness",
+    "Rest and recovery"
+  ],
+  "tiers": [
+    {
+      "id": "specialized",
+      "label": "Specialized Training",
+      "duration": "2 Weeks",
+      "priceUsd": 299,
+      "priceInr": convertUsdToInr(299),
+      "intro": "Integrate movement, relaxation and sustainable wellness habits within a yoga teaching scope."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Integrate movement, relaxation and sustainable wellness habits within a yoga teaching scope. Develop practical teaching skills through guided practice, reflection and supervised instruction.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundations & Practice",
+      "topics": [
+        "Yoga and lifestyle",
+        "Stress awareness",
+        "Rest and recovery"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Teaching & Application",
+      "topics": [
+        "Wellness class design",
+        "Professional boundaries",
+        "Teaching practice"
+      ]
+    }
+  ],
+  "prerequisites": "Foundational yoga experience recommended.",
+  "certification": "AtmaSaadhaan specialized training certificate upon successful completion; no external accreditation implied.",
+  "nextCohort": "Mutually coordinated according to student availability"
+},
+{
+  "id": "prenatal-yttc",
+  "path": "prenatal-yttc",
+  "title": "Prenatal YTTC",
+  "shortTitle": "Prenatal",
+  "kicker": "Specialized Yoga Training",
+  "specialized": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Learn pregnancy-aware yoga adaptations and supportive relaxation.",
+  "highlights": [
+    "Trimester considerations",
+    "Screening and referral",
+    "Supported movement"
+  ],
+  "tiers": [
+    {
+      "id": "specialized",
+      "label": "Specialized Training",
+      "duration": "1 Week",
+      "priceUsd": 149,
+      "priceInr": convertUsdToInr(149),
+      "intro": "Learn pregnancy-aware yoga adaptations and supportive relaxation."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Learn pregnancy-aware yoga adaptations and supportive relaxation. Develop practical teaching skills through guided practice, reflection and supervised instruction.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundations & Practice",
+      "topics": [
+        "Trimester considerations",
+        "Screening and referral",
+        "Supported movement"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Teaching & Application",
+      "topics": [
+        "Gentle breathing",
+        "Contraindications",
+        "Safe class planning"
+      ]
+    }
+  ],
+  "prerequisites": "Prior foundational yoga teacher training recommended; work within professional scope and seek appropriate specialist guidance.",
+  "certification": "AtmaSaadhaan specialized training certificate upon successful completion; no external accreditation implied.",
+  "nextCohort": "Mutually coordinated according to student availability"
+},
+{
+  "id": "post-pregnancy-yttc",
+  "path": "post-pregnancy-yttc",
+  "title": "Post-Pregnancy YTTC",
+  "shortTitle": "Post-Pregnancy",
+  "kicker": "Specialized Yoga Training",
+  "specialized": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Explore gradual return to yoga following childbirth with appropriate clinical clearance.",
+  "highlights": [
+    "Postpartum recovery considerations",
+    "Pelvic floor awareness",
+    "Gentle mobility"
+  ],
+  "tiers": [
+    {
+      "id": "specialized",
+      "label": "Specialized Training",
+      "duration": "1 Week",
+      "priceUsd": 149,
+      "priceInr": convertUsdToInr(149),
+      "intro": "Explore gradual return to yoga following childbirth with appropriate clinical clearance."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Explore gradual return to yoga following childbirth with appropriate clinical clearance. Develop practical teaching skills through guided practice, reflection and supervised instruction.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundations & Practice",
+      "topics": [
+        "Postpartum recovery considerations",
+        "Pelvic floor awareness",
+        "Gentle mobility"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Teaching & Application",
+      "topics": [
+        "Progressive adaptation",
+        "Warning signs and referral",
+        "Supported teaching"
+      ]
+    }
+  ],
+  "prerequisites": "Prior foundational yoga teacher training recommended; work within professional scope and seek appropriate specialist guidance.",
+  "certification": "AtmaSaadhaan specialized training certificate upon successful completion; no external accreditation implied.",
+  "nextCohort": "Mutually coordinated according to student availability"
+},
+
   {
     id: 'yoga-ttc',
     path: 'yoga-ttc',
