@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -100,6 +100,12 @@ const GoogleMark: React.FC<{ className?: string }> = ({
   </svg>
 );
 
+function OfferingSlider({title,all,items,onNavigate}:{title:string;all:PagePath;items:{id:string;title:string;description:string;variant:ReturnType<typeof getCourseVisualVariant>;detail:PagePath;action:PagePath;preselect?:string;meta:string}[];onNavigate:HomePageProps['onNavigate']}) {
+  const track=useRef<HTMLDivElement>(null);
+  const move=(direction:number)=>{const el=track.current;if(el)el.scrollBy({left:direction*(el.firstElementChild?.getBoundingClientRect().width || el.clientWidth),behavior:'smooth'});};
+  return <section className="flex flex-col gap-5"><div className="flex flex-wrap items-center justify-between gap-3"><h3 className="font-serif text-2xl sm:text-3xl">{title}</h3><div className="flex items-center gap-2"><AppLink to={all} onNavigate={onNavigate} className="text-primary text-sm font-semibold px-3">View all →</AppLink><button type="button" aria-label={'Previous '+title} onClick={()=>move(-1)} className="rounded-full border border-primary/40 w-11 h-11 text-primary">←</button><button type="button" aria-label={'Next '+title} onClick={()=>move(1)} className="rounded-full bg-primary-container text-on-primary w-11 h-11">→</button></div></div><div ref={track} tabIndex={0} aria-label={title+' carousel'} className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-4 scroll-smooth">{items.map(item=><article key={item.id} className="snap-start shrink-0 w-[88%] sm:w-[48%] lg:w-[calc((100%-2.5rem)/3)] rounded-2xl overflow-hidden border border-outline-variant/25 bg-surface-container flex flex-col"><AppLink to={item.detail} onNavigate={onNavigate}><MasterPracticeVisual variant={item.variant} compact className="h-44 w-full"/></AppLink><div className="p-5 flex flex-col gap-3 flex-1"><span className="text-xs text-secondary font-semibold">{item.meta}</span><h4 className="font-serif text-xl font-semibold">{item.title}</h4><p className="text-sm text-on-surface-variant line-clamp-3">{item.description}</p><div className="mt-auto flex gap-3 items-center"><AppLink to={item.detail} onNavigate={onNavigate} className="text-primary text-sm">Details</AppLink><AppLink to={item.action} preselectId={item.preselect} onNavigate={onNavigate} className="rounded-full bg-primary-container text-on-primary px-5 py-2.5 text-sm font-semibold">{item.action==='session-booking'?'Book':item.action==='programs-and-sunday-seva'?'View program':'Enroll'} →</AppLink></div></div></article>)}</div><p className="text-xs text-on-surface-variant">Swipe or use the arrows to explore more.</p></section>;
+}
+
 export const HomePage: React.FC<HomePageProps> = ({
   onNavigate,
   programs,
@@ -112,12 +118,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   onPlaceDetailsSynced,
 }) => {
   const { rate, liveCourses, liveSessions } = useExchangeRate();
-  const [activeTab, setActiveTab] = useState<OfferingDirectoryTab>('ttc');
-  const [selectedTierByCourse, setSelectedTierByCourse] = useState<
-    Record<string, string>
-  >(() =>
-    Object.fromEntries(liveCourses.map((c) => [c.id, c.tiers[0].id]))
-  );
   const [previewBook, setPreviewBook] = useState<BookItem | null>(null);
   const [selectedFormatByBook, setSelectedFormatByBook] = useState<
     Record<string, BookFormatOption['type']>
@@ -177,7 +177,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h1>
 
               <p className="text-base leading-relaxed text-on-surface-variant max-w-xl">
-                Guided live from Kolkata, India by Himalayan practitioner <strong className="text-on-surface font-semibold">Chandra Prakash Kediya</strong>, AtmaSaadhaan brings classical <strong className="text-on-surface font-semibold">Online Yoga Teacher Training from India</strong>, <strong className="text-on-surface font-semibold">Live Online Pranayama Classes</strong>, a grounded <strong className="text-on-surface font-semibold">Online Kundalini Awakening Course</strong>, and compassionate <strong className="text-on-surface font-semibold">Spiritual Energy Healing</strong> directly to students across the USA, UK, Europe, and Australia—transparently priced in USD ($).
+                Guided live from Kolkata, India by Himalayan practitioner <strong className="text-on-surface font-semibold">Chandra Prakash Kediya</strong>, AtmaSaadhaan brings classical <strong className="text-on-surface font-semibold">Online Yoga Teacher Training from India</strong>, <strong className="text-on-surface font-semibold">Live Online Pranayama Classes</strong>, a grounded <strong className="text-on-surface font-semibold">Online Kundalini Awakening Course</strong>, and compassionate <strong className="text-on-surface font-semibold">Spiritual Energy Healing</strong> directly to students across the USA, UK, Europe, and Australia.
               </p>
 
               {/* Primary Discovery Call & Course Exploration Row */}
@@ -208,7 +208,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className="px-4 py-2.5 min-h-[44px] rounded-full bg-surface-container border border-primary/30 text-primary font-semibold text-xs hover:bg-primary-container hover:text-on-primary transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Enroll Live in USD ($)</span>
+                  <span>Enroll Now</span>
                 </AppLink>
                 <a
                   href={`tel:${OFFICIAL_LINKS.phonePrimary.replace(/\s+/g, '')}`}
@@ -234,7 +234,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   onNavigate={onNavigate}
                   className="hover:text-primary transition-colors inline-flex items-center gap-1 py-1"
                 >
-                  <span>New 7-Day Mantra Programs ($49.99 USD)</span>
+                  <span>New 7-Day Mantra Programs</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </AppLink>
                 <span aria-hidden="true" className="text-outline-variant">·</span>
@@ -244,7 +244,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className="hover:text-secondary transition-colors inline-flex items-center gap-1 py-1"
                 >
                   <Calendar className="w-3.5 h-3.5 text-secondary" />
-                  <span>Book 1-on-1 Healing ($32+ USD)</span>
+                  <span>Book 1-on-1 Healing</span>
                 </AppLink>
               </div>
 
@@ -268,10 +268,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
                 <div className="flex flex-col bg-surface-container-low/90 p-4 rounded-2xl border border-outline-variant/15">
                   <span className="font-serif text-xl font-semibold text-tertiary tabular-nums">
-                    From $32 · 5.0★ Google
+                    5.0★ Google
                   </span>
                   <span className="text-xs text-on-surface-variant mt-1">
-                    Transparent USD ($) Fees · 9 Amazon Books
+                    International enrollment · 9 Amazon Books
                   </span>
                 </div>
               </div>
@@ -370,127 +370,6 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </section>
 
-        {/* SECTION 1B: PROMOTED UPCOMING 7-DAY MANTRA MEDITATION PROGRAMS ($49.99 USD WORLDWIDE) */}
-        {(() => {
-          const sevenDayPrograms = programs.filter((p) =>
-            p.id.startsWith('7-days-')
-          );
-          if (sevenDayPrograms.length === 0) return null;
-          return (
-            <section
-              aria-labelledby="seven-day-mantra-heading"
-              className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-16"
-            >
-              <div className="bg-surface-container rounded-3xl p-6 sm:p-8 lg:p-12 border border-primary/25 shadow-xl flex flex-col gap-8">
-                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-                  <div className="flex flex-col gap-2 max-w-3xl">
-                    <span className="text-xs font-bold uppercase tracking-widest text-primary">
-                      Open for Global Registrations · 60 Minutes Daily · $49.99 USD Each
-                    </span>
-                    <h2
-                      id="seven-day-mantra-heading"
-                      className="font-serif text-3xl lg:text-[40px] font-semibold text-on-surface leading-tight"
-                    >
-                      3 New Upcoming 7-Day Mantra Meditation Programs Worldwide
-                    </h2>
-                    <p className="text-base text-on-surface-variant leading-relaxed">
-                      Join live online from the USA, UK, Europe, Australia, Canada, Singapore, or India for 60 minutes daily over 7 consecutive days—with lifetime HD replays included for $49.99 USD per immersion.
-                    </p>
-                  </div>
-                  <AppLink
-                    to="programs-and-sunday-seva"
-                    onNavigate={onNavigate}
-                    className="px-5 py-3 min-h-[44px] rounded-full bg-surface-container-high border border-outline-variant/30 text-on-surface text-xs font-semibold hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-2 self-start shrink-0"
-                  >
-                    <span>Explore All Group Programs</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </AppLink>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {sevenDayPrograms.map((prog) => (
-                    <article
-                      key={prog.id}
-                      data-testid={`home-promo-${prog.id}`}
-                      className="bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant/25 shadow-md flex flex-col justify-between"
-                    >
-                      <div>
-                        {prog.posterImage && (
-                          <div className="relative aspect-square w-full overflow-hidden bg-surface-container-high">
-                            <img
-                              src={prog.posterImage}
-                              alt={`${prog.title} — 60 Minutes Meditation Program by AtmaSaadhaan`}
-                              loading="lazy"
-                              className="w-full h-full object-cover object-center"
-                            />
-                            <span className="absolute top-3 left-3 px-3 py-1 rounded bg-surface-container-lowest/95 text-[11px] font-bold uppercase tracking-wider text-primary shadow">
-                              7 Days · 60 Mins Daily
-                            </span>
-                            <span className="absolute top-3 right-3 px-3 py-1 rounded bg-primary-container text-on-primary text-xs font-bold tabular-nums shadow">
-                              $49.99 USD
-                            </span>
-                          </div>
-                        )}
-                        <div className="p-6 flex flex-col gap-3">
-                          <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                            {prog.subtitleTag || prog.badgeText}
-                          </span>
-                          <h3 className="font-serif text-2xl font-semibold text-on-surface leading-snug">
-                            {prog.title}
-                          </h3>
-                          <p className="text-sm text-on-surface-variant leading-relaxed">
-                            {prog.description}
-                          </p>
-                          {prog.mantraText && (
-                            <p className="p-3 rounded-xl bg-surface-container-low border border-outline-variant/20 text-xs font-serif text-primary leading-relaxed">
-                              {prog.mantraText}
-                            </p>
-                          )}
-                          {prog.benefits && prog.benefits.length > 0 && (
-                            <ul className="grid grid-cols-2 gap-1.5 text-xs text-on-surface-variant pt-1">
-                              {prog.benefits.slice(0, 4).map((b) => (
-                                <li key={b} className="flex items-start gap-1.5">
-                                  <span
-                                    aria-hidden="true"
-                                    className="w-1.5 h-1.5 rounded-full bg-tertiary mt-1.5 shrink-0"
-                                  />
-                                  <span>{b}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                          <p className="text-xs text-on-surface-variant pt-1 tabular-nums">
-                            {prog.scheduleLabel}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="px-6 py-4 border-t border-outline-variant/20 bg-surface-container-low flex items-center justify-between gap-3">
-                        <div>
-                          <span className="font-serif text-xl font-semibold text-primary block tabular-nums">
-                            $49.99 USD
-                          </span>
-                          <span className="text-xs text-on-surface-variant block tabular-nums">
-                            {prog.priceDisplay}
-                          </span>
-                        </div>
-                        <AppLink
-                          to="program-registration"
-                          preselectId={prog.id}
-                          onNavigate={onNavigate}
-                          className="px-5 py-3 min-h-[44px] rounded-full bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
-                        >
-                          <span>Join 7-Day Journey</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </AppLink>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </section>
-          );
-        })()}
-
         {/* SECTION 1C: WHO IT IS FOR — INCLUSIVE WORLDWIDE PATHWAYS */}
         <section
           aria-labelledby="who-it-is-for-heading"
@@ -566,421 +445,13 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </section>
 
-        {/* SECTION 2: ALL 11 COURSES, 1-ON-1 SESSIONS & SUNDAY PROGRAMS DIRECTORY */}
-        <section
-          className="w-full bg-surface-container-lowest py-16 lg:py-24 border-y border-outline-variant/15"
-          id="offerings-ttc"
-        >
-          <div className="max-w-7xl mx-auto px-5 lg:px-12 flex flex-col gap-12">
-            {/* Section Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <div className="flex flex-col gap-2 max-w-2xl">
-                <span className="text-[11px] font-bold text-primary uppercase tracking-widest">
-                  USD ($) International Tuition · USA · UK · Europe · Australia
-                </span>
-                <h2 className="font-serif text-3xl lg:text-[40px] font-medium text-on-surface leading-tight">
-                  Online Yoga TTC, Pranayama Classes &amp; Spiritual Energy Healing
-                </h2>
-                <p className="text-base text-on-surface-variant leading-relaxed">
-                  Explore Online Yoga Teacher Training from India, Live Online Pranayama Classes, our Online Kundalini Awakening Course, and private Spiritual Energy Healing in clear <strong className="text-on-surface">USD ($)</strong> pricing (with live GBP, EUR, AUD, and ₹ INR conversion).
-                </p>
-              </div>
-
-              {/* Filter Navigation Tabs */}
-              <div
-                className="flex items-center gap-1.5 p-1 bg-surface-container rounded-xl self-start md:self-auto overflow-x-auto max-w-full border border-outline-variant/20"
-                role="tablist"
-                aria-label="Sacred Offerings Categories"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'ttc'}
-                  onClick={() => setActiveTab('ttc')}
-                  className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
-                    activeTab === 'ttc'
-                      ? 'bg-primary-container text-on-primary'
-                      : 'text-on-surface-variant hover:text-on-surface'
-                  }`}
-                >
-                  All 11 Courses
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'sessions'}
-                  onClick={() => setActiveTab('sessions')}
-                  className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
-                    activeTab === 'sessions'
-                      ? 'bg-primary-container text-on-primary'
-                      : 'text-on-surface-variant hover:text-on-surface'
-                  }`}
-                >
-                  1-on-1 Sessions
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'programs'}
-                  onClick={() => setActiveTab('programs')}
-                  className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
-                    activeTab === 'programs'
-                      ? 'bg-primary-container text-on-primary'
-                      : 'text-on-surface-variant hover:text-on-surface'
-                  }`}
-                >
-                  Sunday &amp; Programs
-                </button>
-              </div>
-            </div>
-
-            {/* 2A. ALL 11 TTC Courses Grid */}
-            {activeTab === 'ttc' && (
-              <div className="flex flex-col gap-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {liveCourses.map((course) => {
-                    const accentText =
-                      course.accent === 'primary'
-                        ? 'text-primary'
-                        : course.accent === 'secondary'
-                        ? 'text-secondary'
-                        : 'text-tertiary';
-                    const activeTierId =
-                      selectedTierByCourse[course.id] || course.tiers[0].id;
-                    const activeTier =
-                      course.tiers.find((t) => t.id === activeTierId) ||
-                      course.tiers[0];
-
-                    return (
-                      <article
-                        key={course.id}
-                        className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-md hover:-translate-y-1 transition-transform duration-200 relative"
-                      >
-                        <AppLink
-                          to={course.path}
-                          onNavigate={onNavigate}
-                          className="relative w-full block text-left group"
-                        >
-                          <MasterPracticeVisual
-                            variant={getCourseVisualVariant(course.id)}
-                            compact
-                            className="h-48 w-full"
-                          />
-                          <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
-                            <span className="px-2.5 py-1 rounded bg-surface-container-lowest/90 text-[10px] font-bold uppercase tracking-wider text-primary">
-                              {course.shortTitle}
-                            </span>
-                            <span className="px-2.5 py-1 rounded bg-surface-container-lowest/90 text-[10px] font-semibold text-secondary">
-                              {course.kicker}
-                            </span>
-                          </div>
-                        </AppLink>
-
-                        <div className="p-6 flex flex-col flex-1 justify-between gap-5">
-                          <div className="flex flex-col gap-2.5">
-                            <div className="flex items-center justify-between gap-2 text-xs">
-                              <span className={`font-bold uppercase tracking-wide ${accentText}`}>
-                                {course.kicker}
-                              </span>
-                              <span className="flex items-center gap-1 text-on-surface-variant font-medium shrink-0">
-                                <MapPin className="w-3.5 h-3.5 text-secondary" />
-                                <span>{course.locationOrMode}</span>
-                              </span>
-                            </div>
-
-                            <AppLink
-                              to={course.path}
-                              onNavigate={onNavigate}
-                              className="text-left group block"
-                            >
-                              <h3 className="font-serif text-2xl font-semibold text-on-surface group-hover:text-primary transition-colors">
-                                {course.title}
-                              </h3>
-                            </AppLink>
-
-                            <p className="text-sm text-on-surface-variant leading-relaxed">
-                              {course.description}
-                            </p>
-
-                            {/* Interactive Course Track Dropbox */}
-                            <div className="pt-1 flex flex-col gap-1">
-                              <label
-                                htmlFor={`home-tier-${course.id}`}
-                                className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant"
-                              >
-                                Select Hours / Level ({activeTier.duration})
-                              </label>
-                              <div className="relative">
-                                <select
-                                  id={`home-tier-${course.id}`}
-                                  aria-label={`Select level or hours for ${course.title}`}
-                                  value={activeTier.id}
-                                  onChange={(e) =>
-                                    setSelectedTierByCourse((prev) => ({
-                                      ...prev,
-                                      [course.id]: e.target.value,
-                                    }))
-                                  }
-                                  className="w-full appearance-none pl-3 pr-8 py-2 rounded-xl bg-surface-container-low border border-outline-variant/30 text-xs font-semibold text-on-surface focus:outline-none focus:border-primary cursor-pointer"
-                                >
-                                  {course.tiers.map((tier) => (
-                                    <option key={tier.id} value={tier.id}>
-                                      {tier.label} — {formatUsd(tier.priceUsd, tier.billingPeriod)} ({formatInr(tier.priceInr, tier.billingPeriod)})
-                                    </option>
-                                  ))}
-                                </select>
-                                <ChevronDown className="w-3.5 h-3.5 text-primary pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
-                              </div>
-                            </div>
-
-                            <div className="pt-1 text-xs text-on-surface-variant flex flex-wrap items-center gap-x-2 gap-y-1">
-                              {course.highlights.map((h, i) => (
-                                <React.Fragment key={h}>
-                                  {i > 0 && <span aria-hidden="true">·</span>}
-                                  <span>{h}</span>
-                                </React.Fragment>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="pt-4 border-t border-surface-variant/30 flex items-end justify-between gap-3">
-                            <div>
-                              <span className="text-[11px] text-on-surface-variant block">
-                                {activeTier.label}
-                              </span>
-                              <span className="font-serif text-xl font-semibold text-primary tabular-nums block leading-tight mt-0.5">
-                                {formatUsd(activeTier.priceUsd, activeTier.billingPeriod)}
-                              </span>
-                              <span className="text-xs text-secondary font-semibold tabular-nums">
-                                {formatInr(activeTier.priceInr, activeTier.billingPeriod)}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                              <AppLink
-                                to={course.path}
-                                onNavigate={onNavigate}
-                                className="px-3 py-2 min-h-[44px] rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors inline-flex items-center"
-                              >
-                                Details
-                              </AppLink>
-                              <AppLink
-                                to="course-registration"
-                                preselectId={`${course.id}:${activeTier.id}`}
-                                onNavigate={onNavigate}
-                                className="px-3.5 py-2 min-h-[44px] rounded-lg bg-surface-container-high hover:bg-primary-container hover:text-on-primary text-on-surface text-xs font-semibold transition-colors inline-flex items-center gap-1 whitespace-nowrap"
-                              >
-                                <span>Register</span>
-                                <ArrowRight className="w-3 h-3" />
-                              </AppLink>
-                            </div>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-                <div className="flex justify-center">
-                  <AppLink
-                    to="ttc-courses"
-                    onNavigate={onNavigate}
-                    className="px-6 py-3 min-h-[44px] rounded-full bg-surface-container-high border border-outline-variant/25 text-primary text-xs font-semibold hover:border-primary transition-colors inline-flex items-center gap-2"
-                  >
-                    <span>Compare All TTC Hours, Levels &amp; Curricula</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </AppLink>
-                </div>
-              </div>
-            )}
-
-            {/* 2B. All 9 1-on-1 Personal Healing Sessions Grid */}
-            {activeTab === 'sessions' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {liveSessions.map((session) => {
-                  const isAstrology = session.id === 'personal-astrology';
-                  return (
-                    <article
-                      key={session.id}
-                      className={`flex flex-col bg-surface-container rounded-2xl overflow-hidden justify-between border shadow-md hover:-translate-y-1 transition-transform duration-200 ${
-                        isAstrology
-                          ? 'border-secondary/45'
-                          : 'border-outline-variant/20'
-                      }`}
-                    >
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => onNavigate(session.path)}
-                          className="relative w-full block text-left group"
-                        >
-                          <MasterPracticeVisual
-                            variant={getCourseVisualVariant(session.visualVariant)}
-                            compact
-                            className="h-44 w-full"
-                          />
-                          <span className="absolute bottom-2.5 left-3 px-2.5 py-1 rounded bg-surface-container-lowest/90 text-[10px] font-bold uppercase tracking-wider text-primary">
-                            {session.shortTitle} · 1-on-1
-                          </span>
-                        </button>
-
-                        <div className="p-6 pb-4 flex flex-col gap-3">
-                          <div className="flex justify-between items-center gap-2 text-xs">
-                            <span className="font-bold uppercase tracking-wide text-primary">
-                              {session.durationAndMode}
-                            </span>
-                            <span className="text-on-surface-variant font-medium">
-                              No Open Slots
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => onNavigate(session.path)}
-                            className="text-left group"
-                          >
-                            <h3 className="font-serif text-2xl font-semibold text-on-surface group-hover:text-primary transition-colors">
-                              {session.title}
-                            </h3>
-                          </button>
-                          {isAstrology && (
-                            <p className="text-xs font-semibold text-secondary bg-secondary/10 border border-secondary/30 rounded-lg px-3 py-1.5">
-                              Lal-Kitab Astrology &amp; Vedic Astrology (Jyotish) Consultations
-                            </p>
-                          )}
-                          <p className="text-sm text-on-surface-variant leading-relaxed">
-                            {session.description}
-                          </p>
-                          <ul className="flex flex-col gap-1 text-xs text-on-surface-variant/90 pt-1">
-                            {session.outcomes.slice(0, 2).map((item) => (
-                              <li key={item}>· {item}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                      <div className="px-6 py-4 flex items-center justify-between border-t border-surface-variant/30 gap-2">
-                        <div>
-                          <span className="text-[11px] text-on-surface-variant block">
-                            1-on-1 Tuition (USD)
-                          </span>
-                          <span className="font-serif text-xl font-semibold text-primary tabular-nums block">
-                            {session.usdDisplay}
-                          </span>
-                          <span className="text-xs text-secondary font-semibold tabular-nums">
-                            {session.priceDisplay} INR
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => onNavigate(session.path)}
-                            className="px-3 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors"
-                          >
-                            Details
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onNavigate('session-booking', session.id)}
-                            className="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-secondary-container hover:text-on-secondary-container transition-colors inline-flex items-center gap-1 whitespace-nowrap"
-                          >
-                            <span>Book</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* 2C. Programs & Sunday Seva Grid */}
-            {activeTab === 'programs' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {programs.map((program) => (
-                  <article
-                    key={program.id}
-                    className={`flex flex-col rounded-2xl overflow-hidden justify-between border border-outline-variant/20 shadow-md relative hover:-translate-y-1 transition-transform duration-200 ${
-                      program.id === 'sunday-seva'
-                        ? 'bg-surface-container-high'
-                        : 'bg-surface-container'
-                    }`}
-                  >
-                    <div>
-                      <div className="relative">
-                        <MasterPracticeVisual
-                          variant={getProgramVisualVariant(program.id, program.title)}
-                          compact
-                          className="h-44 w-full"
-                        />
-                        <span
-                          className={`absolute bottom-2.5 left-3 px-2.5 py-1 rounded bg-surface-container-lowest/90 text-[10px] font-bold uppercase tracking-wider ${
-                            program.id === 'sunday-seva'
-                              ? 'text-tertiary'
-                              : program.isComingSoon
-                              ? 'text-secondary'
-                              : 'text-primary'
-                          }`}
-                        >
-                          {program.badgeText}
-                        </span>
-                      </div>
-
-                      <div className="p-6 pb-4 flex flex-col gap-3">
-                        <span className="text-xs text-on-surface-variant font-medium">
-                          {program.scheduleLabel}
-                        </span>
-                        <h3 className="font-serif text-2xl font-semibold text-on-surface">
-                          {program.title}
-                        </h3>
-                        <p className="text-xs text-secondary font-semibold">
-                          {program.nextDate}
-                        </p>
-                        <p className="text-sm text-on-surface-variant leading-relaxed">
-                          {program.description}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="px-6 py-4 flex items-center justify-between border-t border-surface-variant/30 gap-4">
-                      <div>
-                        <span className="text-[11px] text-on-surface-variant block">
-                          {program.accessLabel}
-                        </span>
-                        <span className="font-serif text-lg font-semibold text-primary tabular-nums block">
-                          {program.id === 'sunday-seva'
-                            ? '$11 USD Suggested'
-                            : formatUsd(program.priceUsd)}
-                        </span>
-                        <span className="text-xs text-secondary font-semibold tabular-nums">
-                          {program.priceDisplay}
-                        </span>
-                      </div>
-                      {program.isComingSoon ? (
-                        <button
-                          type="button"
-                          onClick={() => onNavigate('programs-and-sunday-seva')}
-                          className="px-4 py-2.5 rounded-lg text-xs font-semibold bg-surface-container-high text-secondary border border-secondary/30 hover:text-primary transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
-                        >
-                          <span>Coming Soon</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => onNavigate('programs-and-sunday-seva')}
-                          className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
-                            program.id === 'sunday-seva'
-                              ? 'bg-tertiary text-on-tertiary hover:bg-tertiary-fixed'
-                              : 'bg-primary-container text-on-primary hover:bg-secondary-container'
-                          }`}
-                        >
-                          <span>View &amp; Join</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
+        <section id="offerings-ttc" className="max-w-7xl w-full mx-auto px-5 lg:px-12 py-16 flex flex-col gap-12">
+          <div><span className="text-xs font-bold uppercase tracking-widest text-primary">Discover your path</span><h2 className="font-serif text-4xl mt-2">Explore AtmaSaadhaan</h2><p className="text-on-surface-variant mt-2">Find your next course, private session or guided program. Fees are available during enrollment.</p></div>
+          {[
+            {title:'Teacher Training & Courses', all:'ttc-courses' as PagePath, items:liveCourses.map(c=>({id:c.id,title:c.title,description:c.description,variant:getCourseVisualVariant(c.id),detail:c.path,action:'course-registration' as PagePath,preselect:c.id,meta:c.kicker}))},
+            {title:'One-on-One Sessions',all:'personal-sessions' as PagePath,items:liveSessions.map(c=>({id:c.id,title:c.title,description:c.description,variant:getCourseVisualVariant(c.visualVariant),detail:c.path,action:'session-booking' as PagePath,preselect:c.id,meta:c.durationAndMode}))},
+            {title:'Programs & Sunday Meditation',all:'programs-and-sunday-seva' as PagePath,items:programs.map(c=>({id:c.id,title:c.title,description:c.description,variant:getProgramVisualVariant(c.id,c.title),detail:'programs-and-sunday-seva' as PagePath,action:(c.isComingSoon?'programs-and-sunday-seva':'program-registration') as PagePath,preselect:c.isComingSoon?undefined:c.id,meta:c.scheduleLabel}))}
+          ].map(group=><OfferingSlider key={group.all} {...group} onNavigate={onNavigate}/>)}
         </section>
 
         {/* DEDICATED SECTION: LIVE GLOBAL CLASS TIMINGS (EST, GMT, CET, AEST & IST) */}
@@ -1106,8 +577,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <li className="flex items-start gap-2.5">
                   <span aria-hidden="true" className="w-2 h-2 rounded-full bg-tertiary mt-2 shrink-0" />
                   <span>
-                    <strong className="text-on-surface">Transparent USD Pricing &amp; Ethical Clarity:</strong>{' '}
-                    Clear fees across TTC courses (BLISS90 20% off), 1-on-1 healing (SHANTI10 10% off), and 7-Day Mantra immersions ($49.99 USD).
+                    <strong className="text-on-surface">Transparent Enrollment &amp; Ethical Clarity:</strong>{' '}
+                    View fees and applicable offers during enrollment.
                   </span>
                 </li>
               </ul>
@@ -1319,7 +790,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       Private Healing &amp; Astrology
                     </h3>
                     <p className="text-sm text-on-surface-variant leading-relaxed">
-                      Individualized live online Spiritual Energy Healing (Reiki, Chakra, Sound), Yoga, Live Pranayama, Kundalini Awakening &amp; Lal-Kitab + Vedic Astrology Consultations starting at <strong className="text-primary font-semibold">$32 USD</strong>—scheduled in your EST, GMT, CET, or AEST time zone.
+                      Individualized live online Spiritual Energy Healing (Reiki, Chakra, Sound), Yoga, Live Pranayama, Kundalini Awakening &amp; Lal-Kitab + Vedic Astrology Consultations—scheduled in your EST, GMT, CET, or AEST time zone.
                     </p>
                   </div>
                 </div>
@@ -1358,7 +829,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       Sunday Community Meditation
                     </h3>
                     <p className="text-sm text-on-surface-variant leading-relaxed">
-                      Weekly live session with <strong className="text-on-surface font-medium">Basic Pranayama, Meditation, Shaktipaath &amp; personal queries for everyone</strong>. Suggested energy exchange from <strong className="text-tertiary font-semibold">$11 USD</strong> (not free)—or join the ongoing <strong className="text-secondary font-semibold">51-Day Chakra &amp; Kundalini Sadhana ($249 USD)</strong> anytime.
+                      Weekly live session with <strong className="text-on-surface font-medium">Basic Pranayama, Meditation, Shaktipaath &amp; personal queries for everyone</strong>. Energy exchange is required. Explore the ongoing 51-Day Chakra &amp; Kundalini Sadhana.
                     </p>
                   </div>
                 </div>
@@ -1947,7 +1418,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 Start with a Free Discovery Call or Join an Upcoming Global Cohort
               </h2>
               <p className="text-base text-on-surface-variant leading-relaxed">
-                Connect live with Chandra Prakash Kediya to choose your ideal Online Yoga TTC, Live Pranayama window, 7-Day Mantra Immersion ($49.99 USD), or 1-on-1 Healing Session.
+                Connect live with Chandra Prakash Kediya to choose your ideal Online Yoga TTC, Live Pranayama window, 7-Day Mantra Immersion, or 1-on-1 Healing Session.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
