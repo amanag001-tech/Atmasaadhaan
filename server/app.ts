@@ -852,6 +852,21 @@ export function createApiApp(): express.Express {
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
+  // Best-effort per-instance abuse control; distributed enforcement belongs at the edge.
+  const abuseBuckets = new Map<string,{count:number;until:number}>();
+  app.use((req,res,next)=>{
+    const p=req.path.toLowerCase();
+    if(req.method!=='POST' || !/^\/api\/(ai\/|astrology\/|notifications\/|registration-document-email|validate-email|paypal\/|testimonials)/.test(p)) return next();
+    const now=Date.now();
+    if(abuseBuckets.size>5000){for(const [key,bucket] of abuseBuckets){if(bucket.until<=now)abuseBuckets.delete(key);}}
+    const key=(req.ip || 'unknown')+':'+(p.startsWith('/api/ai/')?'ai':p.startsWith('/api/paypal/')?'payment':'submission');
+    const limit=p.startsWith('/api/ai/')?30:20;
+    let bucket=abuseBuckets.get(key);
+    if(!bucket || bucket.until<=now){if(abuseBuckets.size>=10000)return res.status(503).json({error:'Please try again shortly.'});bucket={count:0,until:now+60000};abuseBuckets.set(key,bucket);}
+    if(++bucket.count>limit){res.setHeader('Retry-After',String(Math.ceil((bucket.until-now)/1000)));return res.status(429).json({error:'Too many requests. Please try again shortly.'});}
+    next();
+  });
+
   // Administrative endpoints are private by default. Never embed this token in client code.
   app.use((req, res, next) => {
     const p = req.path.toLowerCase().replace(/\/+$/, '');
