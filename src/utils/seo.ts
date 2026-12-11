@@ -28,6 +28,7 @@ export const ALL_INDEXABLE_PATHS: PagePath[] = [
   'about-institute',
   'about-founder',
   'dream-project',
+  'specialized-yoga-ttc',
   'ttc-courses',
   'multidisciplinary-yttc',
   'vinyasa-yttc',
@@ -600,6 +601,8 @@ export function buildRouteSeoMetadata(
   }
 
   switch (path) {
+    case 'specialized-yoga-ttc':
+      return { title: fitSeoTitle('Specialized Yoga Teacher Training | AtmaSaadhaan'), description: fitSeoDescription('Explore ten specialized yoga teacher training courses including Vinyasa, Yin, Chair, Senior, Children, Chakra, Holistic Wellness, Prenatal and Post-Pregnancy Yoga.'), canonicalUrl, ogType: 'website', imageUrl: defaultImage, jsonLd: buildGlobalJsonLdGraph(baseUrl) };
     case 'ttc-courses':
       return {
         title: fitSeoTitle('Online Yoga Teacher Training Catalog | AtmaSaadhaan'),
