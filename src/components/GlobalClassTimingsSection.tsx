@@ -41,7 +41,7 @@ const ZONE_FILTERS: { id: FocusZone; label: string; city: string }[] = [
 const GLOBAL_TIMING_ROWS: GlobalTimingRow[] = [
   {
     id: 'ttc-us-eu',
-    program: 'Online Yoga Teacher Training from India (200–500hr)',
+    program: 'Online Yoga Teacher Training from India (50–500hr)',
     audienceWindow: 'Americas Morning · UK & Europe Afternoon',
     cadence: 'Mon–Fri Live Zoom + HD Replay',
     ist: '7:30 PM IST',
