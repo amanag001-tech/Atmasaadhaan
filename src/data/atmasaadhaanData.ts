@@ -1375,12 +1375,20 @@ export const COURSES: CourseItem[] = [
     path: 'pranayama',
     title: 'Pranayama TTC',
     shortTitle: 'Pranayama',
-    kicker: '100hr · 200hr · 300hr · 500hr',
+    kicker: '50hr · 100hr · 200hr · 300hr · 500hr',
     locationOrMode: 'Live Online Global & Kolkata',
     description:
-      'Live Online Pranayama Classes and teacher training mastering Puraka, Rechaka, Kumbhaka (breath retention), and Swar Vigyan breath science across four certified hour tiers.',
+      'Live Online Pranayama Classes and teacher training mastering Puraka, Rechaka, Kumbhaka (breath retention), and Swar Vigyan breath science across five training tiers.',
     highlights: ['8 Kumbhakas', 'Ida & Pingala Balance', 'Swar Vigyan'],
     tiers: [
+      {
+        id: '50hr',
+        label: '50hr Pranayama TTC',
+        duration: '1 Week',
+        priceUsd: 199,
+        priceInr: convertUsdToInr(199),
+        intro: 'Beginner-friendly breath anatomy, natural breathing, gentle Nadi Shodhana, Bhramari, safe practice, contraindications and introductory teaching methodology. Includes guided practice and assessment.',
+      },
       {
         id: '100hr',
         label: '100hr Breath Foundations',
@@ -1416,7 +1424,7 @@ export const COURSES: CourseItem[] = [
     ],
     accent: 'secondary',
     fullOverview:
-      'Breath is the direct bridge between the conscious mind and autonomic nervous system. Across 100hr, 200hr, 300hr, and 500hr levels, seekers study Nadi Shodhana, classical Kumbhakas, Bandha seals, and breath rhythms without strain.',
+      'Breath is the direct bridge between the conscious mind and autonomic nervous system. Across 50hr, 100hr, 200hr, 300hr, and 500hr levels, seekers study Nadi Shodhana, classical Kumbhakas, Bandha seals, and breath rhythms without strain.',
     curriculumModules: [
       {
         moduleNumber: '01',
@@ -1438,7 +1446,7 @@ export const COURSES: CourseItem[] = [
       },
     ],
     prerequisites: 'Open to all seekers; seated chair adaptations fully supported.',
-    certification: 'AtmaSaadhaan Certified Pranayama Teacher Credential (100–500hr)',
+    certification: 'AtmaSaadhaan Certified Pranayama Teacher Credential (50–500hr)',
     nextCohort: 'Every Monday · Morning & Evening Batches',
   },
   {
