@@ -344,21 +344,16 @@ function AppContent({
   useEffect(() => {
     let active = true;
 
-    fetch('/api/blogs?refresh=1')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data) return;
-        if (Array.isArray(data.blogs) && data.blogs.length > 0) {
-          setBlogs(data.blogs);
-        }
-        if (Array.isArray(data.bloggers)) {
-          setBloggers(data.bloggers);
-        }
-        if (typeof data.lastBlogSyncAt === 'string') {
-          setLastBlogSyncAt(data.lastBlogSyncAt);
-        }
-      })
-      .catch(() => {});
+    if (currentPath !== 'blog' && currentPath !== 'blogs') {
+      fetch('/api/blogs?refresh=1', { cache: 'no-store' })
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (!active || !data) return;
+          if (Array.isArray(data.blogs) && data.blogs.length > 0) setBlogs(data.blogs);
+          if (Array.isArray(data.bloggers)) setBloggers(data.bloggers);
+          if (typeof data.lastBlogSyncAt === 'string') setLastBlogSyncAt(data.lastBlogSyncAt);
+        }).catch(() => {});
+    }
 
     fetch('/api/books?refresh=1')
       .then((res) => (res.ok ? res.json() : null))
@@ -423,22 +418,29 @@ function AppContent({
     if (!isBlogView && !isBooksView && !isTestimonialsOrHome) return;
 
     let active = true;
-    const pullBlogs = () => {
-      fetch('/api/blogs?refresh=1')
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (!active || !data) return;
-          if (Array.isArray(data.blogs) && data.blogs.length > 0) {
+    let blogRequestPending = false;
+    const pullBlogs = async () => {
+      if (blogRequestPending || !active) return;
+      blogRequestPending = true;
+      try {
+        for (let attempt = 0; attempt < 3 && active; attempt++) {
+          try {
+            const res = await fetch('/api/blogs?refresh=1', { cache: 'no-store', signal: AbortSignal.timeout(25000) });
+            if (!res.ok) throw new Error('Blog feed unavailable');
+            const data = await res.json();
+            if (!active) return;
+            if (!Array.isArray(data.blogs) || data.blogs.length === 0) throw new Error('Empty blog feed');
             setBlogs(data.blogs);
+            if (Array.isArray(data.bloggers)) setBloggers(data.bloggers);
+            if (typeof data.lastBlogSyncAt === 'string') setLastBlogSyncAt(data.lastBlogSyncAt);
+            return;
+          } catch {
+            if (attempt < 2 && active) await new Promise(resolve => window.setTimeout(resolve, 1500 * (attempt + 1)));
           }
-          if (Array.isArray(data.bloggers)) {
-            setBloggers(data.bloggers);
-          }
-          if (typeof data.lastBlogSyncAt === 'string') {
-            setLastBlogSyncAt(data.lastBlogSyncAt);
-          }
-        })
-        .catch(() => {});
+        }
+      } finally {
+        blogRequestPending = false;
+      }
     };
 
     const pullBooks = () => {
