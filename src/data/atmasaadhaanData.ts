@@ -1454,12 +1454,14 @@ export const COURSES: CourseItem[] = [
     path: 'meditation',
     title: 'Meditation TTC',
     shortTitle: 'Meditation',
-    kicker: '100hr · 200hr · 300hr · 500hr',
+    kicker: '50hr · 100hr · 200hr · 300hr · 500hr · Ajapa Japa',
     locationOrMode: 'Kolkata & Online',
     description:
-      'Structured mastery of Pratyahara, Dharana, Trataka, Ajapa Japa, Antar Mouna, and witness consciousness from 100hr to 500hr guide levels.',
+      'Structured mastery of Pratyahara, Dharana, Trataka, Ajapa Japa, Antar Mouna, and witness consciousness from 50hr to 500hr guide levels.',
     highlights: ['Jyoti Trataka', 'Ajapa Japa', 'Witness Awareness'],
     tiers: [
+      { id: '50hr', label: '50hr Meditation TTC', duration: '1 Week', priceUsd: 149, priceInr: convertUsdToInr(149), intro: 'Foundations of posture, natural breath awareness, concentration, gentle meditation and safe introductory facilitation.' },
+      { id: 'ajapa-japa', label: 'Ajapa Japa Specialist Certificate', duration: '1 Week', priceUsd: 79, priceInr: convertUsdToInr(79), intro: 'Soham awareness, natural breath-mantra synchronization, traditional Ajapa Japa, guided practice, teaching ethics and assessment.' },
       {
         id: '100hr',
         label: '100hr Dhyana Foundations',
@@ -1495,7 +1497,7 @@ export const COURSES: CourseItem[] = [
     ],
     accent: 'tertiary',
     fullOverview:
-      'True meditation begins with sensory withdrawal (Pratyahara) and gentle concentration (Dharana). Our 100hr to 500hr Meditation TTC trains both personal inner silence and confident group facilitation for corporate, student, and elder communities.',
+      'True meditation begins with sensory withdrawal (Pratyahara) and gentle concentration (Dharana). Our 50hr to 500hr Meditation TTC trains both personal inner silence and confident group facilitation for corporate, student, and elder communities.',
     curriculumModules: [
       {
         moduleNumber: '01',
@@ -1517,7 +1519,7 @@ export const COURSES: CourseItem[] = [
       },
     ],
     prerequisites: 'Open to beginners, educators, therapists, and dedicated seekers.',
-    certification: 'AtmaSaadhaan Certified Meditation Teacher Credential (100–500hr)',
+    certification: 'AtmaSaadhaan Certified Meditation Teacher Credential (50–500hr)',
     nextCohort: 'Starts 1st & 15th Monthly · Kolkata & Live Zoom',
   },
   {
@@ -1525,12 +1527,13 @@ export const COURSES: CourseItem[] = [
     path: 'chakra-healing',
     title: 'Chakra Healing TTC',
     shortTitle: 'Chakra Healing',
-    kicker: '100hr · 200hr · 300hr · 500hr',
+    kicker: '50hr · 100hr · 200hr · 300hr · 500hr',
     locationOrMode: 'Live Online Global & Kolkata',
     description:
-      'Classical Spiritual Energy Healing training to diagnose and harmonize the seven energy centers via mudras, Bija mantras, breath, and pranic alignment across 100–500hr tracks.',
+      'Classical Spiritual Energy Healing training to diagnose and harmonize the seven energy centers via mudras, Bija mantras, breath, and pranic alignment across 50–500hr tracks.',
     highlights: ['7-Chakra Diagnostics', 'Bija Mantra Tuning', 'Kosha Balancing'],
     tiers: [
+      { id: '50hr', label: '50hr Chakra Healing TTC', duration: '1 Week', priceUsd: 149, priceInr: convertUsdToInr(149), intro: 'Traditional seven-chakra symbolism, gentle mantra, mudra, reflection and ethical non-medical wellness practice.' },
       {
         id: '100hr',
         label: '100hr Chakra Basics',
@@ -1566,7 +1569,7 @@ export const COURSES: CourseItem[] = [
     ],
     accent: 'primary',
     fullOverview:
-      'Every emotional wound and habitual stress pattern imprints upon the seven primary chakras and five koshas. Across 100hr to 500hr tiers, master authentic Vedic chakra assessment paired with targeted breath, mudra, yantra, and bija resonance.',
+      'Every emotional wound and habitual stress pattern imprints upon the seven primary chakras and five koshas. Across 50hr to 500hr tiers, master authentic Vedic chakra assessment paired with targeted breath, mudra, yantra, and bija resonance.',
     curriculumModules: [
       {
         moduleNumber: '01',
@@ -1588,7 +1591,7 @@ export const COURSES: CourseItem[] = [
       },
     ],
     prerequisites: 'Open to healers, yoga teachers, and sincere seekers.',
-    certification: 'AtmaSaadhaan Certified Chakra Healing Credential (100–500hr)',
+    certification: 'AtmaSaadhaan Certified Chakra Healing Credential (50–500hr)',
     nextCohort: 'Monthly Weekend & Weekday Tracks · Kolkata & Online',
   },
   {
@@ -1596,12 +1599,13 @@ export const COURSES: CourseItem[] = [
     path: 'kundalini-yoga',
     title: 'Kundalini Yoga TTC',
     shortTitle: 'Kundalini Yoga',
-    kicker: '100hr · 200hr · 300hr · 500hr',
+    kicker: '50hr · 100hr · 200hr · 300hr · 500hr',
     locationOrMode: 'Kolkata & Online',
     description:
-      'Classical Tantric & Hatha Kundalini Yoga uniting Kriyas, Bandhas, Mudras, Mantras, and Chakra meditation across 100hr to 500hr TTC tiers.',
+      'Classical Tantric & Hatha Kundalini Yoga uniting Kriyas, Bandhas, Mudras, Mantras, and Chakra meditation across 50hr to 500hr TTC tiers.',
     highlights: ['Kundalini Kriyas', 'Bandha & Mudra Seals', 'Chakra & Mantra Union'],
     tiers: [
+      { id: '50hr', label: '50hr Kundalini Yoga TTC', duration: '1 Week', priceUsd: 149, priceInr: convertUsdToInr(149), intro: 'Foundational yogic philosophy, gentle movement, breath awareness, grounding and safe preparatory practice without forced awakening.' },
       {
         id: '100hr',
         label: '100hr Kriya Foundations',
@@ -1659,7 +1663,7 @@ export const COURSES: CourseItem[] = [
       },
     ],
     prerequisites: 'Open to sincere practitioners; 300hr/500hr builds upon prior practice.',
-    certification: 'AtmaSaadhaan Certified Kundalini Yoga Teacher (100–500hr)',
+    certification: 'AtmaSaadhaan Certified Kundalini Yoga Teacher (50–500hr)',
     nextCohort: 'Quarterly Immersion · Kolkata & Live Worldwide',
   },
   {
