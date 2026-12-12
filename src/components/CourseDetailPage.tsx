@@ -39,7 +39,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
 
   useEffect(() => {
     setSelectedTierId(course.tiers[0].id);
-  }, [course.id, course.tiers]);
+  }, [course.id]);
 
   const activeTier =
     course.tiers.find((t) => t.id === selectedTierId) || course.tiers[0];
@@ -61,7 +61,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors min-h-[44px]"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to All 11 TTC Courses</span>
+          <span>Back to All TTC Courses</span>
         </AppLink>
 
         <span className="text-[11px] font-bold uppercase tracking-widest text-secondary">
@@ -73,7 +73,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
       <section className="bg-surface-container rounded-3xl p-6 lg:p-10 border border-outline-variant/20 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-4">
           <div className="rounded-2xl overflow-hidden border border-outline-variant/25 shadow-2xl">
-            {activeTier.id === 'ajapa-japa' || course.yogamarga || course.specialized || course.pranamarga ? <img src={'/images/'+(activeTier.id === 'ajapa-japa' ? 'ajapa-japa' : course.id)+'.jpg'} alt={course.title+' — illustrative training scene'} className="h-[380px] w-full object-cover" decoding="async"/> : <MasterPracticeVisual variant={getCourseVisualVariant(course.id)} className="h-[380px] w-full" caption={course.title+' · Chandra P Kediya'}/>}
+            {["reiki","sound-healing","kundalini-activation","mindfulness","yoga-nidra","swar-vigyan","crystal-healing","akashic-records-and-healing","third-eye-activation","money-reiki","shiva-shakti-reiki","hanuman-reiki","ganesh-reiki","narayan-reiki","pitra-reiki","kundalini-reiki","crystal-reiki","chakra-reiki","angelic-reiki","karuna-reiki","usui-reiki","animal-reiki","elemental-reiki","distance-reiki","trataka","pranic-healing","maha-vidya-reiki","planet-healing-reiki"].includes(course.id) ? <img src={'/images/courses/'+course.id+'.webp'} alt={course.title+' instructor artwork'} className="h-[380px] w-full object-cover" decoding="async" fetchPriority="high"/> : activeTier.id === 'ajapa-japa' || course.yogamarga || course.specialized || course.pranamarga ? <img src={'/images/'+(activeTier.id === 'ajapa-japa' ? 'ajapa-japa' : course.id)+'.jpg'} alt={course.title+' — illustrative training scene'} className="h-[380px] w-full object-cover" decoding="async"/> : <MasterPracticeVisual variant={getCourseVisualVariant(course.id)} className="h-[380px] w-full" caption={course.title+' · Chandra P Kediya'}/>}
           </div>
         </div>
 
