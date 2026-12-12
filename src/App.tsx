@@ -371,7 +371,7 @@ function AppContent({
       try {
         for (let attempt = 0; attempt < 3 && active; attempt++) {
           try {
-            const res = await fetch('/api/blogs?refresh=1', { cache: 'no-store', signal: AbortSignal.timeout(25000) });
+            const res = await fetch(attempt === 0 ? '/api/blogs' : '/api/blogs?refresh=1', { cache: 'no-store', signal: AbortSignal.timeout(25000) });
             if (!res.ok) throw new Error('Blog feed unavailable');
             const data = await res.json();
             if (!active) return;
@@ -408,7 +408,7 @@ function AppContent({
 
   // Auto-refresh Amazon books, live student stories & Google reviews
   useEffect(() => {
-    const isBooksView = currentPath === 'books';
+    const isBooksView = currentPath === 'books' || currentPath === 'home';
     const isTestimonialsOrHome =
       currentPath === 'testimonials' || currentPath === 'home';
     if (!isBooksView && !isTestimonialsOrHome) return;
@@ -552,7 +552,7 @@ function AppContent({
       targetUrl = `/${normalizedPath}?item=${encodeURIComponent(targetPreselectId)}`;
     }
     window.history.pushState({}, '', targetUrl);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const applyGatewayDiscount = (checkout: PaymentCheckoutContext): PaymentCheckoutContext => {
