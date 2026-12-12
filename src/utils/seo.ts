@@ -505,9 +505,9 @@ export function buildRouteSeoMetadata(
     };
     const title = fitSeoTitle(
       customTitleMap[path] ||
-        `${matchedCourse.title} Online | AtmaSaadhaan`
+        (matchedCourse.kicker === 'Level 1–4' ? `${matchedCourse.shortTitle} Training Online | AtmaSaadhaan` : `${matchedCourse.title} Online | AtmaSaadhaan`)
     );
-    const description = fitSeoDescription(matchedCourse.kicker === 'Level 1–4' ? `Learn ${matchedCourse.shortTitle} online with AtmaSaadhaan. Four levels, ${matchedCourse.tiers[0].duration.split(' · ')[0]} from ${matchedCourse.tiers[0].priceUsd}. Explore syllabus and enrol.` : 'Live online worldwide. ' + matchedCourse.description);
+    const description = fitSeoDescription(matchedCourse.kicker === 'Level 1–4' ? `Learn ${matchedCourse.shortTitle} online with AtmaSaadhaan. Four levels, ${matchedCourse.tiers[0].duration.split(' · ')[0]} from USD ${matchedCourse.tiers[0].priceUsd}. Explore syllabus and enrol.` : 'Live online worldwide. ' + matchedCourse.description);
     return {
       title,
       description,
@@ -561,7 +561,7 @@ export function buildRouteSeoMetadata(
 
   const matchedSession = PERSONAL_SESSIONS.find((s) => s.path === path);
   if (matchedSession) {
-    const title = fitSeoTitle(`${matchedSession.title} | AtmaSaadhaan`);
+    const title = fitSeoTitle(`Private ${matchedSession.shortTitle} Session Online | AtmaSaadhaan`);
     const description = fitSeoDescription('Available online worldwide. ' + matchedSession.description);
     return {
       title,
@@ -613,7 +613,7 @@ export function buildRouteSeoMetadata(
       return {
         title: fitSeoTitle('Online Yoga Teacher Training Worldwide | AtmaSaadhaan'),
         description: fitSeoDescription(
-          'Explore affordable live online yoga teacher training worldwide: YogaMarga, PranaMarga, meditation, pranayama and specialized yoga.'
+          'Explore live online yoga teacher training from India, pranayama, Yoga Nidra, Reiki, sound healing and Kundalini courses. View syllabus and fees.'
         ),
         canonicalUrl,
         ogType: 'website',
@@ -625,7 +625,7 @@ export function buildRouteSeoMetadata(
       return {
         title: fitSeoTitle('Spiritual Energy Healing & 1-on-1 Sessions | AtmaSaadhaan'),
         description: fitSeoDescription(
-          'Book private Reiki, Chakra & Sound Healing, online Pranayama and Lal-Kitab Astrology worldwide with mutually coordinated timings.'
+          'Book private online Reiki, sound healing, chakra meditation, Yoga Nidra, pranayama and Kundalini sessions. Explore services and fees.'
         ),
         canonicalUrl,
         ogType: 'website',
@@ -1026,7 +1026,7 @@ export function buildRouteSeoMetadata(
       return {
         title: 'Online Yoga Teacher Training from India | AtmaSaadhaan',
         description: fitSeoDescription(
-          'Live Online Yoga Teacher Training from India, Pranayama, Kundalini & Spiritual Energy Healing in USD ($). Book your free discovery call today.'
+          'Live online yoga teacher training from India, pranayama, Yoga Nidra, Kundalini, Reiki and sound healing. Explore courses and private sessions.'
         ),
         canonicalUrl,
         ogType: 'website',
