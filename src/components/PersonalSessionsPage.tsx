@@ -95,11 +95,11 @@ export const PersonalSessionsPage: React.FC<PersonalSessionsPageProps> = ({
                 aria-label={`View ${session.title} details`}
                 className="relative w-full block text-left group"
               >
-                <MasterPracticeVisual
+                {session.imageUrl ? <img src={session.imageUrl} alt={session.shortTitle+' private session'} loading="lazy" className="h-44 w-full object-cover" decoding="async"/> : <MasterPracticeVisual
                   variant={getCourseVisualVariant(session.visualVariant)}
                   compact
                   className="h-44 w-full"
-                />
+                />}
                 <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
                   <span className="px-2.5 py-1 rounded bg-surface-container-lowest/90 text-[10px] font-bold uppercase tracking-wider text-primary">
                     {session.shortTitle} · 1-on-1
