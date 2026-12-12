@@ -3348,7 +3348,7 @@ export const HOME_FAQS: FaqItem[] = [
     categoryLabel: 'International & Certificates',
     question: 'What certificate do I receive after an Online Yoga Teacher Training from India, and can I teach overseas?',
     answer:
-      'Graduates who complete their required live hours, written study reflections, and supervised teaching practicum receive a verified AtmaSaadhaan Certified Teacher or Practitioner Credential (100hr–500hr for Yoga, Pranayama, Meditation, Chakra Healing, and Kundalini Yoga; Level 1 to Grand Master for Reiki, Sound Healing, Mindfulness, and KAP). Our certificates qualify you to lead private classes, online sessions, and wellness workshops in the USA, UK, Europe, Australia, and worldwide—honoring authentic Indian lineage alongside modern liability insurance requirements in most studios.',
+      'Graduates who complete their required live hours, written study reflections, and supervised teaching practicum receive a verified AtmaSaadhaan Certified Teacher or Practitioner Credential (50hr–500hr for Yoga, Pranayama, Meditation, Chakra Healing, and Kundalini Yoga; Level 1 to Grand Master for Reiki, Sound Healing, Mindfulness, and KAP). Certificates document AtmaSaadhaan training completion. External accreditation, employment eligibility and insurance acceptance are not guaranteed; check requirements in your country before teaching.',
   },
   {
     id: 'faq-intl-timezones',

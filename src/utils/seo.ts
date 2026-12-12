@@ -333,7 +333,7 @@ export function buildGlobalJsonLdGraph(
         logo: `${baseUrl}/logo-atmasaadhaan.svg`,
         image: `${baseUrl}/images/og-atmasaadhaan.jpg`,
         description:
-          'Authentic Indian yoga lineage offering Online Yoga Teacher Training from India (50–500hr), Live Online Pranayama Classes, Online Kundalini Awakening Course, Spiritual Energy Healing (Reiki, Sound & Chakra), Yoga Nidra, Lal-Kitab & Vedic Astrology, and 51-Day Sadhana in USD ($) across USA, UK, Europe, and Australia.',
+          'Traditional Indian yoga academy offering Online Yoga Teacher Training from India (50–500hr), Live Online Pranayama Classes, Online Kundalini Awakening Course, Spiritual Energy Healing (Reiki, Sound & Chakra), Yoga Nidra, Lal-Kitab & Vedic Astrology, and 51-Day Sadhana in USD ($) across USA, UK, Europe, and Australia.',
         email: OFFICIAL_LINKS.email,
         telephone: [OFFICIAL_LINKS.phonePrimary, OFFICIAL_LINKS.phoneSecondary],
         founder: { '@id': founderId },
@@ -411,7 +411,7 @@ export function buildGlobalJsonLdGraph(
         '@type': 'Person',
         '@id': founderId,
         name: 'Chandra Prakash Kediya',
-        jobTitle: 'Founder, Himalayan Yoga Lineage Master, Breathwork Teacher & Author',
+        jobTitle: 'Founder, Yoga Teacher, Breathwork Teacher & Author',
         worksFor: { '@id': orgId },
         email: OFFICIAL_LINKS.email,
         url: `${baseUrl}/about-founder`,
@@ -835,7 +835,7 @@ export function buildRouteSeoMetadata(
       return {
         title: fitSeoTitle('About the Teacher & Indian Lineage | Chandra P Kediya'),
         description: fitSeoDescription(
-          'Meet Chandra Prakash Kediya, authentic Indian yoga lineage master guiding Online Yoga Teacher Training, Pranayama, Kundalini & Healing globally.'
+          'Meet Chandra Prakash Kediya, yoga teacher guiding Online Yoga Teacher Training, Pranayama, Kundalini & Healing globally.'
         ),
         canonicalUrl,
         ogType: 'profile',
@@ -1221,7 +1221,7 @@ export function buildLlmsTxt(
 
   return `# AtmaSaadhaan — From Blockages to Bliss
 
-> Authentic Indian Yoga Lineage Academy & Spiritual Energy Healing Sanctuary founded by Chandra Prakash Kediya (Kolkata, India), teaching Live Online worldwide across USA (EST), UK (GMT), Europe (CET), Australia (AEST), Canada, and India in transparent USD ($).
+> Traditional Indian Yoga Academy & Spiritual Energy Healing Sanctuary founded by Chandra Prakash Kediya (Kolkata, India), teaching Live Online worldwide across USA (EST), UK (GMT), Europe (CET), Australia (AEST), Canada, and India in transparent USD ($).
 
 ## Core Global Offerings
 - [Online Yoga Teacher Training Courses](${cleanBase}/ttc-courses)

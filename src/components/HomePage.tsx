@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import kundaliniHeroImg from '../assets/images/kundalini_awakening_hero_1795853603687.jpg';
 import {
-  BOOKS_CATALOG_SUMMARY,
   FIFTY_ONE_DAY_TESTIMONIALS,
   INTERNATIONAL_STUDENT_TESTIMONIALS,
   OFFICIAL_LINKS,
@@ -170,7 +169,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className="lg:col-span-6 flex flex-col gap-5">
               <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-secondary tracking-wider uppercase">
                 <Flower2 className="w-4 h-4 text-primary shrink-0" />
-                <span>AtmaSaadhaan · Authentic Indian Yoga Lineage · Worldwide Live</span>
+                <span>AtmaSaadhaan · Traditional Indian Yoga · Worldwide Live</span>
               </div>
 
               <h1 className="font-serif text-4xl sm:text-5xl lg:text-[48px] font-semibold text-on-surface leading-[1.12] tracking-tight">
@@ -178,7 +177,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h1>
 
               <p className="text-base leading-relaxed text-on-surface-variant max-w-xl">
-                Guided live from Kolkata, India by Himalayan practitioner <strong className="text-on-surface font-semibold">Chandra Prakash Kediya</strong>, AtmaSaadhaan brings classical <strong className="text-on-surface font-semibold">Online Yoga Teacher Training from India</strong>, <strong className="text-on-surface font-semibold">Live Online Pranayama Classes</strong>, a grounded <strong className="text-on-surface font-semibold">Online Kundalini Awakening Course</strong>, and compassionate <strong className="text-on-surface font-semibold">Spiritual Energy Healing</strong> directly to students across the USA, UK, Europe, and Australia.
+                Guided live from Kolkata, India by yoga teacher <strong className="text-on-surface font-semibold">Chandra Prakash Kediya</strong>, AtmaSaadhaan brings classical <strong className="text-on-surface font-semibold">Online Yoga Teacher Training from India</strong>, <strong className="text-on-surface font-semibold">Live Online Pranayama Classes</strong>, a grounded <strong className="text-on-surface font-semibold">Online Kundalini Awakening Course</strong>, and compassionate <strong className="text-on-surface font-semibold">Spiritual Energy Healing</strong> directly to students across the USA, UK, Europe, and Australia.
               </p>
 
               {/* Primary Discovery Call & Course Exploration Row */}
@@ -253,7 +252,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-4 mt-0.5 border-t border-outline-variant/20">
                 <div className="flex flex-col bg-surface-container-low/90 p-4 rounded-2xl border border-outline-variant/15">
                   <span className="font-serif text-xl font-semibold text-primary">
-                    Indian Lineage · 15+ Yrs
+                    Traditional Indian Yoga · Live Online
                   </span>
                   <span className="text-xs text-on-surface-variant mt-1">
                     Authentic Hatha, Pranayama, KAP &amp; Spiritual Energy Healing
@@ -272,7 +271,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     5.0★ Google
                   </span>
                   <span className="text-xs text-on-surface-variant mt-1">
-                    International enrollment · 9 Amazon Books
+                    Worldwide enrollment · Explore Amazon Books
                   </span>
                 </div>
               </div>
@@ -324,7 +323,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       Chandra P Kediya
                     </span>
                     <span className="text-xs text-on-surface-variant">
-                      Himalayan Guide · Awakened Kundalini Shakti
+                      Yoga Teacher · Founder & Author
                     </span>
                   </div>
                   <AppLink
@@ -490,7 +489,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       Chandra Prakash Kediya
                     </span>
                     <span className="text-[11px] font-bold text-on-surface-variant tracking-wider uppercase">
-                      Himalayan Yoga Lineage · Kolkata, India
+                      Traditional Indian Yoga · Worldwide Online
                     </span>
                   </div>
                 </div>
@@ -505,12 +504,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                     id="about-lineage-heading"
                     className="font-serif text-3xl lg:text-[40px] font-medium text-on-surface leading-tight"
                   >
-                    About the Teacher &amp; Authentic Indian Lineage
+                    About the Teacher &amp; Traditional Indian Yoga
                   </h2>
                 </div>
 
                 <p className="text-base text-on-surface-variant leading-relaxed">
-                  Trained in quiet Himalayan contemplation and guiding from <strong className="text-on-surface font-semibold">Kolkata, India</strong>, <strong className="text-on-surface font-semibold">Chandra Prakash Kediya</strong> bridges scriptural Indian lineage—the <em>Upanishads</em>, <em>Patanjali Yoga Sutras</em>, <em>Hatha Yoga Pradipika</em>, and <em>Shiva Swarodaya</em>—with attentive live online coaching for modern practitioners worldwide.
+                  Teaching online from <strong className="text-on-surface font-semibold">Kolkata, India</strong>, <strong className="text-on-surface font-semibold">Chandra Prakash Kediya</strong> bridges scriptural Indian lineage—the <em>Upanishads</em>, <em>Patanjali Yoga Sutras</em>, <em>Hatha Yoga Pradipika</em>, and <em>Shiva Swarodaya</em>—with attentive live online coaching for modern practitioners worldwide.
                 </p>
 
                 <p className="text-sm text-on-surface-variant leading-relaxed">
@@ -652,13 +651,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                   Published Under Chandra Prakash Kediya on Amazon
                 </span>
                 <h2 className="font-serif text-3xl lg:text-[40px] font-medium text-on-surface leading-tight">
-                  Books by Chandra Prakash Kediya ({BOOKS_CATALOG_SUMMARY.totalPublished} Published)
+                  Books by Chandra Prakash Kediya
                 </h2>
                 <p className="text-base text-on-surface-variant leading-relaxed">
-                  {BOOKS_CATALOG_SUMMARY.liveOnAmazon} books live on Amazon and {BOOKS_CATALOG_SUMMARY.goingLiveInDecember} going live in December—covering{' '}
+                  Explore available books and upcoming releases covering{' '}
                   <strong className="text-on-surface">Pranashastra: Breath | Bandha | Inner Vision</strong>,{' '}
                   <strong className="text-on-surface">Shatkarma: Accent Path to Enlightenment</strong>, and{' '}
-                  <strong className="text-on-surface">Mudrashastra: The Science of Sacred Gestures</strong> ({BOOKS_CATALOG_SUMMARY.mudrashastraPublished} published, {BOOKS_CATALOG_SUMMARY.mudrashastraPendingRelease} pending release).
+                  <strong className="text-on-surface">Mudrashastra: The Science of Sacred Gestures</strong>.
                 </p>
               </div>
               <div className="flex items-center gap-4">
@@ -667,7 +666,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   onClick={() => onNavigate('books')}
                   className="text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors"
                 >
-                  View All {books.length} Books
+                  View All Books
                 </button>
                 <a
                   href={OFFICIAL_LINKS.amazonBooks}
