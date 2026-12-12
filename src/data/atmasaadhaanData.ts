@@ -2058,7 +2058,8 @@ export const PERSONAL_SESSIONS: SessionItem[] = [
     const premium = ['crystal-healing','akashic-records-and-healing','kundalini-reiki','chakra-reiki','pranic-healing','maha-vidya-reiki'].includes(slug);
     const priceInr = premium ? 3500 : 3000;
     const priceUsd = premium ? 45 : 38;
-    return {id:'personal-'+slug,path:('personal-'+slug) as PagePath,title:name+' (1-on-1 Personal Session)',shortTitle:name,durationAndMode:'60 Mins · 1-on-1 · By Appointment',facilitator:'Chandra Prakash Kediya',description:focus+' in a private, guided complementary wellness session.',fullOverview:'Explore '+name+' through '+focus.toLowerCase()+'. Sessions include an introductory discussion, consent-based practice and integration guidance. This is a spiritual wellness practice, not medical, veterinary or financial treatment or a guarantee of outcomes.',priceInr,priceUsd,priceDisplay:premium?'₹3,500':'₹3,000',usdDisplay:'
+    return {id:'personal-'+slug,path:('personal-'+slug) as PagePath,title:name+' (1-on-1 Personal Session)',shortTitle:name,durationAndMode:'60 Mins · 1-on-1 · By Appointment',facilitator:'Chandra Prakash Kediya',description:focus+' in a private, guided complementary wellness session.',fullOverview:'Explore '+name+' through '+focus.toLowerCase()+'. Sessions include an introductory discussion, consent-based practice and integration guidance. This is a spiritual wellness practice, not medical, veterinary or financial treatment or a guarantee of outcomes.',priceInr,priceUsd,priceDisplay:premium?'₹3,500':'₹3,000',usdDisplay:String.fromCharCode(36)+priceUsd+' USD',accent:'secondary',visualVariant:'reiki',imageUrl:'/images/courses/'+slug+'.webp',outcomes:[focus,'Individualized guided practice','Practical integration and safety guidance'],availableSlots:[]};
+  }),
   {
     id: 'personal-yoga',
     path: 'personal-yoga',
