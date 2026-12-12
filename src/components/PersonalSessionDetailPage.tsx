@@ -54,11 +54,11 @@ export const PersonalSessionDetailPage: React.FC<
       <section className="bg-surface-container rounded-3xl p-6 lg:p-10 border border-outline-variant/20 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-4">
           <div className="rounded-2xl overflow-hidden border border-outline-variant/25 shadow-2xl">
-            <MasterPracticeVisual
+            {session.imageUrl ? <img src={session.imageUrl} alt={session.shortTitle+' private session'} fetchPriority="high" className="h-[380px] w-full object-cover" decoding="async"/> : <MasterPracticeVisual
               variant={getCourseVisualVariant(session.visualVariant)}
               className="h-[380px] w-full"
               caption={`${session.shortTitle} · 1-on-1 Guidance`}
-            />
+            />}
           </div>
         </div>
 
