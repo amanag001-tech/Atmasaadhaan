@@ -58,11 +58,12 @@ async function runPrerender() {
   // 1. Pre-render every clean indexable route
   for (const routePath of ALL_INDEXABLE_PATHS) {
     const reqPath = routePath === 'home' ? '/' : `/${routePath}`;
-    const { html } = renderRouteMarkup(
+    const { html, statusCode } = renderRouteMarkup(
       reqPath,
       BLOG_POSTS,
       DEFAULT_PROGRAMS_AND_SEVA
     );
+    if (statusCode !== 200) throw new Error(`Unexpected ${statusCode} for ${reqPath}`);
     const withMarkup = injectAppHtml(template, html);
     const fullHtml = injectRouteSeoIntoHtml(
       withMarkup,
@@ -91,6 +92,7 @@ async function runPrerender() {
         BLOG_POSTS,
         DEFAULT_PROGRAMS_AND_SEVA
       );
+      if (statusCode !== 200) throw new Error(`Unexpected ${statusCode} for ${reqPath}`);
       const fullHtml = injectRouteSeoIntoHtml(
         injectAppHtml(template, html),
         reqPath,
@@ -113,6 +115,7 @@ async function runPrerender() {
       BLOG_POSTS,
       DEFAULT_PROGRAMS_AND_SEVA
     );
+    if (statusCode !== 200) throw new Error(`Unexpected ${statusCode} for ${reqPath}`);
     const withMarkup = injectAppHtml(template, html);
     const fullHtml = injectRouteSeoIntoHtml(
       withMarkup,

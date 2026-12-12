@@ -49,6 +49,8 @@ export const AppLink: React.FC<AppLinkProps> = ({
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
       return;
     }
+    if (e.currentTarget.target && e.currentTarget.target !== '_self') return;
+    if (e.currentTarget.hasAttribute('download')) return;
     if (onNavigate) {
       e.preventDefault();
       onNavigate(to, preselectId);

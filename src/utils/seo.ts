@@ -333,7 +333,7 @@ export function buildGlobalJsonLdGraph(
         logo: `${baseUrl}/logo-atmasaadhaan.svg`,
         image: `${baseUrl}/images/og-atmasaadhaan.jpg`,
         description:
-          'Authentic Indian yoga lineage offering Online Yoga Teacher Training from India (100–500hr), Live Online Pranayama Classes, Online Kundalini Awakening Course, Spiritual Energy Healing (Reiki, Sound & Chakra), Yoga Nidra, Lal-Kitab & Vedic Astrology, and 51-Day Sadhana in USD ($) across USA, UK, Europe, and Australia.',
+          'Authentic Indian yoga lineage offering Online Yoga Teacher Training from India (50–500hr), Live Online Pranayama Classes, Online Kundalini Awakening Course, Spiritual Energy Healing (Reiki, Sound & Chakra), Yoga Nidra, Lal-Kitab & Vedic Astrology, and 51-Day Sadhana in USD ($) across USA, UK, Europe, and Australia.',
         email: OFFICIAL_LINKS.email,
         telephone: [OFFICIAL_LINKS.phonePrimary, OFFICIAL_LINKS.phoneSecondary],
         founder: { '@id': founderId },
@@ -341,29 +341,7 @@ export function buildGlobalJsonLdGraph(
         currenciesAccepted: 'USD, INR',
         paymentAccepted: 'Credit Card, Debit Card, PayPal, Wise, UPI',
         hasMap: OFFICIAL_LINKS.googleListing,
-        openingHoursSpecification: [
-          {
-            '@type': 'OpeningHoursSpecification',
-            dayOfWeek: [
-              'Monday',
-              'Tuesday',
-              'Wednesday',
-              'Thursday',
-              'Friday',
-              'Saturday',
-              'Sunday',
-            ],
-            opens: '06:00',
-            closes: '22:00',
-          },
-        ],
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: ratingValue.toFixed(1),
-          bestRating: '5',
-          worstRating: '1',
-          ratingCount: String(reviewCount),
-        },
+
         address: {
           '@type': 'PostalAddress',
           streetAddress:
@@ -375,8 +353,8 @@ export function buildGlobalJsonLdGraph(
         },
         geo: {
           '@type': 'GeoCoordinates',
-          latitude: 22.728802,
-          longitude: 88.346719,
+          latitude: 22.7210437,
+          longitude: 88.3467192,
         },
         areaServed: [
           'Worldwide',
@@ -497,7 +475,8 @@ export function buildRouteSeoMetadata(
   path: PagePath,
   baseUrl: string
 ): RouteSeoMetadata {
-  const canonicalUrl = path === 'home' ? `${baseUrl}/` : `${baseUrl}/${path}`;
+  const canonicalPath = ({about:'about-us',contact:'contact-us',terms:'terms-and-conditions'} as Partial<Record<PagePath, PagePath>>)[path] || path;
+  const canonicalUrl = canonicalPath === 'home' ? `${baseUrl}/` : `${baseUrl}/${canonicalPath}`;
   const defaultImage = `${baseUrl}/images/og-atmasaadhaan.jpg`;
 
   const courseAliasMap: Partial<Record<PagePath, string>> = {
@@ -532,7 +511,7 @@ export function buildRouteSeoMetadata(
       description,
       canonicalUrl,
       ogType: 'article',
-      imageUrl: defaultImage,
+      imageUrl: matchedCourse.specialized || matchedCourse.yogamarga || matchedCourse.pranamarga ? `${baseUrl}/images/${matchedCourse.id}.jpg` : defaultImage,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -632,7 +611,7 @@ export function buildRouteSeoMetadata(
       return {
         title: fitSeoTitle('Online Yoga Teacher Training Catalog | AtmaSaadhaan'),
         description: fitSeoDescription(
-          'Explore 11 certified Online Yoga Teacher Training courses, Live Online Pranayama Classes, KAP & Energy Healing in USD ($).'
+          'Explore online yoga teacher training, YogaMarga, PranaMarga, specialized yoga, meditation, pranayama and energy healing courses.'
         ),
         canonicalUrl,
         ogType: 'website',
@@ -1116,16 +1095,7 @@ export function buildBlogArticleSeoMetadata(
   };
 }
 
-export const WORLDWIDE_HREFLANGS = [
-  'x-default',
-  'en',
-  'hi',
-  'en-US',
-  'en-GB',
-  'en-AU',
-  'en-CA',
-  'en-IN',
-] as const;
+export const WORLDWIDE_HREFLANGS = ['en', 'x-default'] as const;
 
 export function buildSitemapXml(
   baseUrl: string,
@@ -1141,7 +1111,7 @@ export function buildSitemapXml(
         `    <xhtml:link rel="alternate" hreflang="${lang}" href="${loc}" />`
     ).join('\n');
 
-  const entries = paths.map((p) => {
+  const entries = [...new Set(paths)].filter(p => !['about','contact','terms'].includes(p)).map((p) => {
     const loc = p === 'home' ? `${cleanBase}/` : `${cleanBase}/${p}`;
     const priority =
       p === 'home'
@@ -1166,7 +1136,6 @@ export function buildSitemapXml(
 
     return `  <url>
     <loc>${loc}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
 ${renderHreflangs(loc)}
@@ -1192,10 +1161,10 @@ ${renderHreflangs(loc)}
   const articleEntries = combinedPosts.map((post) => {
     const slug = post.slug || post.id;
     const loc = `${cleanBase}/blog/${encodeURIComponent(slug)}`;
-    const lastmod = parseIsoDateSafe(post.publishedAt) || today;
+    const lastmod = parseIsoDateSafe(post.publishedAt);
     return `  <url>
     <loc>${loc}</loc>
-    <lastmod>${lastmod}</lastmod>
+    ${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
 ${renderHreflangs(loc)}
@@ -1290,7 +1259,7 @@ function buildRegistrationSeo(path: string, baseUrl: string): RouteSeoMetadata {
   if (!course || rest.length || (tierId && !tier)) return generic;
   const canonicalUrl = baseUrl + '/course-registration/' + course.id + (tier ? '/' + tier.id : '');
   const name = course.title + (tier ? ' — ' + tier.label : '');
-  return {...generic, canonicalUrl, title: fitSeoTitle('Register: ' + name + ' | AtmaSaadhaan'), description: fitSeoDescription('Register for ' + name + '. ' + course.description), jsonLd: {'@context':'https://schema.org','@type':'WebPage',name,url:canonicalUrl}};
+  return {...generic, imageUrl: tier?.id === 'ajapa-japa' ? baseUrl+'/images/ajapa-japa.jpg' : course.specialized || course.yogamarga || course.pranamarga ? baseUrl+'/images/'+course.id+'.jpg' : generic.imageUrl, canonicalUrl, title: fitSeoTitle('Register: ' + name + ' | AtmaSaadhaan'), description: fitSeoDescription('Register for ' + name + '. ' + course.description), jsonLd: {'@context':'https://schema.org','@type':'WebPage',name,url:canonicalUrl}};
 }
 
 export function injectRouteSeoIntoHtml(
@@ -1354,6 +1323,8 @@ export function injectRouteSeoIntoHtml(
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
     `<link rel="canonical" href="${safeUrl}" />`
   );
+  out = out.replace(/<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/?>/gi, '');
+  out = out.replace('</head>', WORLDWIDE_HREFLANGS.map(lang => `<link rel="alternate" hreflang="${lang}" href="${safeUrl}" />`).join('\n') + '</head>');
   for (const lang of WORLDWIDE_HREFLANGS) {
     out = out.replace(
       new RegExp(
@@ -1442,7 +1413,7 @@ export function applyRouteSeoToDocument(
   activeBlogPost?: BlogPost | null
 ): void {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
-  const baseUrl = resolveSiteBaseUrl(undefined, window.location.origin);
+  const baseUrl = DEFAULT_PUBLIC_SITE_URL;
   const meta = activeBlogPost
     ? buildBlogArticleSeoMetadata(activeBlogPost, baseUrl)
     : path === 'course-registration' ? buildRegistrationSeo(window.location.pathname, baseUrl) : buildRouteSeoMetadata(path, baseUrl);
@@ -1470,8 +1441,7 @@ export function applyRouteSeoToDocument(
   upsertMetaTag('property', 'og:type', meta.ogType);
   upsertMetaTag('property', 'og:url', meta.canonicalUrl);
   upsertMetaTag('property', 'og:image', meta.imageUrl);
-  upsertMetaTag('property', 'og:image:width', '1200');
-  upsertMetaTag('property', 'og:image:height', '630');
+  document.head.querySelectorAll('meta[property="og:image:width"],meta[property="og:image:height"]').forEach(el=>el.remove());
   upsertMetaTag('property', 'og:image:alt', imageAlt);
   upsertMetaTag('name', 'twitter:title', meta.title);
   upsertMetaTag('name', 'twitter:description', meta.description);
@@ -1479,10 +1449,12 @@ export function applyRouteSeoToDocument(
   upsertMetaTag('name', 'twitter:image:alt', imageAlt);
 
   upsertHeadLink('canonical', meta.canonicalUrl);
+  document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(el=>el.remove());
   for (const lang of WORLDWIDE_HREFLANGS) {
     upsertHeadLink('alternate', meta.canonicalUrl, lang);
   }
 
+  document.head.querySelectorAll('script[type="application/ld+json"]:not(#atmasaadhaan-dynamic-jsonld)').forEach(el=>el.remove());
   let ldScript = document.head.querySelector(
     'script#atmasaadhaan-dynamic-jsonld'
   ) as HTMLScriptElement | null;
