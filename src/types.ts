@@ -171,6 +171,8 @@ export interface CourseTier {
   priceUsd: number;
   billingPeriod?: string;
   intro: string;
+  overview?: string;
+  highlights?: string[];
 }
 
 export interface CourseItem {
