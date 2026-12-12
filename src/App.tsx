@@ -102,6 +102,7 @@ const VALID_PATHS: PagePath[] = [
   'yogamarga-ttc',
   'pranamarga-ttc',
   ...COURSES.map(course => course.path),
+  ...PERSONAL_SESSIONS.map(session => session.path),
   'yoga-ttc',
   'pranayama',
   'meditation',
