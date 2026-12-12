@@ -3773,6 +3773,223 @@ export const HOME_FAQS: FaqItem[] = [
     "categoryLabel": "51-Day & 7-Day Programs",
     "question": "What if I miss a day of sadhana?",
     "answer": "Do not force yourself to double the practice. Contact the facilitator for guidance on resuming safely and confirm replay or make-up arrangements."
-  }
+  },
+{
+  "id": "faq-expanded-yoga-ttc-1",
+  "category": "yoga-ttc",
+  "categoryLabel": "Yoga Teacher Training",
+  "question": "What are the four levels of healing and wellness training?",
+  "answer": "The catalogue offers Basic, Intermediate, Advanced and Grand Master levels for the listed healing disciplines. Review the individual course syllabus, prerequisites, duration and fee before choosing."
+},
+{
+  "id": "faq-expanded-yoga-ttc-2",
+  "category": "yoga-ttc",
+  "categoryLabel": "Yoga Teacher Training",
+  "question": "Can I enter an advanced level with training from another school?",
+  "answer": "Contact AtmaSaadhaan with your previous training and practical experience so the facilitator can assess your readiness before enrollment."
+},
+{
+  "id": "faq-expanded-yoga-ttc-3",
+  "category": "yoga-ttc",
+  "categoryLabel": "Yoga Teacher Training",
+  "question": "Does Grand Master training automatically authorize me to initiate or certify others?",
+  "answer": "No. Completion of an internal training level does not automatically confer independent lineage authorization or permission to certify others."
+},
+{
+  "id": "faq-expanded-yoga-ttc-4",
+  "category": "yoga-ttc",
+  "categoryLabel": "Yoga Teacher Training",
+  "question": "How do YogaMarga and PranaMarga differ?",
+  "answer": "YogaMarga explores twelve paths of yoga; PranaMarga focuses on seven breathwork training disciplines. Compare their individual curricula and learning objectives."
+},
+{
+  "id": "faq-expanded-yoga-ttc-5",
+  "category": "yoga-ttc",
+  "categoryLabel": "Yoga Teacher Training",
+  "question": "Can I combine two teacher training courses?",
+  "answer": "Discuss the workload, prerequisites and timetable with the facilitator before enrolling in multiple courses."
+},
+{
+  "id": "faq-expanded-yoga-ttc-6",
+  "category": "yoga-ttc",
+  "categoryLabel": "Yoga Teacher Training",
+  "question": "How can I compare course fees and training hours?",
+  "answer": "Open the relevant course page and select the level you are considering to view its published duration, hours and fee. Confirm the final amount at registration."
+},
+{
+  "id": "faq-expanded-reiki-sound-1",
+  "category": "reiki-sound",
+  "categoryLabel": "Reiki & Sound Healing",
+  "question": "How do Usui Reiki and Karuna Reiki differ?",
+  "answer": "They are distinct Reiki traditions with different teaching frameworks. Compare the course outlines and prerequisites; neither is a substitute for healthcare."
+},
+{
+  "id": "faq-expanded-reiki-sound-2",
+  "category": "reiki-sound",
+  "categoryLabel": "Reiki & Sound Healing",
+  "question": "What is the difference between Crystal Reiki and Crystal Healing?",
+  "answer": "Crystal Reiki combines Reiki-oriented practice with crystals, while Crystal Healing focuses on crystal-based spiritual wellness practices. Explore the respective course descriptions."
+},
+{
+  "id": "faq-expanded-reiki-sound-3",
+  "category": "reiki-sound",
+  "categoryLabel": "Reiki & Sound Healing",
+  "question": "Can Money Reiki guarantee financial success?",
+  "answer": "No. Money Reiki is offered as a spiritual reflection and wellness practice, not financial advice or a guarantee of income."
+},
+{
+  "id": "faq-expanded-reiki-sound-4",
+  "category": "reiki-sound",
+  "categoryLabel": "Reiki & Sound Healing",
+  "question": "What is Animal Reiki training?",
+  "answer": "It explores consent-aware, non-invasive spiritual wellness practices around animals. It must not replace veterinary care, and animals must be free to move away."
+},
+{
+  "id": "faq-expanded-reiki-sound-5",
+  "category": "reiki-sound",
+  "categoryLabel": "Reiki & Sound Healing",
+  "question": "What is Distance Reiki training?",
+  "answer": "It explores the traditional practice of Reiki without physical proximity. It is a complementary spiritual practice, not a proven medical treatment."
+},
+{
+  "id": "faq-expanded-reiki-sound-6",
+  "category": "reiki-sound",
+  "categoryLabel": "Reiki & Sound Healing",
+  "question": "What are deity-themed Reiki courses?",
+  "answer": "Courses such as Shiva Shakti, Hanuman, Ganesh and Narayan Reiki explore spiritual symbolism and devotional practices within their respective course frameworks. Participation does not require a promised supernatural outcome."
+},
+{
+  "id": "faq-expanded-reiki-sound-7",
+  "category": "reiki-sound",
+  "categoryLabel": "Reiki & Sound Healing",
+  "question": "What is Pitra Reiki?",
+  "answer": "It explores ancestral reflection within a spiritual wellness framework. It does not establish communication with deceased relatives or guarantee changes to family circumstances."
+},
+{
+  "id": "faq-expanded-reiki-sound-8",
+  "category": "reiki-sound",
+  "categoryLabel": "Reiki & Sound Healing",
+  "question": "What are Elemental and Planet Healing Reiki?",
+  "answer": "These courses explore elemental or planetary symbolism in spiritual practice. They do not claim to physically alter planets or environmental conditions."
+},
+{
+  "id": "faq-expanded-reiki-sound-9",
+  "category": "reiki-sound",
+  "categoryLabel": "Reiki & Sound Healing",
+  "question": "What is Pranic Healing training?",
+  "answer": "It explores traditional energy-awareness practices and their ethical application as complementary wellness, not diagnosis or treatment."
+},
+{
+  "id": "faq-expanded-kundalini-chakra-1",
+  "category": "kundalini-chakra",
+  "categoryLabel": "Kundalini & Chakra",
+  "question": "How do KAP training and a private Kundalini session differ?",
+  "answer": "Training focuses on learning a structured curriculum and facilitator responsibilities; a private session focuses on your individual experience, consent and integration."
+},
+{
+  "id": "faq-expanded-kundalini-chakra-2",
+  "category": "kundalini-chakra",
+  "categoryLabel": "Kundalini & Chakra",
+  "question": "What is Third Eye Activation training?",
+  "answer": "It explores traditional Ajna-focused concentration and meditation. Experiences vary and psychic abilities are not guaranteed."
+},
+{
+  "id": "faq-expanded-kundalini-chakra-3",
+  "category": "kundalini-chakra",
+  "categoryLabel": "Kundalini & Chakra",
+  "question": "What is Akashic Records and Healing training?",
+  "answer": "It explores a spiritual framework for contemplation and symbolic insight. Impressions are not independently verified records or factual predictions."
+},
+{
+  "id": "faq-expanded-kundalini-chakra-4",
+  "category": "kundalini-chakra",
+  "categoryLabel": "Kundalini & Chakra",
+  "question": "What is the difference between Kundalini Reiki and Kundalini Activation Process?",
+  "answer": "They use different spiritual practice frameworks. Compare the course curriculum and discuss readiness before choosing."
+},
+{
+  "id": "faq-expanded-kundalini-chakra-5",
+  "category": "kundalini-chakra",
+  "categoryLabel": "Kundalini & Chakra",
+  "question": "Can I request a private chakra session focused on one chakra?",
+  "answer": "Discuss your preferred focus with the facilitator. The session can be adapted within safe, consent-based practice limits."
+},
+{
+  "id": "faq-expanded-personal-sessions-1",
+  "category": "personal-sessions",
+  "categoryLabel": "Personal Sessions",
+  "question": "Can I book a personal session without enrolling in a course?",
+  "answer": "Yes. Choose a service from the One-on-One Sessions catalogue and follow its booking process."
+},
+{
+  "id": "faq-expanded-personal-sessions-2",
+  "category": "personal-sessions",
+  "categoryLabel": "Personal Sessions",
+  "question": "How long are the new private healing sessions?",
+  "answer": "The newly listed healing services are advertised as 60-minute appointments. Check the individual service page for its duration and fee."
+},
+{
+  "id": "faq-expanded-personal-sessions-3",
+  "category": "personal-sessions",
+  "categoryLabel": "Personal Sessions",
+  "question": "Can I book Crystal Healing or Akashic Records sessions online?",
+  "answer": "These services are listed in the private session catalogue. Review the service description and request an appointment through its booking page."
+},
+{
+  "id": "faq-expanded-personal-sessions-4",
+  "category": "personal-sessions",
+  "categoryLabel": "Personal Sessions",
+  "question": "Can I combine Reiki and sound healing in one appointment?",
+  "answer": "Discuss your preferences before booking. Confirm the agreed scope, duration and fee with the facilitator."
+},
+{
+  "id": "faq-expanded-personal-sessions-5",
+  "category": "personal-sessions",
+  "categoryLabel": "Personal Sessions",
+  "question": "Do I need crystals, incense or special equipment for a private session?",
+  "answer": "Ask the facilitator about the selected service. A quiet space and reliable internet are useful for online appointments; do not purchase equipment unless needed."
+},
+{
+  "id": "faq-expanded-personal-sessions-6",
+  "category": "personal-sessions",
+  "categoryLabel": "Personal Sessions",
+  "question": "Can I book a private session for someone else?",
+  "answer": "The intended participant should understand the service and consent to participation. Confirm booking arrangements with the facilitator."
+},
+{
+  "id": "faq-expanded-personal-sessions-7",
+  "category": "personal-sessions",
+  "categoryLabel": "Personal Sessions",
+  "question": "Can I request a private session in a particular language?",
+  "answer": "Contact the facilitator to confirm language availability before booking."
+},
+{
+  "id": "faq-expanded-personal-sessions-8",
+  "category": "personal-sessions",
+  "categoryLabel": "Personal Sessions",
+  "question": "Will I receive a diagnosis during a healing session?",
+  "answer": "No. These are complementary spiritual wellness services, not medical or psychological diagnosis or treatment."
+},
+{
+  "id": "faq-expanded-personal-sessions-9",
+  "category": "personal-sessions",
+  "categoryLabel": "Personal Sessions",
+  "question": "How should I prepare for a private breathwork session?",
+  "answer": "Share relevant health conditions, avoid forcing the breath and follow the facilitator's preparation guidance. Stop if you feel unwell."
+},
+{
+  "id": "faq-expanded-personal-sessions-10",
+  "category": "personal-sessions",
+  "categoryLabel": "Personal Sessions",
+  "question": "Can I choose between private meditation and Yoga Nidra?",
+  "answer": "Yes. Meditation and Yoga Nidra are separate offerings; compare their descriptions and discuss your goals before booking."
+},
+{
+  "id": "faq-expanded-personal-sessions-11",
+  "category": "personal-sessions",
+  "categoryLabel": "Personal Sessions",
+  "question": "Are private healing sessions suitable during a medical emergency?",
+  "answer": "No. Seek urgent medical care for emergency symptoms. Spiritual wellness sessions are not emergency services."
+}
 ] satisfies FaqItem[]),
 ];
