@@ -265,6 +265,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               {labels.contact}
             </AppLink>
+            <a href="/login" className="px-2.5 py-1.5 rounded-lg bg-primary text-on-primary font-bold text-xs whitespace-nowrap shrink-0 focus-visible:ring-2 focus-visible:ring-secondary" aria-label="Student Portal login">{language === 'en' ? 'Student Portal' : 'विद्यार्थी पोर्टल'}</a>
           </nav>
 
           {/* Right Action Cluster */}
@@ -511,6 +512,8 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="Mobile links"
             className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-1"
           >
+            <a href="/login" className="flex items-center gap-2 px-4 py-3 rounded-xl bg-primary text-on-primary font-bold"><User className="w-4 h-4" aria-hidden="true" />{language === 'en' ? 'Student Portal' : 'विद्यार्थी पोर्टल'}</a>
+
             <AppLink
               to="home"
               onNavigate={handleNav}
