@@ -615,7 +615,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
       : currentProgram?.title || 'Sunday Donation-Based Community Meditation';
 
   const discountEligible =
-    (mode === 'course-registration' || mode === 'session-booking') && baseInr > 0;
+    (mode === 'session-booking' || (mode === 'course-registration' && currentCourse.kicker !== 'Level 1–4')) && baseInr > 0;
   const activeDiscountRate =
     mode === 'session-booking' ? SESSION_DISCOUNT_RATE : BLESSING_DISCOUNT_RATE;
 
@@ -3253,7 +3253,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
               </div>
             ) : (
               <div className="rounded-xl bg-surface-container border border-outline-variant/20 px-3.5 py-2.5 text-xs text-on-surface-variant">
-                Donation, Sunday Community Meditation, 7-Day Mantra Programs, and 51-Day Sadhana carry fixed transparent pricing without promotional discounts.
+                Fixed-price courses and programs already show their final payable fees without additional promotional discounts.
               </div>
             )}
 
