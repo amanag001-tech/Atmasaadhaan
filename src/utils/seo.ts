@@ -11,7 +11,7 @@ import { BlogPost, PagePath } from '../types.js';
 
 export const DEFAULT_PUBLIC_SITE_URL = 'https://atmasaadhaan.com';
 
-export const ALL_INDEXABLE_PATHS: PagePath[] = [
+const STATIC_INDEXABLE_PATHS: PagePath[] = [
   'home',
   'online-yoga-teacher-training-in-india',
   'live-online-pranayama-classes',
@@ -99,6 +99,8 @@ export const ALL_INDEXABLE_PATHS: PagePath[] = [
   'terms-and-conditions',
   'terms',
 ];
+
+export const ALL_INDEXABLE_PATHS: PagePath[] = [...new Set([...STATIC_INDEXABLE_PATHS, ...COURSES.map(c => c.path)])];
 
 export interface RouteSeoMetadata {
   title: string;
@@ -505,13 +507,13 @@ export function buildRouteSeoMetadata(
       customTitleMap[path] ||
         `${matchedCourse.title} Online | AtmaSaadhaan`
     );
-    const description = fitSeoDescription('Live online worldwide. ' + matchedCourse.description);
+    const description = fitSeoDescription(matchedCourse.kicker === 'Level 1–4' ? `Learn ${matchedCourse.shortTitle} online with AtmaSaadhaan. Four levels, ${matchedCourse.tiers[0].duration.split(' · ')[0]} from ${matchedCourse.tiers[0].priceUsd}. Explore syllabus and enrol.` : 'Live online worldwide. ' + matchedCourse.description);
     return {
       title,
       description,
       canonicalUrl,
       ogType: 'article',
-      imageUrl: matchedCourse.specialized || matchedCourse.yogamarga || matchedCourse.pranamarga ? `${baseUrl}/images/${matchedCourse.id}.jpg` : defaultImage,
+      imageUrl: matchedCourse.kicker === 'Level 1–4' ? `${baseUrl}/images/courses/${matchedCourse.id}.webp` : matchedCourse.specialized || matchedCourse.yogamarga || matchedCourse.pranamarga ? `${baseUrl}/images/${matchedCourse.id}.jpg` : defaultImage,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -1259,7 +1261,7 @@ function buildRegistrationSeo(path: string, baseUrl: string): RouteSeoMetadata {
   if (!course || rest.length || (tierId && !tier)) return generic;
   const canonicalUrl = baseUrl + '/course-registration/' + course.id + (tier ? '/' + tier.id : '');
   const name = course.title + (tier ? ' — ' + tier.label : '');
-  return {...generic, imageUrl: tier?.id === 'ajapa-japa' ? baseUrl+'/images/ajapa-japa.jpg' : course.specialized || course.yogamarga || course.pranamarga ? baseUrl+'/images/'+course.id+'.jpg' : generic.imageUrl, canonicalUrl, title: fitSeoTitle('Register: ' + name + ' | AtmaSaadhaan'), description: fitSeoDescription('Register for ' + name + '. ' + course.description), jsonLd: {'@context':'https://schema.org','@type':'WebPage',name,url:canonicalUrl}};
+  return {...generic, imageUrl: course.kicker === 'Level 1–4' ? baseUrl+'/images/courses/'+course.id+'.webp' : tier?.id === 'ajapa-japa' ? baseUrl+'/images/ajapa-japa.jpg' : course.specialized || course.yogamarga || course.pranamarga ? baseUrl+'/images/'+course.id+'.jpg' : generic.imageUrl, canonicalUrl, title: fitSeoTitle('Register: ' + name + ' | AtmaSaadhaan'), description: fitSeoDescription('Register for ' + name + '. ' + course.description), jsonLd: {'@context':'https://schema.org','@type':'WebPage',name,url:canonicalUrl}};
 }
 
 export function injectRouteSeoIntoHtml(
