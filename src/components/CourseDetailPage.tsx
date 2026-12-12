@@ -73,7 +73,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
       <section className="bg-surface-container rounded-3xl p-6 lg:p-10 border border-outline-variant/20 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-4">
           <div className="rounded-2xl overflow-hidden border border-outline-variant/25 shadow-2xl">
-            {course.yogamarga || course.specialized ? <img src={'/images/'+course.id+'.jpg'} alt={course.title+' — illustrative training scene'} className="h-[380px] w-full object-cover" decoding="async"/> : <MasterPracticeVisual variant={getCourseVisualVariant(course.id)} className="h-[380px] w-full" caption={course.title+' · Chandra P Kediya'}/>}
+            {activeTier.id === 'ajapa-japa' || course.yogamarga || course.specialized || course.pranamarga ? <img src={'/images/'+(activeTier.id === 'ajapa-japa' ? 'ajapa-japa' : course.id)+'.jpg'} alt={course.title+' — illustrative training scene'} className="h-[380px] w-full object-cover" decoding="async"/> : <MasterPracticeVisual variant={getCourseVisualVariant(course.id)} className="h-[380px] w-full" caption={course.title+' · Chandra P Kediya'}/>}
           </div>
         </div>
 

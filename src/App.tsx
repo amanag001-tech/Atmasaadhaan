@@ -1030,6 +1030,8 @@ function AppContent({
         return <DreamProjectPage />;
       case 'about-founder':
         return <AboutPage initialSection="founder" onNavigate={navigate} />;
+      case 'pranamarga-ttc':
+        return <TtcCoursesPage onNavigate={navigate} pranamargaOnly />;
       case 'yogamarga-ttc':
         return <TtcCoursesPage onNavigate={navigate} yogamargaOnly />;
       case 'specialized-yoga-ttc':

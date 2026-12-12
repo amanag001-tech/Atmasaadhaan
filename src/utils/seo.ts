@@ -28,6 +28,14 @@ export const ALL_INDEXABLE_PATHS: PagePath[] = [
   'about-institute',
   'about-founder',
   'dream-project',
+  'pranamarga-ttc',
+  'nadi-shodhana-yttc',
+  'bhastrika-kapalabhati-yttc',
+  'kumbhaka-yttc',
+  'traditional-pranayama-yttc',
+  'advanced-breathing-yttc',
+  'therapeutic-breath-yttc',
+  'breathwork-facilitator-yttc',
   'yogamarga-ttc',
   'hatha-yttc',
   'kriya-yttc',
@@ -614,6 +622,8 @@ export function buildRouteSeoMetadata(
   }
 
   switch (path) {
+    case 'pranamarga-ttc':
+      return {title:fitSeoTitle('PranaMarga | Breathwork Teacher Training | AtmaSaadhaan'),description:fitSeoDescription('Seven online breathwork teacher training courses in Nadi Shodhana, Bhastrika, Kapalabhati, Kumbhaka, Pranayama and breath awareness.'),canonicalUrl,ogType:'website',imageUrl:baseUrl+'/images/pranamarga-ttc.jpg',jsonLd:{'@context':'https://schema.org','@type':'CollectionPage',name:'PranaMarga',url:canonicalUrl}};
     case 'yogamarga-ttc':
       return {title: fitSeoTitle('YogaMarga | Twelve Paths of Yoga TTC | AtmaSaadhaan'), description: fitSeoDescription('Explore 12 online yoga teacher training intensives: Hatha, Kriya, Ashtanga, Bhakti, Karma, Jnana, Raja, Dhyana, Mantra, Nada, Tantra and Laya.'), canonicalUrl, ogType:'website', imageUrl:baseUrl+'/images/yogamarga-ttc.jpg', jsonLd:{'@context':'https://schema.org','@type':'CollectionPage',name:'YogaMarga',url:canonicalUrl}};
     case 'specialized-yoga-ttc':

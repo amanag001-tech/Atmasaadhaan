@@ -5,6 +5,14 @@ export type PagePath =
   | 'about-institute'
   | 'about-founder'
   | 'dream-project'
+  | 'pranamarga-ttc'
+  | 'nadi-shodhana-yttc'
+  | 'bhastrika-kapalabhati-yttc'
+  | 'kumbhaka-yttc'
+  | 'traditional-pranayama-yttc'
+  | 'advanced-breathing-yttc'
+  | 'therapeutic-breath-yttc'
+  | 'breathwork-facilitator-yttc'
   | 'yogamarga-ttc'
   | 'hatha-yttc'
   | 'kriya-yttc'
@@ -126,6 +134,7 @@ export interface CourseTier {
 export interface CourseItem {
   specialized?: boolean;
   yogamarga?: boolean;
+  pranamarga?: boolean;
   id: string;
   path: PagePath;
   title: string;

@@ -22,11 +22,12 @@ import { MedicalDisclaimer } from './MedicalDisclaimer';
 interface TtcCoursesPageProps {
   specializedOnly?: boolean;
   yogamargaOnly?: boolean;
+  pranamargaOnly?: boolean;
   onNavigate: (path: PagePath, preselectId?: string) => void;
 }
 
 export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
-  onNavigate, specializedOnly = false, yogamargaOnly = false,
+  onNavigate, specializedOnly = false, yogamargaOnly = false, pranamargaOnly = false,
 }) => {
   const { rate, liveCourses } = useExchangeRate();
   const [selectedTierByCourse, setSelectedTierByCourse] = useState<
@@ -35,6 +36,9 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
     Object.fromEntries(liveCourses.map((c) => [c.id, c.tiers[0].id]))
   );
 
+  const pranaCourses=liveCourses.filter(c=>c.pranamarga);
+  const [pranaId,setPranaId]=useState('nadi-shodhana-yttc');
+  const selectedPrana=pranaCourses.find(c=>c.id===pranaId)||pranaCourses[0];
   const margaCourses = liveCourses.filter(c=>c.yogamarga);
   const [margaId,setMargaId]=useState('hatha-yttc');
   const selectedMarga=margaCourses.find(c=>c.id===margaId)||margaCourses[0];
@@ -105,7 +109,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
             Online Yoga Teacher Training from India · USA · UK · Europe · Australia
           </span>
           <h1 className="font-serif text-4xl lg:text-5xl font-semibold text-on-surface leading-tight">
-            {yogamargaOnly ? 'YogaMarga — The Twelve Paths of Yoga TTC' : 'Online Yoga Teacher Training from India & Specialized & Foundational Training'}
+            {pranamargaOnly ? 'PranaMarga — Specialized Breathwork TTC' : yogamargaOnly ? 'YogaMarga — The Twelve Paths of Yoga TTC' : 'Online Yoga Teacher Training from India & Specialized & Foundational Training'}
           </h1>
           <p className="text-base text-on-surface-variant leading-relaxed">
             Study authentic Indian yoga lineage live on Zoom—including Yoga TTC, Live Online Pranayama Classes, Online Kundalini Awakening Course tracks, Meditation, and Spiritual Energy Healing. Use any course dropdown below to compare hours and levels. Tuition is clearly listed in USD ($) with live INR conversion (₹{rate}/$1 USD) and PayPal, Card, or Wise checkout.
@@ -122,7 +126,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
           </div>
         </div>
         <div className="lg:col-span-4 rounded-2xl overflow-hidden border border-primary/25 shadow-lg">
-          {yogamargaOnly ? <img src="/images/yogamarga-ttc.jpg" alt="YogaMarga twelve paths of yoga" className="w-full h-56 object-cover" /> : <MasterPracticeVisual
+          {pranamargaOnly ? <img src="/images/pranamarga-ttc.jpg" alt="PranaMarga breathwork training" className="w-full h-56 object-cover"/> : yogamargaOnly ? <img src="/images/yogamarga-ttc.jpg" alt="YogaMarga twelve paths of yoga" className="w-full h-56 object-cover" /> : <MasterPracticeVisual
             variant="yoga-ttc"
             className="h-56 w-full"
             caption="Yoga Teacher Training · Chandra P Kediya"
@@ -132,8 +136,8 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
 
       {/* 11 TTC Courses Grid with Interactive Drop Box Selector for Every Course */}
 
-      {[specializedOnly].map(specialized=><section key={String(specialized)} className="flex flex-col gap-5"><h2 className="font-serif text-3xl">{yogamargaOnly?'The Twelve Paths of Yoga':specialized?'Specialized Yoga Teacher Training':'Foundational & Advanced Teacher Training'}</h2><div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {liveCourses.filter(c=>yogamargaOnly ? c.yogamarga : !c.yogamarga && Boolean(c.specialized)===specialized).map((course) => {
+      {[specializedOnly].map(specialized=><section key={String(specialized)} className="flex flex-col gap-5"><h2 className="font-serif text-3xl">{pranamargaOnly?'Specialized Breathwork Training':yogamargaOnly?'The Twelve Paths of Yoga':specialized?'Specialized Yoga Teacher Training':'Foundational & Advanced Teacher Training'}</h2><div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {liveCourses.filter(c=>pranamargaOnly ? c.pranamarga : yogamargaOnly ? c.yogamarga : !c.pranamarga && !c.yogamarga && Boolean(c.specialized)===specialized).map((course) => {
           const activeTierId =
             selectedTierByCourse[course.id] || course.tiers[0].id;
           const activeTier =
@@ -159,7 +163,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
                 aria-label={`View ${course.title} details and syllabus`}
                 className="relative w-full block text-left group"
               >
-                {(course.specialized || course.yogamarga) ? <img src={'/images/'+course.id+'.jpg'} alt={course.title+' — illustrative yoga training scene'} loading="lazy" decoding="async" className="h-44 w-full object-cover"/> : <MasterPracticeVisual variant={getCourseVisualVariant(course.id)} compact className="h-44 w-full"/>}
+                {activeTier.id === 'ajapa-japa' ? <img src="/images/ajapa-japa.jpg" alt="Ajapa Japa meditation" className="h-44 w-full object-cover" loading="lazy"/> : (course.specialized || course.yogamarga || course.pranamarga) ? <img src={'/images/'+course.id+'.jpg'} alt={course.title+' — illustrative yoga training scene'} loading="lazy" decoding="async" className="h-44 w-full object-cover"/> : <MasterPracticeVisual variant={getCourseVisualVariant(course.id)} compact className="h-44 w-full"/>}
                 <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
                   <span className="px-2.5 py-1 rounded bg-surface-container-lowest/90 text-[10px] font-bold uppercase tracking-wider text-primary">
                     {course.shortTitle}
@@ -274,7 +278,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
             </article>
           );
         })}
-      {!specializedOnly && !yogamargaOnly && selectedSpecialization && <article className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-md">
+      {!specializedOnly && !yogamargaOnly && !pranamargaOnly && selectedSpecialization && <article className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-md">
         <AppLink to="specialized-yoga-ttc" onNavigate={onNavigate}><img src="/images/specialized-yoga-yttc.jpg" alt="Specialized Yoga TTC — instructor illustration" loading="lazy" decoding="async" className="h-44 w-full object-cover"/></AppLink>
         <div className="p-6 flex flex-col gap-4 flex-1">
           <h2 className="font-serif text-2xl font-semibold">Specialized Yoga TTC</h2>
@@ -288,8 +292,8 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
           <AppLink to="specialized-yoga-ttc" onNavigate={onNavigate} className="text-xs text-primary font-semibold">View all specializations →</AppLink>
         </div>
       </article>}
-      {!specializedOnly && !yogamargaOnly && selectedMarga && <article className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-md">
-        <AppLink to="yogamarga-ttc" onNavigate={onNavigate}><img src="/images/specialized-yoga-yttc.jpg" alt="YogaMarga — The Twelve Paths of Yoga TTC — instructor illustration" loading="lazy" decoding="async" className="h-44 w-full object-cover"/></AppLink>
+      {!specializedOnly && !yogamargaOnly && !pranamargaOnly && selectedMarga && <article className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-md">
+        <AppLink to="yogamarga-ttc" onNavigate={onNavigate}><img src={'/images/'+selectedMarga.id+'.jpg'} alt="YogaMarga — The Twelve Paths of Yoga TTC — instructor illustration" loading="lazy" decoding="async" className="h-44 w-full object-cover"/></AppLink>
         <div className="p-6 flex flex-col gap-4 flex-1">
           <h2 className="font-serif text-2xl font-semibold">YogaMarga — The Twelve Paths of Yoga TTC</h2>
           <p className="text-sm text-on-surface-variant">From Zero Knowledge to Mastery · 12 intensive yoga paths.</p>
@@ -300,6 +304,20 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
           <p className="text-sm">{selectedMarga.description}</p><button type="button" className="self-start text-xs font-semibold text-primary underline" onClick={async()=>{const url='https://atmasaadhaan.com/'+selectedMarga.id;try{if(navigator.share){await navigator.share({title:selectedMarga.title+' | AtmaSaadhaan',url});}else{await navigator.clipboard.writeText(url);window.alert('Course link copied.');}}catch{/* User cancelled or sharing unavailable. */}}}>Share this course</button>
           <div className="mt-auto pt-4 border-t border-outline-variant/25 flex flex-wrap items-center justify-between gap-3"><div><span className="font-serif text-xl text-primary font-semibold">{formatUsd(selectedMarga.tiers[0].priceUsd)}</span><span className="block text-xs text-secondary">{formatInr(selectedMarga.tiers[0].priceInr)}</span></div><div className="flex gap-2"><AppLink to={selectedMarga.path} onNavigate={onNavigate} className="px-3 py-2 rounded-lg bg-surface-container-low text-xs font-semibold">Details</AppLink><AppLink to="course-registration" preselectId={selectedMarga.id+':'+selectedMarga.tiers[0].id} onNavigate={onNavigate} className="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold">Enroll →</AppLink></div></div>
           <AppLink to="yogamarga-ttc" onNavigate={onNavigate} className="text-xs text-primary font-semibold">View all yoga paths →</AppLink>
+        </div>
+      </article>}
+      {!specializedOnly && !yogamargaOnly && !pranamargaOnly && selectedPrana && <article className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-md">
+        <AppLink to="pranamarga-ttc" onNavigate={onNavigate}><img src={'/images/'+selectedPrana.id+'.jpg'} alt="PranaMarga — Specialized Breathwork TTC — instructor illustration" loading="lazy" decoding="async" className="h-44 w-full object-cover"/></AppLink>
+        <div className="p-6 flex flex-col gap-4 flex-1">
+          <h2 className="font-serif text-2xl font-semibold">PranaMarga — Specialized Breathwork TTC</h2>
+          <p className="text-sm text-on-surface-variant">Seven focused breathwork teacher training courses.</p>
+          <label htmlFor="prana-course-select" className="text-xs font-bold uppercase tracking-wide">Select Yoga Path</label>
+          <div className="relative"><select id="prana-course-select" value={selectedPrana.id} onChange={e=>setPranaId(e.target.value)} className="w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/30 text-xs font-semibold">
+            {pranaCourses.map(c=><option key={c.id} value={c.id}>{c.title} — {formatUsd(c.tiers[0].priceUsd)} ({formatInr(c.tiers[0].priceInr)})</option>)}
+          </select><ChevronDown className="w-4 h-4 text-primary pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"/></div>
+          <p className="text-sm">{selectedPrana.description}</p><button type="button" className="self-start text-xs font-semibold text-primary underline" onClick={async()=>{const url='https://atmasaadhaan.com/'+selectedPrana.id;try{if(navigator.share){await navigator.share({title:selectedPrana.title+' | AtmaSaadhaan',url});}else{await navigator.clipboard.writeText(url);window.alert('Course link copied.');}}catch{/* User cancelled or sharing unavailable. */}}}>Share this course</button>
+          <div className="mt-auto pt-4 border-t border-outline-variant/25 flex flex-wrap items-center justify-between gap-3"><div><span className="font-serif text-xl text-primary font-semibold">{formatUsd(selectedPrana.tiers[0].priceUsd)}</span><span className="block text-xs text-secondary">{formatInr(selectedPrana.tiers[0].priceInr)}</span></div><div className="flex gap-2"><AppLink to={selectedPrana.path} onNavigate={onNavigate} className="px-3 py-2 rounded-lg bg-surface-container-low text-xs font-semibold">Details</AppLink><AppLink to="course-registration" preselectId={selectedPrana.id+':'+selectedPrana.tiers[0].id} onNavigate={onNavigate} className="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold">Enroll →</AppLink></div></div>
+          <AppLink to="pranamarga-ttc" onNavigate={onNavigate} className="text-xs text-primary font-semibold">View all breathwork courses →</AppLink>
         </div>
       </article>}
       </div></section>)}
