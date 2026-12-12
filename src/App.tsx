@@ -344,17 +344,6 @@ function AppContent({
   useEffect(() => {
     let active = true;
 
-    if (currentPath !== 'blog' && currentPath !== 'blogs') {
-      fetch('/api/blogs?refresh=1', { cache: 'no-store' })
-        .then(res => res.ok ? res.json() : null)
-        .then(data => {
-          if (!active || !data) return;
-          if (Array.isArray(data.blogs) && data.blogs.length > 0) setBlogs(data.blogs);
-          if (Array.isArray(data.bloggers)) setBloggers(data.bloggers);
-          if (typeof data.lastBlogSyncAt === 'string') setLastBlogSyncAt(data.lastBlogSyncAt);
-        }).catch(() => {});
-    }
-
     fetch('/api/books?refresh=1')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -409,14 +398,8 @@ function AppContent({
     };
   }, []);
 
-  // Auto-refresh Blogger posts, Amazon books, live student stories & Google reviews
+  // One Blogger loader for all routes, including direct article visits.
   useEffect(() => {
-    const isBlogView = currentPath === 'blog' || currentPath === 'blogs';
-    const isBooksView = currentPath === 'books';
-    const isTestimonialsOrHome =
-      currentPath === 'testimonials' || currentPath === 'home';
-    if (!isBlogView && !isBooksView && !isTestimonialsOrHome) return;
-
     let active = true;
     let blogRequestPending = false;
     const pullBlogs = async () => {
@@ -434,7 +417,8 @@ function AppContent({
             if (Array.isArray(data.bloggers)) setBloggers(data.bloggers);
             if (typeof data.lastBlogSyncAt === 'string') setLastBlogSyncAt(data.lastBlogSyncAt);
             return;
-          } catch {
+          } catch (error) {
+            if (attempt === 2 && active) console.warn('Blogger synchronization failed; retaining existing posts', error);
             if (attempt < 2 && active) await new Promise(resolve => window.setTimeout(resolve, 1500 * (attempt + 1)));
           }
         }
@@ -443,6 +427,30 @@ function AppContent({
       }
     };
 
+
+    void pullBlogs();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void pullBlogs();
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    const timer = window.setInterval(onVisible, 60000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
+
+  // Auto-refresh Amazon books, live student stories & Google reviews
+  useEffect(() => {
+    const isBooksView = currentPath === 'books';
+    const isTestimonialsOrHome =
+      currentPath === 'testimonials' || currentPath === 'home';
+    if (!isBooksView && !isTestimonialsOrHome) return;
+
+    let active = true;
     const pullBooks = () => {
       fetch('/api/books?refresh=1')
         .then((res) => (res.ok ? res.json() : null))
@@ -487,7 +495,6 @@ function AppContent({
         .catch(() => {});
     };
 
-    if (isBlogView) pullBlogs();
     if (isBooksView) pullBooks();
     if (isTestimonialsOrHome) pullTestimonials();
 
@@ -495,7 +502,7 @@ function AppContent({
       if (document.visibilityState && document.visibilityState !== 'visible') {
         return;
       }
-      if (isBlogView) pullBlogs();
+
       if (isBooksView) pullBooks();
       if (isTestimonialsOrHome) pullTestimonials();
     };
@@ -504,11 +511,11 @@ function AppContent({
     document.addEventListener('visibilitychange', onFocusOrVisible);
     const intervalId = window.setInterval(
       () => {
-        if (isBlogView) pullBlogs();
+
         if (isBooksView) pullBooks();
         if (isTestimonialsOrHome) pullTestimonials();
       },
-      isBlogView || currentPath === 'testimonials' ? 60000 : 120000
+      currentPath === 'testimonials' ? 60000 : 120000
     );
 
     return () => {
