@@ -310,6 +310,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="relative aspect-[3/4] w-full overflow-hidden">
                   <img
                     src={kundaliniHeroImg}
+                    fetchPriority="high"
+                    loading="eager"
+                    decoding="async"
                     alt="Chandra P Kediya in lotus meditation with cosmic awakened Kundalini Shakti and seven luminous chakras"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover object-center"
