@@ -146,7 +146,7 @@ export function fitSeoDescription(rawDesc: string): string {
   if (clean.length > 160) {
     return `${clean.slice(0, 157).trimEnd()}...`;
   }
-  const padded = `${clean} Guided in Kolkata and live online worldwide by Chandra Prakash Kediya at AtmaSaadhaan Yoga & Healing Sanctuary.`;
+  const padded = `${clean} Live online worldwide with AtmaSaadhaan, an Indian yoga and spiritual wellness academy.`;
   return padded.length <= 160 ? padded : `${padded.slice(0, 157).trimEnd()}...`;
 }
 
@@ -503,9 +503,9 @@ export function buildRouteSeoMetadata(
     };
     const title = fitSeoTitle(
       customTitleMap[path] ||
-        `${matchedCourse.title} (${matchedCourse.kicker}) | AtmaSaadhaan`
+        `${matchedCourse.title} Online | AtmaSaadhaan`
     );
-    const description = fitSeoDescription(matchedCourse.description);
+    const description = fitSeoDescription('Live online worldwide. ' + matchedCourse.description);
     return {
       title,
       description,
@@ -560,7 +560,7 @@ export function buildRouteSeoMetadata(
   const matchedSession = PERSONAL_SESSIONS.find((s) => s.path === path);
   if (matchedSession) {
     const title = fitSeoTitle(`${matchedSession.title} | AtmaSaadhaan`);
-    const description = fitSeoDescription(matchedSession.description);
+    const description = fitSeoDescription('Available online worldwide. ' + matchedSession.description);
     return {
       title,
       description,
@@ -602,16 +602,16 @@ export function buildRouteSeoMetadata(
 
   switch (path) {
     case 'pranamarga-ttc':
-      return {title:fitSeoTitle('PranaMarga | Breathwork Teacher Training | AtmaSaadhaan'),description:fitSeoDescription('Seven online breathwork teacher training courses in Nadi Shodhana, Bhastrika, Kapalabhati, Kumbhaka, Pranayama and breath awareness.'),canonicalUrl,ogType:'website',imageUrl:baseUrl+'/images/pranamarga-ttc.jpg',jsonLd:{'@context':'https://schema.org','@type':'CollectionPage',name:'PranaMarga',url:canonicalUrl}};
+      return {title:fitSeoTitle('PranaMarga | Breathwork Teacher Training | AtmaSaadhaan'),description:fitSeoDescription('Seven worldwide online breathwork teacher training courses in Nadi Shodhana, Bhastrika, Kapalabhati, Kumbhaka, Pranayama and breath awareness.'),canonicalUrl,ogType:'website',imageUrl:baseUrl+'/images/pranamarga-ttc.jpg',jsonLd:{'@context':'https://schema.org','@type':'CollectionPage',name:'PranaMarga',url:canonicalUrl}};
     case 'yogamarga-ttc':
-      return {title: fitSeoTitle('YogaMarga | Twelve Paths of Yoga TTC | AtmaSaadhaan'), description: fitSeoDescription('Explore 12 online yoga teacher training intensives: Hatha, Kriya, Ashtanga, Bhakti, Karma, Jnana, Raja, Dhyana, Mantra, Nada, Tantra and Laya.'), canonicalUrl, ogType:'website', imageUrl:baseUrl+'/images/yogamarga-ttc.jpg', jsonLd:{'@context':'https://schema.org','@type':'CollectionPage',name:'YogaMarga',url:canonicalUrl}};
+      return {title: fitSeoTitle('YogaMarga | Twelve Paths of Yoga TTC | AtmaSaadhaan'), description: fitSeoDescription('Explore 12 worldwide online yoga teacher training intensives: Hatha, Kriya, Ashtanga, Bhakti, Karma, Jnana, Raja, Dhyana, Mantra, Nada, Tantra and Laya.'), canonicalUrl, ogType:'website', imageUrl:baseUrl+'/images/yogamarga-ttc.jpg', jsonLd:{'@context':'https://schema.org','@type':'CollectionPage',name:'YogaMarga',url:canonicalUrl}};
     case 'specialized-yoga-ttc':
       return { title: fitSeoTitle('Specialized Yoga Teacher Training | AtmaSaadhaan'), description: fitSeoDescription('Explore ten specialized yoga teacher training courses including Vinyasa, Yin, Chair, Senior, Children, Chakra, Holistic Wellness, Prenatal and Post-Pregnancy Yoga.'), canonicalUrl, ogType: 'website', imageUrl: defaultImage, jsonLd: buildGlobalJsonLdGraph(baseUrl) };
     case 'ttc-courses':
       return {
-        title: fitSeoTitle('Online Yoga Teacher Training Catalog | AtmaSaadhaan'),
+        title: fitSeoTitle('Online Yoga Teacher Training Worldwide | AtmaSaadhaan'),
         description: fitSeoDescription(
-          'Explore online yoga teacher training, YogaMarga, PranaMarga, specialized yoga, meditation, pranayama and energy healing courses.'
+          'Explore affordable live online yoga teacher training worldwide: YogaMarga, PranaMarga, meditation, pranayama and specialized yoga.'
         ),
         canonicalUrl,
         ogType: 'website',
