@@ -27,9 +27,16 @@ const COURSE_SEARCH_TERMS: Record<string,string[]> = {
  trataka:['trataka meditation','candle gazing meditation','trataka training'],
  'pranic-healing':['pranic healing course','prana meditation','energy awareness training']
 };
+const ADDITIONAL_SEARCH_TERMS: Record<string,string[]> = {"money-reiki":["money reiki training","abundance meditation","money mindset reflection"],"shiva-shakti-reiki":["Shiva Shakti meditation","Shiva Shakti Reiki course"],"hanuman-reiki":["Hanuman meditation","Hanuman Reiki training"],"ganesh-reiki":["Ganesha meditation","Ganesh Reiki course"],"narayan-reiki":["Narayana meditation","Narayan Reiki training"],"pitra-reiki":["ancestral remembrance meditation","Pitra Reiki course"],"kundalini-reiki":["Kundalini Reiki training","Kundalini Reiki levels"],"crystal-reiki":["crystal Reiki course","Reiki with crystals"],"chakra-reiki":["chakra Reiki training","Reiki chakra meditation"],"angelic-reiki":["angelic Reiki training","angelic Reiki course"],"karuna-reiki":["Karuna Reiki course","compassion meditation"],"usui-reiki":["Usui Reiki training","traditional Japanese Reiki","Usui Reiki master course"],"animal-reiki":["animal Reiki course","noncontact animal Reiki training"],"elemental-reiki":["five elements meditation","elemental Reiki course"],"distance-reiki":["distance Reiki training","remote Reiki course"],"maha-vidya-reiki":["Mahavidya meditation","Maha Vidya Reiki training"],"planet-healing-reiki":["planetary meditation","planet healing Reiki course"],"hatha-yttc":["Hatha yoga teacher training","traditional Hatha yoga"],"ashtanga-yttc":["Ashtanga yoga TTC","Ashtanga yoga instructor training"],"vinyasa-yttc":["Vinyasa flow teacher training","Vinyasa yoga TTC"],"yin-yttc":["Yin yoga teacher training","Yin yoga TTC"],"chair-yttc":["chair yoga instructor training","accessible yoga teacher training"],"senior-yttc":["senior yoga teacher training","yoga for older adults"],"childrens-yttc":["kids yoga teacher training","children's yoga instructor course"],"prenatal-yttc":["prenatal yoga teacher training","pregnancy yoga instructor course"],"post-pregnancy-yttc":["postnatal yoga teacher training","postpartum yoga instructor course"],"nadi-shodhana-yttc":["alternate nostril breathing course","Nadi Shodhana training"],"bhastrika-kapalabhati-yttc":["Bhastrika pranayama training","Kapalabhati course"],"kumbhaka-yttc":["Kumbhaka training","breath retention course"],"breathwork-facilitator-yttc":["breathwork facilitator training","online breathwork instructor course"]};
 function courseSearchTerms(c: (typeof COURSES)[number]): string[] {
  const n=c.shortTitle;
- return [...new Set([...(COURSE_SEARCH_TERMS[c.id] ?? []),n,n+' course',n+' training','online '+n+' course',n+' teacher training',n+' training worldwide',...c.tiers.map(t=>n+' '+t.label)])];
+ const yoga = /yoga|yttc/.test(c.id);
+ const core = [...(COURSE_SEARCH_TERMS[c.id] ?? []),...(ADDITIONAL_SEARCH_TERMS[c.id] ?? []),n,n+' course',n+' training','online '+n+' course','live online '+n+' training',n+' teacher training',n+' training worldwide',n+' course from India',n+' course syllabus',n+' training fees',n+' online classes',n+' certificate course',...(yoga?[n+' TTC',n+' instructor training']:[]),...c.tiers.flatMap(t=>{const h=t.id.match(/^(\d+)hr$/);return [n+' '+t.label,...(h?[h[1]+' hour '+n+' training',h[1]+' hour online '+n+' course']:[])]})];
+ return [...new Map(core.map(k=>[k.toLowerCase(),k])).values()];
+}
+function sessionSearchTerms(s: (typeof PERSONAL_SESSIONS)[number]): string[] {
+ const n=s.shortTitle;
+ return [n,'private '+n+' session','online '+n+' session','one on one '+n,'virtual '+n+' appointment','book '+n+' online',n+' session worldwide',n+' session fees'];
 }
 const COURSE_SEO_TITLES: Record<string,string> = {
  'yoga-ttc':'Online Yoga Teacher Training (50–500hr)',
@@ -327,6 +334,7 @@ export function buildGlobalJsonLdGraph(
     '@type': 'Service',
     name: s.title,
     serviceType: s.shortTitle,
+    keywords: sessionSearchTerms(s),
     description: s.description,
     url: `${baseUrl}/${s.path}`,
     provider: { '@id': orgId },
@@ -615,6 +623,7 @@ export function buildRouteSeoMetadata(
             name: matchedSession.title,
             description: matchedSession.fullOverview,
             serviceType: matchedSession.shortTitle,
+            keywords: sessionSearchTerms(matchedSession),
             url: canonicalUrl,
             areaServed: ['Worldwide', 'United States', 'United Kingdom', 'Europe', 'Australia', 'Kolkata, India'],
             provider: {
