@@ -2135,6 +2135,7 @@ export const PERSONAL_SESSIONS: SessionItem[] = [
   {
     id: 'personal-reiki',
     path: 'personal-reiki',
+    imageUrl: '/images/courses/reiki.webp',
     title: 'Reiki Healing (1-on-1 Personal Session)',
     shortTitle: 'Reiki',
     durationAndMode: '60 Mins · Distance / In-Person',
@@ -2183,6 +2184,7 @@ export const PERSONAL_SESSIONS: SessionItem[] = [
   {
     id: 'personal-sound-healing',
     path: 'personal-sound-healing',
+    imageUrl: '/images/courses/sound-healing.webp',
     title: 'Sound Healing (1-on-1 Personal Session)',
     shortTitle: 'Sound Healing',
     durationAndMode: '75 Mins · Private Immersion',
@@ -2207,6 +2209,7 @@ export const PERSONAL_SESSIONS: SessionItem[] = [
   {
     id: 'personal-yoga-nidra',
     path: 'personal-yoga-nidra',
+    imageUrl: '/images/courses/yoga-nidra.webp',
     title: 'Yoga Nidra (1-on-1 Personal Session)',
     shortTitle: 'Yoga Nidra',
     durationAndMode: '60 Mins · 1-on-1 · By Appointment',
@@ -2231,6 +2234,7 @@ export const PERSONAL_SESSIONS: SessionItem[] = [
   {
     id: 'personal-kundalini-awakening',
     path: 'personal-kundalini-awakening',
+    imageUrl: '/images/courses/kundalini-activation.webp',
     title: 'Kundalini Awakening (1-on-1 Session)',
     shortTitle: 'Kundalini Awakening',
     durationAndMode: '75 Mins · Direct Guidance',
