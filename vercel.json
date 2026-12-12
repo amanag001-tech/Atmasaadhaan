@@ -66,9 +66,94 @@
           "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
+    },
+    {
+      "source": "/CRM",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/login",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/videos",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/CRM/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/videos/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/CRM",
+      "destination": "https://atmasaadhaan-lms.vercel.app/"
+    },
+    {
+      "source": "/login",
+      "destination": "https://atmasaadhaan-lms.vercel.app/"
+    },
+    {
+      "source": "/videos",
+      "destination": "https://atmasaadhaan-lms.vercel.app/"
+    },
+    {
+      "source": "/CRM/:path*",
+      "destination": "https://atmasaadhaan-lms.vercel.app/"
+    },
+    {
+      "source": "/videos/:path*",
+      "destination": "https://atmasaadhaan-lms.vercel.app/"
+    },
     {
       "source": "/api/(.*)",
       "destination": "/api/index"
