@@ -34,6 +34,9 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
     Object.fromEntries(liveCourses.map((c) => [c.id, c.tiers[0].id]))
   );
 
+  const specializations = liveCourses.filter(c=>c.specialized);
+  const [specializationId,setSpecializationId]=useState('multidisciplinary-yttc');
+  const selectedSpecialization=specializations.find(c=>c.id===specializationId)||specializations[0];
   const handleOpenCourse = (courseId: string) => {
     const target = liveCourses.find((c) => c.id === courseId);
     if (target) {
@@ -124,7 +127,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
       </section>
 
       {/* 11 TTC Courses Grid with Interactive Drop Box Selector for Every Course */}
-      {!specializedOnly && <AppLink to="specialized-yoga-ttc" onNavigate={onNavigate} className="rounded-2xl border border-primary/30 bg-surface-container p-6 flex flex-col gap-3"><MasterPracticeVisual variant="yoga-ttc" compact className="h-44 w-full"/><h2 className="font-serif text-2xl">Specialized Yoga TTC</h2><p>Explore ten focused yoga teacher training disciplines, from Vinyasa and Yin to accessible and life-stage yoga.</p><span className="text-primary font-semibold">Explore specializations →</span></AppLink>}
+
       {[specializedOnly].map(specialized=><section key={String(specialized)} className="flex flex-col gap-5"><h2 className="font-serif text-3xl">{specialized?'Specialized Yoga Teacher Training':'Foundational & Advanced Teacher Training'}</h2><div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {liveCourses.filter(c=>Boolean(c.specialized)===specialized).map((course) => {
           const activeTierId =
@@ -271,6 +274,20 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
             </article>
           );
         })}
+      {!specializedOnly && selectedSpecialization && <article className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-md">
+        <AppLink to="specialized-yoga-ttc" onNavigate={onNavigate}><MasterPracticeVisual variant="yoga-ttc" compact className="h-44 w-full"/></AppLink>
+        <div className="p-6 flex flex-col gap-4 flex-1">
+          <h2 className="font-serif text-2xl font-semibold">Specialized Yoga TTC</h2>
+          <p className="text-sm text-on-surface-variant">Choose from ten focused yoga teacher training disciplines.</p>
+          <label htmlFor="specialized-course-select" className="text-xs font-bold uppercase tracking-wide">Select Specialization</label>
+          <div className="relative"><select id="specialized-course-select" value={selectedSpecialization.id} onChange={e=>setSpecializationId(e.target.value)} className="w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/30 text-xs font-semibold">
+            {specializations.map(c=><option key={c.id} value={c.id}>{c.title} — {formatUsd(c.tiers[0].priceUsd)} ({formatInr(c.tiers[0].priceInr)})</option>)}
+          </select><ChevronDown className="w-4 h-4 text-primary pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"/></div>
+          <p className="text-sm">{selectedSpecialization.description}</p>
+          <div className="mt-auto pt-4 border-t border-outline-variant/25 flex flex-wrap items-center justify-between gap-3"><div><span className="font-serif text-xl text-primary font-semibold">{formatUsd(selectedSpecialization.tiers[0].priceUsd)}</span><span className="block text-xs text-secondary">{formatInr(selectedSpecialization.tiers[0].priceInr)}</span></div><div className="flex gap-2"><AppLink to={selectedSpecialization.path} onNavigate={onNavigate} className="px-3 py-2 rounded-lg bg-surface-container-low text-xs font-semibold">Details</AppLink><AppLink to="course-registration" preselectId={selectedSpecialization.id+':'+selectedSpecialization.tiers[0].id} onNavigate={onNavigate} className="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold">Enroll →</AppLink></div></div>
+          <AppLink to="specialized-yoga-ttc" onNavigate={onNavigate} className="text-xs text-primary font-semibold">View all specializations →</AppLink>
+        </div>
+      </article>}
       </div></section>)}
 
       <MedicalDisclaimer />
