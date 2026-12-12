@@ -9,6 +9,40 @@ import {
 } from '../data/atmasaadhaanData.js';
 import { BlogPost, PagePath } from '../types.js';
 
+const COURSE_SEARCH_TERMS: Record<string,string[]> = {
+ 'yoga-ttc':['yoga','online yoga','yoga TTC','online yoga TTC','yoga teacher training','online yoga teacher training','yoga instructor course','yoga certification course','yoga teacher training India','worldwide yoga teacher training'],
+ pranayama:['pranayama','breathwork','online pranayama course','breathwork teacher training','pranayama teacher training','yogic breathing techniques'],
+ meditation:['meditation teacher training','online meditation course','meditation instructor training','mindfulness meditation','Ajapa Japa','Soham meditation'],
+ 'kundalini-yoga':['kundalini yoga','online kundalini yoga teacher training','kundalini yoga TTC','kriya yoga','kundalini meditation'],
+ 'kundalini-activation':['kundalini activation process','KAP training','kundalini activation facilitator training','online kundalini activation course'],
+ 'chakra-healing':['chakra healing course','chakra meditation','chakra balancing training','online chakra healing teacher training'],
+ reiki:['reiki course','online reiki training','reiki level 1','reiki level 2','reiki master training','energy healing course'],
+ 'sound-healing':['sound healing training','sound therapy course','singing bowl training','online sound healing course','sound meditation'],
+ 'yoga-nidra':['yoga nidra teacher training','online yoga nidra course','guided yogic relaxation','yoga nidra instructor training'],
+ mindfulness:['mindfulness teacher training','online mindfulness course','mindfulness meditation training'],
+ 'swar-vigyan':['swar vigyan','swara yoga','shiva swarodaya','online swara yoga course'],
+ 'third-eye-activation':['third eye meditation','ajna chakra meditation','third eye activation course'],
+ 'akashic-records-and-healing':['akashic records course','akashic records training','online akashic records study'],
+ 'crystal-healing':['crystal healing course','crystal healing training','online crystal course'],
+ trataka:['trataka meditation','candle gazing meditation','trataka training'],
+ 'pranic-healing':['pranic healing course','prana meditation','energy awareness training']
+};
+function courseSearchTerms(c: (typeof COURSES)[number]): string[] {
+ const n=c.shortTitle;
+ return [...new Set([...(COURSE_SEARCH_TERMS[c.id] ?? []),n,n+' course',n+' training','online '+n+' course',n+' teacher training',n+' training worldwide',...c.tiers.map(t=>n+' '+t.label)])];
+}
+const COURSE_SEO_TITLES: Record<string,string> = {
+ 'yoga-ttc':'Online Yoga Teacher Training (50–500hr)',
+ pranayama:'Online Pranayama & Breathwork Teacher Training',
+ meditation:'Online Meditation Teacher Training & Ajapa Japa',
+ 'chakra-healing':'Online Chakra Healing Teacher Training',
+ 'kundalini-yoga':'Online Kundalini Yoga Teacher Training',
+ 'kundalini-activation':'Kundalini Activation Process (KAP) Training Online',
+ 'yoga-nidra':'Online Yoga Nidra Teacher Training',
+ reiki:'Online Reiki Training | Level 1 to Master',
+ 'sound-healing':'Online Sound Healing & Singing Bowl Training'
+};
+
 export const DEFAULT_PUBLIC_SITE_URL = 'https://atmasaadhaan.com';
 
 const STATIC_INDEXABLE_PATHS: PagePath[] = [
@@ -241,6 +275,7 @@ export function buildGlobalJsonLdGraph(
     '@id': `${baseUrl}/${c.path}#course`,
     name: c.title,
     description: c.description,
+    keywords: courseSearchTerms(c),
     url: `${baseUrl}/${c.path}`,
     provider: { '@id': orgId },
     instructor: { '@id': founderId },
@@ -249,6 +284,7 @@ export function buildGlobalJsonLdGraph(
     hasCourseInstance: c.tiers.map((tier) => ({
       '@type': 'CourseInstance',
       name: `${c.title} — ${tier.label}`,
+      description: tier.overview ?? tier.intro,
       courseMode: ['online', 'onsite'],
       courseWorkload: tier.duration,
       offers: {
@@ -504,7 +540,7 @@ export function buildRouteSeoMetadata(
         'Spiritual Energy Healing & Reiki | AtmaSaadhaan',
     };
     const title = fitSeoTitle(
-      customTitleMap[path] ||
+      customTitleMap[path] || COURSE_SEO_TITLES[matchedCourse.id] ||
         (matchedCourse.kicker === 'Level 1–4' ? `${matchedCourse.shortTitle} Training Online | AtmaSaadhaan` : `${matchedCourse.title} Online | AtmaSaadhaan`)
     );
     const description = fitSeoDescription(matchedCourse.kicker === 'Level 1–4' ? `Learn ${matchedCourse.shortTitle} online with AtmaSaadhaan. Four levels, ${matchedCourse.tiers[0].duration.split(' · ')[0]} from USD ${matchedCourse.tiers[0].priceUsd}. Explore syllabus and enrol.` : 'Live online worldwide. ' + matchedCourse.description);
@@ -521,6 +557,7 @@ export function buildRouteSeoMetadata(
             '@type': 'Course',
             name: matchedCourse.title,
             description: matchedCourse.fullOverview,
+            keywords: courseSearchTerms(matchedCourse),
             url: canonicalUrl,
             provider: {
               '@type': 'EducationalOrganization',
@@ -540,6 +577,7 @@ export function buildRouteSeoMetadata(
               courseMode: ['online', 'onsite'],
               courseWorkload: tier.duration,
               name: `${matchedCourse.title} — ${tier.label}`,
+              description: tier.overview ?? tier.intro,
               offers: {
                 '@type': 'Offer',
                 price: String(tier.priceUsd),
@@ -613,7 +651,7 @@ export function buildRouteSeoMetadata(
       return {
         title: fitSeoTitle('Online Yoga Teacher Training Worldwide | AtmaSaadhaan'),
         description: fitSeoDescription(
-          'Explore live online yoga teacher training from India, pranayama, Yoga Nidra, Reiki, sound healing and Kundalini courses. View syllabus and fees.'
+          'Explore online yoga TTC (50–500hr), pranayama, meditation, Reiki, Yoga Nidra and Kundalini training from India. Compare courses, levels and fees worldwide.'
         ),
         canonicalUrl,
         ogType: 'website',
