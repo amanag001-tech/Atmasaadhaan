@@ -5,6 +5,19 @@ export type PagePath =
   | 'about-institute'
   | 'about-founder'
   | 'dream-project'
+  | 'yogamarga-ttc'
+  | 'hatha-yttc'
+  | 'kriya-yttc'
+  | 'ashtanga-yttc'
+  | 'bhakti-yttc'
+  | 'karma-yttc'
+  | 'jnana-yttc'
+  | 'raja-yttc'
+  | 'dhyana-yttc'
+  | 'mantra-yttc'
+  | 'nada-yttc'
+  | 'tantra-yttc'
+  | 'laya-yttc'
   | 'specialized-yoga-ttc'
   | 'ttc-courses'
   | 'multidisciplinary-yttc'
@@ -112,6 +125,7 @@ export interface CourseTier {
 
 export interface CourseItem {
   specialized?: boolean;
+  yogamarga?: boolean;
   id: string;
   path: PagePath;
   title: string;

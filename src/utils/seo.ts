@@ -28,6 +28,19 @@ export const ALL_INDEXABLE_PATHS: PagePath[] = [
   'about-institute',
   'about-founder',
   'dream-project',
+  'yogamarga-ttc',
+  'hatha-yttc',
+  'kriya-yttc',
+  'ashtanga-yttc',
+  'bhakti-yttc',
+  'karma-yttc',
+  'jnana-yttc',
+  'raja-yttc',
+  'dhyana-yttc',
+  'mantra-yttc',
+  'nada-yttc',
+  'tantra-yttc',
+  'laya-yttc',
   'specialized-yoga-ttc',
   'ttc-courses',
   'multidisciplinary-yttc',
@@ -601,6 +614,8 @@ export function buildRouteSeoMetadata(
   }
 
   switch (path) {
+    case 'yogamarga-ttc':
+      return {title: fitSeoTitle('YogaMarga | Twelve Paths of Yoga TTC | AtmaSaadhaan'), description: fitSeoDescription('Explore 12 online yoga teacher training intensives: Hatha, Kriya, Ashtanga, Bhakti, Karma, Jnana, Raja, Dhyana, Mantra, Nada, Tantra and Laya.'), canonicalUrl, ogType:'website', imageUrl:baseUrl+'/images/yogamarga-ttc.jpg', jsonLd:{'@context':'https://schema.org','@type':'CollectionPage',name:'YogaMarga',url:canonicalUrl}};
     case 'specialized-yoga-ttc':
       return { title: fitSeoTitle('Specialized Yoga Teacher Training | AtmaSaadhaan'), description: fitSeoDescription('Explore ten specialized yoga teacher training courses including Vinyasa, Yin, Chair, Senior, Children, Chakra, Holistic Wellness, Prenatal and Post-Pregnancy Yoga.'), canonicalUrl, ogType: 'website', imageUrl: defaultImage, jsonLd: buildGlobalJsonLdGraph(baseUrl) };
     case 'ttc-courses':

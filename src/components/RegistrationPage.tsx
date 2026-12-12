@@ -3146,7 +3146,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
           {/* Right Summary, Promo Code & Pay Now Card */}
           <div className="lg:col-span-5 bg-surface-container-low rounded-3xl p-6 lg:p-8 border border-outline-variant/20 flex flex-col gap-5">
             <div className="rounded-2xl overflow-hidden border border-outline-variant/20">
-              {mode === 'course-registration' && currentCourse.specialized ? (
+              {mode === 'course-registration' && (currentCourse.specialized || currentCourse.yogamarga) ? (
                 <img
                   key={currentCourse.id}
                   src={'/images/' + currentCourse.id + '.jpg'}

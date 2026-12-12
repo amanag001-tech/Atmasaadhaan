@@ -108,6 +108,703 @@ export const PERSONAL_SESSION_NAV_ITEMS: { label: string; path: PagePath }[] = [
 
 export const COURSES: CourseItem[] = [
 {
+  "id": "hatha-yttc",
+  "path": "hatha-yttc",
+  "title": "Hatha Yoga TTC",
+  "shortTitle": "Hatha Yoga",
+  "kicker": "YogaMarga",
+  "yogamarga": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study Hatha Yoga through Asana alignment, Surya Namaskara, Pranayama and bandha in an intensive online teacher training.",
+  "highlights": [
+    "Asana alignment",
+    "Surya Namaskara",
+    "Pranayama and bandha"
+  ],
+  "tiers": [
+    {
+      "id": "intensive",
+      "label": "Intensive Training",
+      "duration": "2 Weeks",
+      "priceUsd": 149,
+      "priceInr": convertUsdToInr(149),
+      "intro": "Study Hatha Yoga through Asana alignment, Surya Namaskara, Pranayama and bandha in an intensive online teacher training."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study Hatha Yoga through Asana alignment, Surya Namaskara, Pranayama and bandha in an intensive online teacher training. Digital manual, guided practice and assessment. Mastery requires continued practice.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundation",
+      "topics": [
+        "Asana alignment",
+        "Surya Namaskara",
+        "Pranayama and bandha"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Intermediate and advanced practice",
+      "topics": [
+        "Guided practice",
+        "Safety and contraindications"
+      ]
+    },
+    {
+      "moduleNumber": "03",
+      "title": "Mastery pathway",
+      "topics": [
+        "Teaching methodology",
+        "Supervised practice",
+        "Assessment"
+      ]
+    }
+  ],
+  "prerequisites": "Beginners welcome; advanced practices require readiness and supervision.",
+  "certification": "AtmaSaadhaan completion certificate after assessment.",
+  "nextCohort": "Flexible scheduling"
+},
+{
+  "id": "kriya-yttc",
+  "path": "kriya-yttc",
+  "title": "Kriya Yoga TTC",
+  "shortTitle": "Kriya Yoga",
+  "kicker": "YogaMarga",
+  "yogamarga": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study Kriya Yoga through Kriya philosophy, Breath awareness, Supervised preparatory practice in an intensive online teacher training.",
+  "highlights": [
+    "Kriya philosophy",
+    "Breath awareness",
+    "Supervised preparatory practice"
+  ],
+  "tiers": [
+    {
+      "id": "intensive",
+      "label": "Intensive Training",
+      "duration": "1 Week",
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
+      "intro": "Study Kriya Yoga through Kriya philosophy, Breath awareness, Supervised preparatory practice in an intensive online teacher training."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study Kriya Yoga through Kriya philosophy, Breath awareness, Supervised preparatory practice in an intensive online teacher training. Digital manual, guided practice and assessment. Mastery requires continued practice.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundation",
+      "topics": [
+        "Kriya philosophy",
+        "Breath awareness",
+        "Supervised preparatory practice"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Intermediate and advanced practice",
+      "topics": [
+        "Guided practice",
+        "Safety and contraindications"
+      ]
+    },
+    {
+      "moduleNumber": "03",
+      "title": "Mastery pathway",
+      "topics": [
+        "Teaching methodology",
+        "Supervised practice",
+        "Assessment"
+      ]
+    }
+  ],
+  "prerequisites": "Beginners welcome; advanced practices require readiness and supervision.",
+  "certification": "AtmaSaadhaan completion certificate after assessment.",
+  "nextCohort": "Flexible scheduling"
+},
+{
+  "id": "ashtanga-yttc",
+  "path": "ashtanga-yttc",
+  "title": "Ashtanga Yoga TTC",
+  "shortTitle": "Ashtanga Yoga",
+  "kicker": "YogaMarga",
+  "yogamarga": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study Ashtanga Yoga through Eight limbs, Surya Namaskara A and B, Asana sequencing in an intensive online teacher training.",
+  "highlights": [
+    "Eight limbs",
+    "Surya Namaskara A and B",
+    "Asana sequencing"
+  ],
+  "tiers": [
+    {
+      "id": "intensive",
+      "label": "Intensive Training",
+      "duration": "2 Weeks",
+      "priceUsd": 149,
+      "priceInr": convertUsdToInr(149),
+      "intro": "Study Ashtanga Yoga through Eight limbs, Surya Namaskara A and B, Asana sequencing in an intensive online teacher training."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study Ashtanga Yoga through Eight limbs, Surya Namaskara A and B, Asana sequencing in an intensive online teacher training. Digital manual, guided practice and assessment. Mastery requires continued practice.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundation",
+      "topics": [
+        "Eight limbs",
+        "Surya Namaskara A and B",
+        "Asana sequencing"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Intermediate and advanced practice",
+      "topics": [
+        "Guided practice",
+        "Safety and contraindications"
+      ]
+    },
+    {
+      "moduleNumber": "03",
+      "title": "Mastery pathway",
+      "topics": [
+        "Teaching methodology",
+        "Supervised practice",
+        "Assessment"
+      ]
+    }
+  ],
+  "prerequisites": "Beginners welcome; advanced practices require readiness and supervision.",
+  "certification": "AtmaSaadhaan completion certificate after assessment.",
+  "nextCohort": "Flexible scheduling"
+},
+{
+  "id": "bhakti-yttc",
+  "path": "bhakti-yttc",
+  "title": "Bhakti Yoga TTC",
+  "shortTitle": "Bhakti Yoga",
+  "kicker": "YogaMarga",
+  "yogamarga": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study Bhakti Yoga through Devotion, Shiva worship, Kirtan and japa in an intensive online teacher training.",
+  "highlights": [
+    "Devotion",
+    "Shiva worship",
+    "Kirtan and japa"
+  ],
+  "tiers": [
+    {
+      "id": "intensive",
+      "label": "Intensive Training",
+      "duration": "1 Week",
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
+      "intro": "Study Bhakti Yoga through Devotion, Shiva worship, Kirtan and japa in an intensive online teacher training."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study Bhakti Yoga through Devotion, Shiva worship, Kirtan and japa in an intensive online teacher training. Digital manual, guided practice and assessment. Mastery requires continued practice.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundation",
+      "topics": [
+        "Devotion",
+        "Shiva worship",
+        "Kirtan and japa"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Intermediate and advanced practice",
+      "topics": [
+        "Guided practice",
+        "Safety and contraindications"
+      ]
+    },
+    {
+      "moduleNumber": "03",
+      "title": "Mastery pathway",
+      "topics": [
+        "Teaching methodology",
+        "Supervised practice",
+        "Assessment"
+      ]
+    }
+  ],
+  "prerequisites": "Beginners welcome; advanced practices require readiness and supervision.",
+  "certification": "AtmaSaadhaan completion certificate after assessment.",
+  "nextCohort": "Flexible scheduling"
+},
+{
+  "id": "karma-yttc",
+  "path": "karma-yttc",
+  "title": "Karma Yoga TTC",
+  "shortTitle": "Karma Yoga",
+  "kicker": "YogaMarga",
+  "yogamarga": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study Karma Yoga through Bhagavad Gita, Selfless action, Seva in an intensive online teacher training.",
+  "highlights": [
+    "Bhagavad Gita",
+    "Selfless action",
+    "Seva"
+  ],
+  "tiers": [
+    {
+      "id": "intensive",
+      "label": "Intensive Training",
+      "duration": "1 Week",
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
+      "intro": "Study Karma Yoga through Bhagavad Gita, Selfless action, Seva in an intensive online teacher training."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study Karma Yoga through Bhagavad Gita, Selfless action, Seva in an intensive online teacher training. Digital manual, guided practice and assessment. Mastery requires continued practice.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundation",
+      "topics": [
+        "Bhagavad Gita",
+        "Selfless action",
+        "Seva"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Intermediate and advanced practice",
+      "topics": [
+        "Guided practice",
+        "Safety and contraindications"
+      ]
+    },
+    {
+      "moduleNumber": "03",
+      "title": "Mastery pathway",
+      "topics": [
+        "Teaching methodology",
+        "Supervised practice",
+        "Assessment"
+      ]
+    }
+  ],
+  "prerequisites": "Beginners welcome; advanced practices require readiness and supervision.",
+  "certification": "AtmaSaadhaan completion certificate after assessment.",
+  "nextCohort": "Flexible scheduling"
+},
+{
+  "id": "jnana-yttc",
+  "path": "jnana-yttc",
+  "title": "Jnana Yoga TTC",
+  "shortTitle": "Jnana Yoga",
+  "kicker": "YogaMarga",
+  "yogamarga": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study Jnana Yoga through Upanishads, Discernment, Self-inquiry in an intensive online teacher training.",
+  "highlights": [
+    "Upanishads",
+    "Discernment",
+    "Self-inquiry"
+  ],
+  "tiers": [
+    {
+      "id": "intensive",
+      "label": "Intensive Training",
+      "duration": "1 Week",
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
+      "intro": "Study Jnana Yoga through Upanishads, Discernment, Self-inquiry in an intensive online teacher training."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study Jnana Yoga through Upanishads, Discernment, Self-inquiry in an intensive online teacher training. Digital manual, guided practice and assessment. Mastery requires continued practice.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundation",
+      "topics": [
+        "Upanishads",
+        "Discernment",
+        "Self-inquiry"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Intermediate and advanced practice",
+      "topics": [
+        "Guided practice",
+        "Safety and contraindications"
+      ]
+    },
+    {
+      "moduleNumber": "03",
+      "title": "Mastery pathway",
+      "topics": [
+        "Teaching methodology",
+        "Supervised practice",
+        "Assessment"
+      ]
+    }
+  ],
+  "prerequisites": "Beginners welcome; advanced practices require readiness and supervision.",
+  "certification": "AtmaSaadhaan completion certificate after assessment.",
+  "nextCohort": "Flexible scheduling"
+},
+{
+  "id": "raja-yttc",
+  "path": "raja-yttc",
+  "title": "Raja Yoga TTC",
+  "shortTitle": "Raja Yoga",
+  "kicker": "YogaMarga",
+  "yogamarga": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study Raja Yoga through Yoga Sutras, Concentration, Eight limbs in an intensive online teacher training.",
+  "highlights": [
+    "Yoga Sutras",
+    "Concentration",
+    "Eight limbs"
+  ],
+  "tiers": [
+    {
+      "id": "intensive",
+      "label": "Intensive Training",
+      "duration": "1 Week",
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
+      "intro": "Study Raja Yoga through Yoga Sutras, Concentration, Eight limbs in an intensive online teacher training."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study Raja Yoga through Yoga Sutras, Concentration, Eight limbs in an intensive online teacher training. Digital manual, guided practice and assessment. Mastery requires continued practice.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundation",
+      "topics": [
+        "Yoga Sutras",
+        "Concentration",
+        "Eight limbs"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Intermediate and advanced practice",
+      "topics": [
+        "Guided practice",
+        "Safety and contraindications"
+      ]
+    },
+    {
+      "moduleNumber": "03",
+      "title": "Mastery pathway",
+      "topics": [
+        "Teaching methodology",
+        "Supervised practice",
+        "Assessment"
+      ]
+    }
+  ],
+  "prerequisites": "Beginners welcome; advanced practices require readiness and supervision.",
+  "certification": "AtmaSaadhaan completion certificate after assessment.",
+  "nextCohort": "Flexible scheduling"
+},
+{
+  "id": "dhyana-yttc",
+  "path": "dhyana-yttc",
+  "title": "Dhyana Yoga TTC",
+  "shortTitle": "Dhyana Yoga",
+  "kicker": "YogaMarga",
+  "yogamarga": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study Dhyana Yoga through Meditation foundations, Attention, Guided practice in an intensive online teacher training.",
+  "highlights": [
+    "Meditation foundations",
+    "Attention",
+    "Guided practice"
+  ],
+  "tiers": [
+    {
+      "id": "intensive",
+      "label": "Intensive Training",
+      "duration": "1 Week",
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
+      "intro": "Study Dhyana Yoga through Meditation foundations, Attention, Guided practice in an intensive online teacher training."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study Dhyana Yoga through Meditation foundations, Attention, Guided practice in an intensive online teacher training. Digital manual, guided practice and assessment. Mastery requires continued practice.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundation",
+      "topics": [
+        "Meditation foundations",
+        "Attention",
+        "Guided practice"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Intermediate and advanced practice",
+      "topics": [
+        "Guided practice",
+        "Safety and contraindications"
+      ]
+    },
+    {
+      "moduleNumber": "03",
+      "title": "Mastery pathway",
+      "topics": [
+        "Teaching methodology",
+        "Supervised practice",
+        "Assessment"
+      ]
+    }
+  ],
+  "prerequisites": "Beginners welcome; advanced practices require readiness and supervision.",
+  "certification": "AtmaSaadhaan completion certificate after assessment.",
+  "nextCohort": "Flexible scheduling"
+},
+{
+  "id": "mantra-yttc",
+  "path": "mantra-yttc",
+  "title": "Mantra Yoga TTC",
+  "shortTitle": "Mantra Yoga",
+  "kicker": "YogaMarga",
+  "yogamarga": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study Mantra Yoga through Mantra traditions, Pronunciation, Japa in an intensive online teacher training.",
+  "highlights": [
+    "Mantra traditions",
+    "Pronunciation",
+    "Japa"
+  ],
+  "tiers": [
+    {
+      "id": "intensive",
+      "label": "Intensive Training",
+      "duration": "1 Week",
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
+      "intro": "Study Mantra Yoga through Mantra traditions, Pronunciation, Japa in an intensive online teacher training."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study Mantra Yoga through Mantra traditions, Pronunciation, Japa in an intensive online teacher training. Digital manual, guided practice and assessment. Mastery requires continued practice.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundation",
+      "topics": [
+        "Mantra traditions",
+        "Pronunciation",
+        "Japa"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Intermediate and advanced practice",
+      "topics": [
+        "Guided practice",
+        "Safety and contraindications"
+      ]
+    },
+    {
+      "moduleNumber": "03",
+      "title": "Mastery pathway",
+      "topics": [
+        "Teaching methodology",
+        "Supervised practice",
+        "Assessment"
+      ]
+    }
+  ],
+  "prerequisites": "Beginners welcome; advanced practices require readiness and supervision.",
+  "certification": "AtmaSaadhaan completion certificate after assessment.",
+  "nextCohort": "Flexible scheduling"
+},
+{
+  "id": "nada-yttc",
+  "path": "nada-yttc",
+  "title": "Nada Yoga TTC",
+  "shortTitle": "Nada Yoga",
+  "kicker": "YogaMarga",
+  "yogamarga": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study Nada Yoga through Sacred sound, Listening, Sound practice in an intensive online teacher training.",
+  "highlights": [
+    "Sacred sound",
+    "Listening",
+    "Sound practice"
+  ],
+  "tiers": [
+    {
+      "id": "intensive",
+      "label": "Intensive Training",
+      "duration": "1 Week",
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
+      "intro": "Study Nada Yoga through Sacred sound, Listening, Sound practice in an intensive online teacher training."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study Nada Yoga through Sacred sound, Listening, Sound practice in an intensive online teacher training. Digital manual, guided practice and assessment. Mastery requires continued practice.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundation",
+      "topics": [
+        "Sacred sound",
+        "Listening",
+        "Sound practice"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Intermediate and advanced practice",
+      "topics": [
+        "Guided practice",
+        "Safety and contraindications"
+      ]
+    },
+    {
+      "moduleNumber": "03",
+      "title": "Mastery pathway",
+      "topics": [
+        "Teaching methodology",
+        "Supervised practice",
+        "Assessment"
+      ]
+    }
+  ],
+  "prerequisites": "Beginners welcome; advanced practices require readiness and supervision.",
+  "certification": "AtmaSaadhaan completion certificate after assessment.",
+  "nextCohort": "Flexible scheduling"
+},
+{
+  "id": "tantra-yttc",
+  "path": "tantra-yttc",
+  "title": "Tantra Yoga TTC",
+  "shortTitle": "Tantra Yoga",
+  "kicker": "YogaMarga",
+  "yogamarga": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study Tantra Yoga through Tantric philosophy, Yantra and mantra, Ethics and consent in an intensive online teacher training.",
+  "highlights": [
+    "Tantric philosophy",
+    "Yantra and mantra",
+    "Ethics and consent"
+  ],
+  "tiers": [
+    {
+      "id": "intensive",
+      "label": "Intensive Training",
+      "duration": "2 Weeks",
+      "priceUsd": 149,
+      "priceInr": convertUsdToInr(149),
+      "intro": "Study Tantra Yoga through Tantric philosophy, Yantra and mantra, Ethics and consent in an intensive online teacher training."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study Tantra Yoga through Tantric philosophy, Yantra and mantra, Ethics and consent in an intensive online teacher training. Digital manual, guided practice and assessment. Mastery requires continued practice.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundation",
+      "topics": [
+        "Tantric philosophy",
+        "Yantra and mantra",
+        "Ethics and consent"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Intermediate and advanced practice",
+      "topics": [
+        "Guided practice",
+        "Safety and contraindications"
+      ]
+    },
+    {
+      "moduleNumber": "03",
+      "title": "Mastery pathway",
+      "topics": [
+        "Teaching methodology",
+        "Supervised practice",
+        "Assessment"
+      ]
+    }
+  ],
+  "prerequisites": "Beginners welcome; advanced practices require readiness and supervision.",
+  "certification": "AtmaSaadhaan completion certificate after assessment.",
+  "nextCohort": "Flexible scheduling"
+},
+{
+  "id": "laya-yttc",
+  "path": "laya-yttc",
+  "title": "Laya Yoga TTC",
+  "shortTitle": "Laya Yoga",
+  "kicker": "YogaMarga",
+  "yogamarga": true,
+  "locationOrMode": "Live Online · Flexible Scheduling",
+  "description": "Study Laya Yoga through Laya philosophy, Subtle-body symbolism, Meditative absorption in an intensive online teacher training.",
+  "highlights": [
+    "Laya philosophy",
+    "Subtle-body symbolism",
+    "Meditative absorption"
+  ],
+  "tiers": [
+    {
+      "id": "intensive",
+      "label": "Intensive Training",
+      "duration": "1 Week",
+      "priceUsd": 79,
+      "priceInr": convertUsdToInr(79),
+      "intro": "Study Laya Yoga through Laya philosophy, Subtle-body symbolism, Meditative absorption in an intensive online teacher training."
+    }
+  ],
+  "accent": "primary",
+  "fullOverview": "Study Laya Yoga through Laya philosophy, Subtle-body symbolism, Meditative absorption in an intensive online teacher training. Digital manual, guided practice and assessment. Mastery requires continued practice.",
+  "curriculumModules": [
+    {
+      "moduleNumber": "01",
+      "title": "Foundation",
+      "topics": [
+        "Laya philosophy",
+        "Subtle-body symbolism",
+        "Meditative absorption"
+      ]
+    },
+    {
+      "moduleNumber": "02",
+      "title": "Intermediate and advanced practice",
+      "topics": [
+        "Guided practice",
+        "Safety and contraindications"
+      ]
+    },
+    {
+      "moduleNumber": "03",
+      "title": "Mastery pathway",
+      "topics": [
+        "Teaching methodology",
+        "Supervised practice",
+        "Assessment"
+      ]
+    }
+  ],
+  "prerequisites": "Beginners welcome; advanced practices require readiness and supervision.",
+  "certification": "AtmaSaadhaan completion certificate after assessment.",
+  "nextCohort": "Flexible scheduling"
+},
+
+{
   "id": "multidisciplinary-yttc",
   "path": "multidisciplinary-yttc",
   "title": "Multidisciplinary YTTC",
