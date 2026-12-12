@@ -146,6 +146,8 @@ export const MasterPracticeVisual: React.FC<MasterPracticeVisualProps> = ({
         src={src}
         alt={`Chandra P Kediya — ${labelText}`}
         referrerPolicy="no-referrer"
+        loading={compact ? "lazy" : "eager"}
+        decoding="async"
         className={`w-full h-full ${
           fullImage
             ? 'object-contain object-center'
