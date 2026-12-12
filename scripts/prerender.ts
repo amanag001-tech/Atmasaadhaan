@@ -87,7 +87,7 @@ async function runPrerender() {
     const subRoutes = [course.id, ...course.tiers.map((t) => `${course.id}/${t.id}`)];
     for (const subRoute of subRoutes) {
       const reqPath = `/course-registration/${subRoute}`;
-      const { html } = renderRouteMarkup(
+      const { html, statusCode } = renderRouteMarkup(
         reqPath,
         BLOG_POSTS,
         DEFAULT_PROGRAMS_AND_SEVA
@@ -110,7 +110,7 @@ async function runPrerender() {
   for (const post of BLOG_POSTS) {
     const slug = post.slug || post.id;
     const reqPath = `/blog/${encodeURIComponent(slug)}`;
-    const { html } = renderRouteMarkup(
+    const { html, statusCode } = renderRouteMarkup(
       reqPath,
       BLOG_POSTS,
       DEFAULT_PROGRAMS_AND_SEVA
