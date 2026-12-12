@@ -4,49 +4,12 @@ import { PagePath } from '../types';
 import { AppLink } from './AppLink';
 
 const CONSENT_STORAGE_KEY = 'atmasaadhaan_cookie_consent_v1';
-const GTM_CONTAINER_ID = 'GTM-528CTFFF';
-
 type ConsentChoice = 'accepted' | 'essential' | null;
 
-let analyticsInjected = false;
-
-function loadGoogleAnalyticsAndTagManager(): void {
-  if (analyticsInjected || typeof window === 'undefined' || typeof document === 'undefined') {
-    return;
-  }
-  analyticsInjected = true;
-
-  const w = window as unknown as {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
-  };
-  w.dataLayer = w.dataLayer || [];
-  w.gtag =
-    w.gtag ||
-    function gtag(...args: unknown[]) {
-      w.dataLayer?.push(args);
-    };
-  w.gtag('js', new Date());
-
-  const gtmScript = document.createElement('script');
-  gtmScript.async = true;
-  gtmScript.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`;
-  document.head.appendChild(gtmScript);
-
-  const gaMeasurementId = (
-    (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-      ?.VITE_GA_MEASUREMENT_ID || ''
-  ).trim();
-
-  if (gaMeasurementId) {
-    const gaScript = document.createElement('script');
-    gaScript.async = true;
-    gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(
-      gaMeasurementId
-    )}`;
-    document.head.appendChild(gaScript);
-    w.gtag('config', gaMeasurementId, { anonymize_ip: true });
-  }
+function updateAnalyticsConsent(accepted: boolean): void {
+  if (typeof window === 'undefined') return;
+  const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+  w.gtag?.('consent', 'update', { analytics_storage: accepted ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
 }
 
 interface CookieConsentBannerProps {
@@ -64,7 +27,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
       const saved = window.localStorage.getItem(CONSENT_STORAGE_KEY);
       if (saved === 'accepted') {
         setChoice('accepted');
-        loadGoogleAnalyticsAndTagManager();
+        updateAnalyticsConsent(true);
       } else if (saved === 'essential') {
         setChoice('essential');
       } else {
@@ -76,9 +39,8 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
     setHydrated(true);
   }, []);
 
-  if (!hydrated || choice !== null) {
-    return null;
-  }
+  if (!hydrated) return null;
+  if (choice !== null) return <button type="button" onClick={() => setChoice(null)} className="fixed bottom-2 left-2 z-40 rounded-lg bg-surface-container border border-outline-variant/35 px-2 py-1 text-xs text-on-surface-variant">Cookie preferences</button>;
 
   const handleAcceptAll = () => {
     try {
@@ -86,7 +48,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
     } catch {
       // Ignore storage quota errors
     }
-    loadGoogleAnalyticsAndTagManager();
+    updateAnalyticsConsent(true);
     setChoice('accepted');
   };
 
@@ -96,6 +58,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
     } catch {
       // Ignore storage quota errors
     }
+    updateAnalyticsConsent(false);
     setChoice('essential');
   };
 
@@ -110,7 +73,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
         <Cookie className="w-4 h-4 text-primary shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
         <p className="text-xs text-on-surface-variant leading-snug">
           <strong className="text-on-surface font-semibold">Privacy &amp; Cookies:</strong>{' '}
-          Essential storage keeps your currency, theme &amp; text size. Analytics stay off unless accepted.{' '}
+          Essential storage keeps your currency, theme &amp; text size. Analytics cookies are disabled unless accepted. Google may receive limited cookieless signals.{' '}
           <AppLink
             to="privacy-policy"
             onNavigate={onNavigate}
