@@ -78,7 +78,7 @@ export const SOCIAL_CHANNELS = [
   { name: 'X', handle: '@AtmaSaadhaan', url: OFFICIAL_LINKS.x },
 ];
 
-export const COURSE_NAV_ITEMS: { label: string; path: PagePath }[] = [
+const LEGACY_COURSE_NAV_ITEMS: { label: string; path: PagePath }[] = [
   { label: 'All TTC Courses', path: 'ttc-courses' },
   { label: 'Yoga (200–500hr)', path: 'yoga-ttc' },
   { label: 'Pranayama (100–500hr)', path: 'pranayama' },
@@ -2051,6 +2051,8 @@ export const COURSES: CourseItem[] = [
  return { id, path: id as PagePath, title: name + ' Training', shortTitle: name, kicker: 'Level 1–4', locationOrMode: 'Live Online', description: 'Study '+name+' through progressive theory, guided practice and ethical facilitation.', highlights: ['Four training levels','Guided practice','Assessment'], accent: 'primary', fullOverview: 'Explore '+name+' as a traditional or complementary wellness practice, with structured learning and supervised practice. No medical or spiritual outcomes are guaranteed.', tiers: ['Basic','Intermediate','Advanced','Grand Master'].map((label,i)=>({id: i===3?'grand-master':'level-'+(i+1),label:'Level '+(i+1)+' — '+label,duration: weeks*(i+1)+' Weeks · '+weeks*(i+1)*8+' Hours',priceUsd:base*(i+1),priceInr:convertUsdToInr(base*(i+1)),intro:['Foundations and personal practice','Applied practice and session planning','Advanced supervised facilitation','Teaching methodology and assessed practicum'][i]})), curriculumModules: [...(old?.curriculumModules ?? []), ...['Basic','Intermediate','Advanced','Grand Master'].map((level,i)=>({moduleNumber:'L'+(i+1),title:level+' — '+name,topics:[...subjects.map(s=>s+' — '+['foundations','applied practice','supervised case review','teaching and assessment'][i]),'Consent, safety and professional boundaries','Practice journal and assessment']}))], prerequisites:'Basic is open to beginners; higher levels require prior level or equivalent assessment.', certification:'AtmaSaadhaan internal completion certificate following assessment; not a medical qualification or independent lineage authorization.', nextCohort:'Contact for upcoming cohort' };
  })
 ];
+export const COURSE_NAV_ITEMS: {label: string; path: PagePath}[] = [...LEGACY_COURSE_NAV_ITEMS.filter(n => !HEALING_TRACKS.some(([id]) => id === n.path)), ...HEALING_TRACKS.map(([id,name]) => ({label: name+' (L1–4)',path:id as PagePath}))];
+
 export const PERSONAL_SESSIONS: SessionItem[] = [
   {
     id: 'personal-yoga',
