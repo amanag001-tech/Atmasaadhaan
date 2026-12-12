@@ -3444,7 +3444,7 @@ export const HOME_FAQS: FaqItem[] = [
     answer:
       'You only need a quiet corner at home, a yoga mat or firm chair cushion, comfortable loose clothing, a stable internet connection with camera/microphone on Zoom, and a light blanket for Yoga Nidra relaxation. For Sound Healing TTC, singing bowls can be sourced locally with our sizing guide before Level 2.',
   },
-  ...[
+  ...([
   {
     "id": "faq-yoga-ttc-1",
     "category": "yoga-ttc",
@@ -3774,5 +3774,5 @@ export const HOME_FAQS: FaqItem[] = [
     "question": "What if I miss a day of sadhana?",
     "answer": "Do not force yourself to double the practice. Contact the facilitator for guidance on resuming safely and confirm replay or make-up arrangements."
   }
-],
+] satisfies FaqItem[]),
 ];
