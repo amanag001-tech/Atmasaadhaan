@@ -100,7 +100,7 @@ const STATIC_INDEXABLE_PATHS: PagePath[] = [
   'terms',
 ];
 
-export const ALL_INDEXABLE_PATHS: PagePath[] = [...new Set([...STATIC_INDEXABLE_PATHS, ...COURSES.map(c => c.path)])];
+export const ALL_INDEXABLE_PATHS: PagePath[] = [...new Set([...STATIC_INDEXABLE_PATHS, ...COURSES.map(c => c.path), ...PERSONAL_SESSIONS.map(s => s.path)])];
 
 export interface RouteSeoMetadata {
   title: string;
@@ -568,7 +568,7 @@ export function buildRouteSeoMetadata(
       description,
       canonicalUrl,
       ogType: 'article',
-      imageUrl: defaultImage,
+      imageUrl: matchedSession.imageUrl ? baseUrl + matchedSession.imageUrl : defaultImage,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
