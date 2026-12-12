@@ -92,7 +92,7 @@ export const Header: React.FC<HeaderProps> = ({
       </a>
 
       <header className="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-b border-outline-variant/25 shadow-[0_1px_12px_rgba(30,36,51,0.08)] dark:shadow-[0_1px_12px_rgba(0,0,0,0.4)]">
-        <div className="h-20 max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2">
+        <div className="h-20 max-w-[1800px] mx-auto px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2">
           {/* Brand Logo & Wordmark */}
           <AppLink
             to="home"
@@ -119,7 +119,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Desktop Navigation */}
           <nav
-            className="hidden xl:flex items-center gap-0.5 min-w-0"
+            className="hidden min-[1600px]:flex items-center gap-0.5 shrink-0"
             aria-label="Main navigation"
           >
             <AppLink
@@ -270,9 +270,10 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Right Action Cluster */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <a href="/login" className="hidden sm:inline-flex min-[1600px]:hidden items-center px-3 py-2 rounded-lg bg-primary text-on-primary font-bold text-xs whitespace-nowrap shrink-0">{language === 'en' ? 'Student Portal' : 'विद्यार्थी पोर्टल'}</a>
             {/* Senior-friendly Text Size Controls (A- / A+) */}
             <div
-              className="hidden md:flex items-center rounded-lg bg-surface-container-high border border-outline-variant/25 overflow-hidden"
+              className="hidden min-[1800px]:flex items-center rounded-lg bg-surface-container-high border border-outline-variant/25 overflow-hidden"
               role="group"
               aria-label="Text size"
             >
@@ -338,7 +339,7 @@ export const Header: React.FC<HeaderProps> = ({
               href={`tel:${OFFICIAL_LINKS.phonePrimary.replace(/\s+/g, '')}`}
               aria-label="Call AtmaSaadhaan Helpline"
               title={`Call ${OFFICIAL_LINKS.phonePrimary}`}
-              className="hidden 2xl:flex w-9 h-9 rounded-full bg-surface-container-high items-center justify-center text-primary hover:bg-primary-container hover:text-on-primary transition-colors"
+              className="hidden min-[1800px]:flex w-9 h-9 rounded-full bg-surface-container-high items-center justify-center text-primary hover:bg-primary-container hover:text-on-primary transition-colors"
             >
               <Phone className="w-4 h-4" aria-hidden="true" />
             </a>
@@ -424,7 +425,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open Menu"
-              className="xl:hidden w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
+              className="min-[1600px]:hidden w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
             >
               <Menu className="w-4 h-4" aria-hidden="true" />
             </button>
