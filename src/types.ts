@@ -76,6 +76,26 @@ export type PagePath =
   | 'personal-yoga'
   | 'personal-pranayama'
   | 'personal-meditation'
+  | 'personal-crystal-healing'
+  | 'personal-akashic-records-and-healing'
+  | 'personal-money-reiki'
+  | 'personal-shiva-shakti-reiki'
+  | 'personal-hanuman-reiki'
+  | 'personal-ganesh-reiki'
+  | 'personal-narayan-reiki'
+  | 'personal-pitra-reiki'
+  | 'personal-kundalini-reiki'
+  | 'personal-crystal-reiki'
+  | 'personal-chakra-reiki'
+  | 'personal-angelic-reiki'
+  | 'personal-karuna-reiki'
+  | 'personal-usui-reiki'
+  | 'personal-animal-reiki'
+  | 'personal-elemental-reiki'
+  | 'personal-distance-reiki'
+  | 'personal-pranic-healing'
+  | 'personal-maha-vidya-reiki'
+  | 'personal-planet-healing-reiki'
   | 'personal-reiki'
   | 'personal-chakra-healing'
   | 'personal-sound-healing'
@@ -196,6 +216,7 @@ export interface SessionItem {
   outcomes: string[];
   availableSlots: string[];
   visualVariant: string;
+  imageUrl?: string;
 }
 
 export interface ProgramItem {
