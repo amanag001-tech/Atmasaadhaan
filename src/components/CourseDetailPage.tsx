@@ -175,6 +175,24 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
             </div>
           </div>
 
+          <section aria-live="polite" className="rounded-xl border border-outline-variant/20 bg-surface-container-low p-4 flex flex-col gap-3">
+            <h2 className="font-serif text-xl font-semibold">{activeTier.label} — {course.shortTitle}</h2>
+            <p className="text-sm text-on-surface-variant">{selectedOverview}</p>
+            <h3 className="text-sm font-bold">Selected training curriculum</h3>
+            {selectedModules.map(mod => (
+              <div key={mod.moduleNumber}>
+                <h4 className="text-sm font-semibold">{mod.title}</h4>
+                <ul className="list-disc pl-5 text-sm text-on-surface-variant">
+                  {mod.topics.map(topic => <li key={topic}>{topic}</li>)}
+                </ul>
+              </div>
+            ))}
+            <h3 className="text-sm font-bold">Program highlights</h3>
+            <ul className="list-disc pl-5 text-sm text-on-surface-variant">
+              {selectedHighlights.map(h => <li key={h}>{h}</li>)}
+            </ul>
+            <p className="text-xs text-on-surface-variant">Training duration: {activeTier.duration}</p>
+          </section>
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             {selectedHighlights.map((h) => (
               <span
