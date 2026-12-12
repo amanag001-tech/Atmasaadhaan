@@ -279,7 +279,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
           );
         })}
       {!specializedOnly && !yogamargaOnly && !pranamargaOnly && selectedSpecialization && <article className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-md">
-        <AppLink to="specialized-yoga-ttc" onNavigate={onNavigate}><img src="/images/specialized-yoga-yttc.jpg" alt="Specialized Yoga TTC — instructor illustration" loading="lazy" decoding="async" className="h-44 w-full object-cover"/></AppLink>
+        <AppLink to="specialized-yoga-ttc" onNavigate={onNavigate}><img key={selectedSpecialization.id} src={'/images/'+selectedSpecialization.id+'.jpg'} alt={selectedSpecialization.title+" — instructor illustration"} loading="lazy" decoding="async" className="h-44 w-full object-cover"/></AppLink>
         <div className="p-6 flex flex-col gap-4 flex-1">
           <h2 className="font-serif text-2xl font-semibold">Specialized Yoga TTC</h2>
           <p className="text-sm text-on-surface-variant">Choose from ten focused yoga teacher training disciplines.</p>
