@@ -155,11 +155,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
                 aria-label={`View ${course.title} details and syllabus`}
                 className="relative w-full block text-left group"
               >
-                <MasterPracticeVisual
-                  variant={getCourseVisualVariant(course.id)}
-                  compact
-                  className="h-44 w-full"
-                />
+                {course.specialized ? <img src={'/images/'+course.id+'.jpg'} alt={course.title+' — illustrative yoga training scene'} loading="lazy" decoding="async" className="h-44 w-full object-cover"/> : <MasterPracticeVisual variant={getCourseVisualVariant(course.id)} compact className="h-44 w-full"/>}
                 <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
                   <span className="px-2.5 py-1 rounded bg-surface-container-lowest/90 text-[10px] font-bold uppercase tracking-wider text-primary">
                     {course.shortTitle}
@@ -275,7 +271,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
           );
         })}
       {!specializedOnly && selectedSpecialization && <article className="flex flex-col bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/20 shadow-md">
-        <AppLink to="specialized-yoga-ttc" onNavigate={onNavigate}><MasterPracticeVisual variant="yoga-ttc" compact className="h-44 w-full"/></AppLink>
+        <AppLink to="specialized-yoga-ttc" onNavigate={onNavigate}><img src="/images/specialized-yoga-yttc.jpg" alt="Specialized Yoga TTC — instructor illustration" loading="lazy" decoding="async" className="h-44 w-full object-cover"/></AppLink>
         <div className="p-6 flex flex-col gap-4 flex-1">
           <h2 className="font-serif text-2xl font-semibold">Specialized Yoga TTC</h2>
           <p className="text-sm text-on-surface-variant">Choose from ten focused yoga teacher training disciplines.</p>
