@@ -44,6 +44,19 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   const activeTier =
     course.tiers.find((t) => t.id === selectedTierId) || course.tiers[0];
 
+  const tierIndex = Math.max(0, course.tiers.findIndex(t => t.id === activeTier.id));
+  const levelBased = course.kicker === 'Level 1–4';
+  const ajapa = activeTier.id === 'ajapa-japa';
+  const ajapaModules = [
+    {moduleNumber:'1',title:'Ajapa Japa foundations',topics:['Natural breath observation','Soham mantra awareness','Comfortable meditation posture']},
+    {moduleNumber:'2',title:'Guided practice',topics:['Gentle breath-mantra coordination','Traditional inner awareness','Daily practice journal']},
+    {moduleNumber:'3',title:'Teaching and integration',topics:['Guided meditation sequencing','Consent and adaptations','Practice demonstration and assessment']}
+  ];
+  const selectedModules = ajapa ? ajapaModules : levelBased
+    ? course.curriculumModules.filter(m => m.moduleNumber === 'L'+(tierIndex+1))
+    : course.curriculumModules.slice(0, Math.max(1, Math.ceil(course.curriculumModules.length * (tierIndex+1) / course.tiers.filter(t=>t.id!=='ajapa-japa').length)));
+  const selectedHighlights = ajapa ? ['Soham mantra awareness','Natural breath-mantra coordination','Guided Ajapa Japa practice','Teaching ethics and assessment'] : activeTier.highlights ?? [activeTier.intro,...selectedModules.map(m=>m.title).slice(0,4)];
+  const selectedOverview = activeTier.overview ?? (ajapa ? 'Explore classical Ajapa Japa through natural breath awareness, Soham mantra, guided meditation and responsible teaching practice.' : activeTier.intro+' '+course.fullOverview);
   return (
     <div className="max-w-7xl mx-auto px-5 lg:px-12 py-12 lg:py-16 flex flex-col gap-12">
       <Breadcrumbs
@@ -106,7 +119,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           </h1>
 
           <p className="text-base text-on-surface-variant leading-relaxed">
-            {course.fullOverview}
+            {selectedOverview}
           </p>
 
           {/* Interactive Hour / Level Tier Drop Box */}
@@ -163,7 +176,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            {course.highlights.map((h) => (
+            {selectedHighlights.map((h) => (
               <span
                 key={h}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface bg-surface-container-low px-3 py-1.5 rounded-lg border border-outline-variant/15"
@@ -382,7 +395,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {course.curriculumModules.map((mod) => (
+          {selectedModules.map((mod) => (
             <div
               key={mod.moduleNumber}
               className="bg-surface-container rounded-2xl p-6 border border-outline-variant/20 flex flex-col gap-4"
