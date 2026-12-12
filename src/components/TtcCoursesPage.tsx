@@ -150,6 +150,13 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
               ? 'text-secondary'
               : 'text-tertiary';
 
+          const tierIndex = Math.max(0, course.tiers.findIndex(t => t.id === activeTier.id));
+          const isAjapa = activeTier.id === 'ajapa-japa';
+          const cardDescription = activeTier.overview ?? activeTier.intro ?? course.description;
+          const cardHighlights = isAjapa ? ['Natural breath observation','Soham mantra awareness','Guided Ajapa Japa practice','Teaching demonstration and assessment'] : activeTier.highlights ?? [
+            activeTier.intro,
+            ...course.curriculumModules.slice(Math.floor(tierIndex * course.curriculumModules.length / course.tiers.length), Math.max(1, Math.ceil((tierIndex+1)*course.curriculumModules.length/course.tiers.length))).map(m=>m.title).slice(0,3)
+          ];
           const selectId = `ttc-tier-select-${course.id}`;
 
           return (
@@ -197,7 +204,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
                   </button>
 
                   <p className="text-sm text-on-surface-variant leading-relaxed">
-                    {course.description}
+                    {cardDescription}
                   </p>
 
                   {/* Interactive Certification Drop Box */}
@@ -232,7 +239,7 @@ export const TtcCoursesPage: React.FC<TtcCoursesPageProps> = ({
                   </div>
 
                   <div className="pt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-on-surface-variant">
-                    {course.highlights.map((h) => (
+                    {cardHighlights.map((h) => (
                       <span key={h} className="inline-flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3 text-tertiary" />
                         <span>{h}</span>
