@@ -344,46 +344,7 @@ function AppContent({
   useEffect(() => {
     let active = true;
 
-    fetch('/api/books?refresh=1')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data) return;
-        if (Array.isArray(data.books) && data.books.length > 0) {
-          setBooks(ensurePart9(data.books));
-        }
-        if (typeof data.bookFeedUrl === 'string' && data.bookFeedUrl) {
-          setBookFeedUrl(data.bookFeedUrl);
-        }
-        if (typeof data.lastBookSyncAt === 'string') {
-          setLastBookSyncAt(data.lastBookSyncAt);
-        }
-      })
-      .catch(() => {});
-
-    fetch('/api/testimonials?refresh=1')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data) return;
-        if (Array.isArray(data.submittedStories) && data.submittedStories.length > 0) {
-          void backfillLocalStoriesToFirestore(data.submittedStories, []);
-          setSubmittedStories((prev) =>
-            sortStudentStoriesNewestFirst(
-              mergeUniqueStudentStories(prev, data.submittedStories)
-            )
-          );
-        }
-        if (Array.isArray(data.syncedGoogleReviews)) {
-          setSyncedGoogleReviews((prev) =>
-            mergeLiveGoogleReviews(prev, data.syncedGoogleReviews)
-          );
-        }
-        if (data.googleListing && typeof data.googleListing === 'object') {
-          setGoogleListing((prev) => ({ ...prev, ...data.googleListing }));
-        }
-      })
-      .catch(() => {});
-
-    fetch('/api/programs')
+    fetch('/api/programs', {cache:'no-store', signal: AbortSignal.timeout(25000)})
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data) return;
@@ -451,8 +412,12 @@ function AppContent({
     if (!isBooksView && !isTestimonialsOrHome) return;
 
     let active = true;
+    let booksPending = false;
+    let testimonialsPending = false;
     const pullBooks = () => {
-      fetch('/api/books?refresh=1')
+      if (booksPending || !active) return;
+      booksPending = true;
+      fetch('/api/books?refresh=1', {cache:'no-store', signal: AbortSignal.timeout(25000)})
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (!active || !data) return;
@@ -466,11 +431,13 @@ function AppContent({
             setLastBookSyncAt(data.lastBookSyncAt);
           }
         })
-        .catch(() => {});
+        .catch(error => console.warn('Books refresh failed', error)).finally(() => { booksPending = false; });
     };
 
     const pullTestimonials = () => {
-      fetch('/api/testimonials?refresh=1')
+      if (testimonialsPending || !active) return;
+      testimonialsPending = true;
+      fetch('/api/testimonials?refresh=1', {cache:'no-store', signal: AbortSignal.timeout(25000)})
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (!active || !data) return;
@@ -492,7 +459,7 @@ function AppContent({
             setGoogleListing((prev) => ({ ...prev, ...data.googleListing }));
           }
         })
-        .catch(() => {});
+        .catch(error => console.warn('Testimonials refresh failed', error)).finally(() => { testimonialsPending = false; });
     };
 
     if (isBooksView) pullBooks();
@@ -510,11 +477,7 @@ function AppContent({
     window.addEventListener('focus', onFocusOrVisible);
     document.addEventListener('visibilitychange', onFocusOrVisible);
     const intervalId = window.setInterval(
-      () => {
-
-        if (isBooksView) pullBooks();
-        if (isTestimonialsOrHome) pullTestimonials();
-      },
+      onFocusOrVisible,
       currentPath === 'testimonials' ? 60000 : 120000
     );
 
